@@ -84,6 +84,18 @@ export function App() {
     return () => document.documentElement.classList.remove('is-uppercase')
   }, [activeProfile?.uppercase])
 
+  // Le modalità visive vivono anche su <html>: servono ai livelli sovrapposti
+  // (modali, barra CAA) e alle decorazioni di sfondo, che stanno fuori da .app.
+  useEffect(() => {
+    const html = document.documentElement
+    html.classList.toggle('is-contrast', Boolean(activeProfile?.highContrast))
+    html.classList.toggle('is-reduced-motion', Boolean(activeProfile?.reducedMotion))
+    html.classList.toggle('is-essential', activeProfile?.visualMode === 'essenziale')
+    return () => {
+      html.classList.remove('is-contrast', 'is-reduced-motion', 'is-essential')
+    }
+  }, [activeProfile?.highContrast, activeProfile?.reducedMotion, activeProfile?.visualMode])
+
   const rootClass = useMemo(() => {
     const classes = ['app']
     if (activeProfile?.highContrast) classes.push('is-contrast')

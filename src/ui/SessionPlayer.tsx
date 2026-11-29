@@ -30,6 +30,7 @@ import { useStore } from '../state/store'
 import { speak, stopSpeaking } from '../state/speech'
 import { Btn, Feedback, Progress, SpeakButton, SpeakInline, useAutoSpeak, useScan } from './components'
 import { Picture } from './Picture'
+import { Confetti } from './Confetti'
 import { RELATION_LABELS } from '../engine/types'
 
 interface Resolved {
@@ -257,6 +258,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
 
   const footer = (
     <div className="exercise__footer">
+      {outcome === 'correct' && <Confetti />}
       {outcome === 'retry' && (
         <Feedback status="retry">
           {analysis ? (
@@ -1112,6 +1114,7 @@ export function SessionSummaryView({
 
   return (
     <div className="panel session-summary">
+      <Confetti pieces={28} />
       <h2>Bene! Sessione conclusa</h2>
       <p className="session-summary__lead">
         {result.completed} attività svolte, {didactic.total} parole incontrate
