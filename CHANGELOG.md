@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.4.0 — nuova veste grafica, animazioni e uso comodo da telefono
+
+### Aggiunto
+
+- **Nuovo design system**: sfondo caldo con atmosfera morbida, testata in vetro, tipografia più grande e leggibile, spaziature più generose. I token di colore, raggio, ombra e movimento in `:root` sono stati riscritti; il resto è un livello di override in coda a `styles.css`, senza riscrivere le classi esistenti.
+- **Pulsanti e carte con profondità**: rilievo 3D, riflesso diagonale al passaggio, stato premuto che si abbassa; le carte hanno bordo colorato e ombra propria.
+- **Home del bambino colorata per area**: ogni gruppo di attività ha la sua tinta, così il bambino riconosce dove si trova senza leggere.
+- **Coriandoli** (`src/ui/Confetti.tsx`): decorativi, `aria-hidden`, compaiono sulla risposta corretta e nel riepilogo di sessione (28 pezzi). Non aggiungono testo né suoni.
+- **Movimento sulle immagini-stimolo**: comparsa con leggero rimbalzo, cenno di diniego sull'errore; barra di avanzamento con gradiente animato; barra CAA che sale dal basso; comparsa ordinata delle carte; apertura ammorbidita di modali e pannelli.
+- **Layout per telefono**: punti di rottura a 900, 720 e 430 px, orientamento orizzontale basso e `hover: none`, con bersagli tattili più ampi e testata che resta utilizzabile su schermi stretti.
+
+### Cambiato
+
+- Colore del tema portato a `#fff8ee` in `index.html` e in `public/manifest.webmanifest` (sfondo e barra del browser coerenti con la nuova atmosfera).
+- Le classi delle modalità visive (`is-contrast`, `is-reduced-motion`, `is-essential`) sono applicate anche a `<html>`, perché sfondo e livelli sovrapposti stanno fuori da `.app`.
+- Versione 1.4.0.
+
+### Note
+
+- **Accessibilità del movimento invariata**: le animazioni si spengono con `prefers-reduced-motion`, con la modalità movimento ridotto, con la modalità essenziale e con l'alto contrasto.
+- Nessun font esterno e nessuna dipendenza nuova: l'app resta utilizzabile offline. Il carattere è quello di sistema, reso più espressivo con pesi, spaziatura e colore.
+- Alcuni bordi usano `color-mix()`, con il valore precedente come ripiego nei browser che non lo supportano.
+- Verificato con `npx tsc -b`, **110 test** e `npm run build:web`; la home è stata ispezionata nella preview. Non è stata fatta una prova su dispositivo mobile reale né una revisione di tutti i contrasti con uno strumento esterno.
+
 ## 1.3.0 — menu unificato, voce neurale più affidabile e integrità dei dati
 
 ### Aggiunto
