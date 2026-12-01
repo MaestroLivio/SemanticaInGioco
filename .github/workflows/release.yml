@@ -18,6 +18,9 @@ jobs:
           - label: macOS
             os: macos-14
             args: --mac
+            # Il runner macOS può non essere disponibile (limite di minuti o
+            # capacità): non deve bloccare Windows e Linux né la pubblicazione.
+            continue-on-error: true
           - label: Windows
             os: windows-latest
             args: --win --x64
@@ -25,6 +28,7 @@ jobs:
             os: ubuntu-latest
             args: --linux
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.continue-on-error || false }}
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       # Evita il download dei binari CUDA di onnxruntime-node, che su Linux
@@ -63,6 +67,7 @@ jobs:
   checksums:
     name: Checksum
     needs: build
+    if: always() && needs.build.result != 'failure'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

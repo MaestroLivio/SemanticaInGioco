@@ -416,3 +416,16 @@
 ---
 
 **Conclusione:** il progetto è in uno stato avanzato e coerente con il proprio modello didattico. Le correzioni prioritarie riguardano soprattutto **integrità dei dati** (backup/cancellazione) e **chiarezza dell'internazionalizzazione**, non il cuore pedagogico, che è solido e ben implementato.
+
+## Release 1.5.0 — come è stata pubblicata
+
+Il workflow `.github/workflows/release.yml` compila su tag `v*`. In questa release il runner macOS è stato annullato un secondo dopo l avvio, senza eseguire passi: nessun artefatto macOS dalla CI. Il pacchetto macOS è stato quindi compilato sulla macchina locale con output in `/tmp` (APFS), perché il volume ExFAT corrompeva l asar (`ERR_OUT_OF_RANGE` in `readAsarHeader`).
+
+`continue-on-error` sul job macOS evita che un runner non disponibile blocchi Windows, Linux e la pubblicazione.
+
+Comandi usati:
+- `npx electron-builder --mac --arm64 --publish never -c.directories.output=/tmp/semantica-release`
+- `gh run download <id> -D /tmp/ci-artifacts`
+- `sha256sum` sugli asset e `gh release create v1.5.0`
+
+Per le prossime release: se macOS manca dalla CI, ricostruire in locale su APFS e allegare i pacchetti alla release esistente con `gh release upload`.
