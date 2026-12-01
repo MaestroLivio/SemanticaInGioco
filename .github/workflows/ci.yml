@@ -8,6 +8,11 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      # onnxruntime-node (transitiva di @huggingface/transformers) tenta di
+      # scaricare i binari CUDA su Linux e riceve 404: i test non ne hanno
+      # bisogno, la voce neurale usa il runtime WebAssembly nel browser.
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
