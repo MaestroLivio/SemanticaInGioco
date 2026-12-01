@@ -202,16 +202,63 @@ export function Segmented<T extends string | number>({
   describedBy?: string
 }) {
   const id = useId()
+  const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const currentIndex = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  )
+  // Pattern radiogroup: un solo elemento nel tab order, frecce per spostare
+  // la selezione, Home/End per gli estremi. Senza questo, un lettore di
+  // schermo annuncia un gruppo di radio che non risponde ai tasti attesi.
+  const moveTo = (index: number) => {
+    if (!options.length) return
+    const next = Math.min(Math.max(index, 0), options.length - 1)
+    onChange(options[next].value)
+    refs.current[next]?.focus()
+  }
   return (
     <fieldset className="segmented" aria-describedby={describedBy}>
       <legend id={id}>{label}</legend>
-      <div className="segmented__options" role="radiogroup" aria-labelledby={id}>
-        {options.map((opt) => (
+      <div
+        className="segmented__options"
+        role="radiogroup"
+        aria-labelledby={id}
+        onKeyDown={(event) => {
+          if (!options.length) return
+          switch (event.key) {
+            case 'ArrowRight':
+            case 'ArrowDown':
+              event.preventDefault()
+              moveTo((currentIndex + 1) % options.length)
+              break
+            case 'ArrowLeft':
+            case 'ArrowUp':
+              event.preventDefault()
+              moveTo((currentIndex - 1 + options.length) % options.length)
+              break
+            case 'Home':
+              event.preventDefault()
+              moveTo(0)
+              break
+            case 'End':
+              event.preventDefault()
+              moveTo(options.length - 1)
+              break
+            default:
+              break
+          }
+        }}
+      >
+        {options.map((opt, index) => (
           <button
             key={String(opt.value)}
+            ref={(node) => {
+              refs.current[index] = node
+            }}
             type="button"
             role="radio"
             aria-checked={opt.value === value}
+            tabIndex={index === currentIndex ? 0 : -1}
             title={opt.hint}
             className={`segmented__option ${opt.value === value ? 'is-active' : ''}`}
             onClick={() => onChange(opt.value)}
@@ -304,16 +351,53 @@ export function Modal({
   wide?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const restoreRef = useRef<HTMLElement | null>(null)
+  // La callback di chiusura cambia identità a ogni render del genitore: se
+  // stesse nelle dipendenze, l'effetto si riavvierebbe a ogni render
+  // spostando il focus. Il ref la tiene stabile.
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
   const { t } = useI18n()
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+    restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const node = ref.current
+    const focusables = () =>
+      Array.from(
+        node?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.offsetParent !== null)
+    ;(focusables()[0] ?? node)?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation()
+        closeRef.current()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const list = focusables()
+      if (!list.length) {
+        event.preventDefault()
+        return
+      }
+      const first = list[0]
+      const last = list[list.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     document.addEventListener('keydown', onKey)
-    ref.current?.focus()
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      restoreRef.current?.focus?.()
+      restoreRef.current = null
+    }
+  }, [open])
   if (!open) return null
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -343,6 +427,10 @@ export function useScan(enabled: boolean, count: number, onActivate: (index: num
   const [index, setIndex] = useState(0)
   const indexRef = useRef(0)
   indexRef.current = index
+  // La callback arriva inline dal player: tenerla fuori dalle dipendenze evita
+  // che l'effetto si smonti a ogni render azzerando la scansione.
+  const activateRef = useRef(onActivate)
+  activateRef.current = onActivate
 
   useEffect(() => {
     if (!enabled || count === 0) return
@@ -353,7 +441,7 @@ export function useScan(enabled: boolean, count: number, onActivate: (index: num
     const onKey = (e: KeyboardEvent) => {
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault()
-        onActivate(indexRef.current)
+        activateRef.current(indexRef.current)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -361,9 +449,11 @@ export function useScan(enabled: boolean, count: number, onActivate: (index: num
       window.clearInterval(timer)
       window.removeEventListener('keydown', onKey)
     }
-  }, [enabled, count, intervalMs, onActivate])
+  }, [enabled, count, intervalMs])
 
-  return enabled ? index : -1
+  if (!enabled || count === 0) return -1
+  // Se il numero di alternative cambia, l'indice non deve puntare fuori.
+  return Math.min(index, count - 1)
 }
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {

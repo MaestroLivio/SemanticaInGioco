@@ -58,7 +58,13 @@ export function Maps({ mapId, onNavigate }: { mapId?: string; onNavigate: Naviga
       {map && center && (
         <div className="map-layout">
           <Card className="map-canvas">
-            <div className="map-graph" role="img" aria-label={`Mappa semantica di ${center.lemma} con ${map.nodes.length} collegamenti`}>
+            {/* role="group" e non "img": un ruolo img renderebbe presentazionali
+                i pulsanti dei nodi, togliendoli agli screen reader. */}
+            <div
+              className="map-graph"
+              role="group"
+              aria-label={`Mappa semantica di ${center.lemma}: nodo centrale e ${map.nodes.length} collegamenti, esplorabili con Tab`}
+            >
               <svg viewBox="0 0 100 100" className="map-graph__lines" aria-hidden="true">
                 {positions.map(({ node, x, y }) => (
                   <line key={node.conceptId} x1="50" y1="50" x2={x} y2={y} />

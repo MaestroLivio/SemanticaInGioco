@@ -50,11 +50,11 @@ test.describe('Semantica in Gioco', () => {
     await page.getByRole('button', { name: 'Area adulti' }).first().click()
     await expect(page.getByRole('heading', { name: 'Insegnante, educatore, logopedista' })).toBeVisible()
 
-    await page.getByRole('tab', { name: 'Progressi' }).click()
+    await page.getByRole('tab', { name: 'Progressi e note' }).click()
     // Con un profilo nuovo ma nessun tentativo la dashboard mostra lo stato vuoto.
     await expect(page.getByText('Nessun dato ancora')).toBeVisible()
 
-    await page.getByRole('tab', { name: 'Dati e report' }).click()
+    await page.getByRole('tab', { name: 'Backup, qualità e sicurezza' }).click()
     await expect(page.getByText('Qualità dei contenuti')).toBeVisible()
   })
 })
