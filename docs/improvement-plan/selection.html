@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semantica in Gioco — selezione dei miglioramenti</title>
+<style>
+  :root{
+    --bg:#fff8ee; --surface:#fff; --ink:#26221d; --muted:#6b6257; --line:#e3d8c8;
+    --primary:#3f7d6e; --primary-dark:#2e5e52; --accent:#c96a4e; --warn:#8a5a00;
+    --p1:#b3402a; --p2:#8a6a1f; --p3:#4c6b8a; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:28px 20px 18px;max-width:1180px;margin:0 auto}
+  h1{font-size:clamp(1.5rem,3vw,2.1rem);margin:0 0 6px}
+  h2{font-size:1.15rem;margin:26px 0 10px}
+  p.lead{margin:0;color:var(--muted);max-width:70ch}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px 120px}
+  .toolbar{position:sticky;top:0;z-index:20;background:rgba(255,248,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 20px;margin:0 -20px 8px}
+  .toolbar-inner{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 13px}
+  button:hover{border-color:var(--primary)}
+  button.chip-on{background:var(--primary);color:#fff;border-color:var(--primary)}
+  button.primary{background:var(--primary);color:#fff;border-color:var(--primary);padding:12px 20px;font-weight:600}
+  button.primary:hover{background:var(--primary-dark)}
+  input[type=search],select{font:inherit;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+  .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 4px}
+  .filters label{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:.92rem}
+  .count{font-weight:600}
+  .grid{display:grid;gap:12px}
+  .item{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:13px 15px;display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start}
+  .item.sel{border-color:var(--primary);box-shadow:0 0 0 2px rgba(63,125,110,.15)}
+  .item.hidden{display:none}
+  .item input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--primary)}
+  .item h3{font-size:1rem;margin:0 0 4px}
+  .item .id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;color:var(--muted)}
+  .item .desc{color:var(--muted);font-size:.92rem;margin:0}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .tag{font-size:.75rem;padding:2px 8px;border-radius:999px;background:#f3ece1;color:var(--muted)}
+  .tag.p1{background:#fbe4de;color:var(--p1);font-weight:700}
+  .tag.p2{background:#f7efd8;color:var(--p2);font-weight:700}
+  .tag.p3{background:#e6eef7;color:var(--p3);font-weight:700}
+  .tag.win{background:#e2f0ea;color:var(--primary-dark);font-weight:700}
+  .tag.need{background:#fdf3e3;color:var(--warn);font-weight:700}
+  .item.auto{border-left:3px solid var(--warn)}
+  .side{font-size:.85rem;color:var(--muted);text-align:right;white-space:nowrap}
+  .summary{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:16px 18px;margin-top:22px}
+  .kpis{display:flex;flex-wrap:wrap;gap:22px;margin:6px 0 12px}
+  .kpi b{display:block;font-size:1.5rem}
+  .kpi span{color:var(--muted);font-size:.85rem}
+  .notice{background:#fdf3e3;border:1px solid #efdcb8;color:#6b4a00;padding:10px 13px;border-radius:10px;margin:10px 0;font-size:.92rem}
+  textarea{width:100%;min-height:130px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fffdf9;color:var(--ink)}
+  .sticky-action{position:fixed;left:0;right:0;bottom:0;background:rgba(255,248,238,.97);border-top:1px solid var(--line);padding:12px 20px;z-index:30}
+  .sticky-action .inner{max-width:1180px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .sticky-action small{color:var(--muted)}
+  .deps{font-size:.85rem;color:var(--warn);margin-top:6px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:6px 0 0}
+  @media (max-width:640px){
+    .item{grid-template-columns:24px 1fr}
+    .side{grid-column:2;text-align:left;white-space:normal}
+    .toolbar{position:static}
+  }
+  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Semantica in Gioco — miglioramenti proposti</h1>
+  <p class="lead">43 interventi dall'analisi del 1 dicembre 2026 (versione 1.4.0). Spunta quelli da realizzare: le dipendenze obbligatorie vengono aggiunte automaticamente. Nessun codice viene modificato finché non confermi in chat il comando finale.</p>
+  <p class="legend"><span><strong>P1</strong> fondamentale</span><span><strong>P2</strong> importante</span><span><strong>P3</strong> evolutivo</span><span><strong>⚡</strong> quick win</span><span>Imp = impatto, Cplx = complessità</span></p>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <button data-act="all">Seleziona tutto</button>
+      <button data-act="none">Deseleziona tutto</button>
+      <button data-act="recommended">Solo raccomandati (P1)</button>
+      <button data-act="p1p2">Solo P1 + P2</button>
+      <button data-act="quick">Solo quick win</button>
+      <span class="count" id="counter">0 selezionati</span>
+    </div>
+  </div>
+
+  <div class="filters">
+    <label>Cerca <input type="search" id="q" placeholder="parola, ID, categoria…"></label>
+    <label>Priorità
+      <select id="fp"><option value="">tutte</option><option>P1</option><option>P2</option><option>P3</option></select>
+    </label>
+    <label>Impatto min
+      <select id="fi"><option value="0">qualsiasi</option><option value="3">≥ 3</option><option value="4">≥ 4</option><option value="5">5</option></select>
+    </label>
+    <label>Complessità max
+      <select id="fc"><option value="9">qualsiasi</option><option value="2">≤ 2</option><option value="3">≤ 3</option></select>
+    </label>
+    <label>Ordina
+      <select id="fs">
+        <option value="priority">priorità</option>
+        <option value="impact">impatto</option>
+        <option value="ratio">valore/costo</option>
+        <option value="id">ID</option>
+      </select>
+    </label>
+    <button data-cat="Accessibilità">Accessibilità</button>
+    <button data-cat="Pedagogia">Pedagogia</button>
+    <button data-cat="Strumenti per il docente">Docente</button>
+    <button data-cat="Distribuzione">Distribuzione</button>
+    <button data-cat="Privacy e sicurezza">Privacy</button>
+  </div>
+
+  <div id="list" class="grid" aria-live="polite"></div>
+
+  <section class="summary" aria-labelledby="sum-title">
+    <h2 id="sum-title">Riepilogo della selezione</h2>
+    <div class="kpis">
+      <div class="kpi"><b id="k-sel">0</b><span>interventi</span></div>
+      <div class="kpi"><b id="k-p1">0</b><span>P1 inclusi</span></div>
+      <div class="kpi"><b id="k-eff">0</b><span>giorni stimati (S=0,5 M=2 L=5)</span></div>
+      <div class="kpi"><b id="k-win">0</b><span>quick win</span></div>
+    </div>
+    <div id="dep-notice"></div>
+    <div id="benefits"></div>
+    <h2>Comando da inviare in chat</h2>
+    <p class="lead">Copia questo testo e invialo nella conversazione: autorizza implementazione, test, versionamento e pubblicazione della release.</p>
+    <textarea id="out" readonly aria-label="Comando generato"></textarea>
+    <p><button class="primary" id="copy">Copia il comando</button> <small id="copied"></small></p>
+  </section>
+</div>
+
+<div class="sticky-action">
+  <div class="inner">
+    <button class="primary" id="confirm">APPLICA I MIGLIORAMENTI SELEZIONATI E PUBBLICA LA RELEASE</button>
+    <small id="sticky-count">0 interventi selezionati</small>
+  </div>
+</div>
+
+<script>
+const ITEMS = [
+  {id:"BUG-001",t:"Riparare la scansione assistita",p:"P1",i:5,c:2,e:"S",d:[],cat:"Accessibilità",b:"Accesso con sensore/interruttore realmente funzionante"},
+  {id:"BUG-002",t:"Mappe accessibili: togliere role=img dal contenitore",p:"P1",i:4,c:1,e:"S",d:[],cat:"Accessibilità",b:"Nodi delle mappe raggiungibili da screen reader"},
+  {id:"BUG-003",t:"Riparare e ampliare gli e2e ed eseguirli in CI",p:"P1",i:4,c:2,e:"M",d:[],cat:"Testing",b:"Regressioni intercettate prima della release"},
+  {id:"A11Y-001",t:"Audit WCAG 2.2 AA automatico e manuale",p:"P1",i:5,c:3,e:"M",d:[],cat:"Accessibilità",b:"Base oggettiva per le dichiarazioni di accessibilità"},
+  {id:"DID-001",t:"Misurare e riequilibrare la copertura della banca",p:"P1",i:4,c:3,e:"M",d:[],cat:"Pedagogia e contenuti",b:"Gradualità verificabile, espansione guidata dai dati"},
+  {id:"DID-002",t:"Scala di aiuti a sette passi",p:"P1",i:5,c:3,e:"L",d:[],cat:"Pedagogia",b:"Meno dipendenza dall'aiuto, più strategia"},
+  {id:"DID-003",t:"Registrare il transfer fuori dallo schermo",p:"P1",i:5,c:2,e:"M",d:[],cat:"Pedagogia",b:"Ciclo didattico chiuso: la parola arriva alla vita"},
+  {id:"TCH-001",t:"Report operativo: piano della settimana e stampa curata",p:"P1",i:5,c:3,e:"L",d:["DID-003"],cat:"Strumenti per il docente",b:"Da osservazione a intervento in un click"},
+  {id:"SEC-001",t:"Presidio delle vulnerabilità transitive",p:"P1",i:4,c:2,e:"S",d:[],cat:"Privacy e sicurezza",b:"Rischio noto, documentato e monitorato"},
+  {id:"DOC-001",t:"Licenza del codice e NOTICE delle risorse",p:"P1",i:4,c:1,e:"S",d:[],cat:"Documentazione",b:"Chiarezza legale e riuso possibile"},
+  {id:"BUG-004",t:"Focus trap e restituzione del focus nei dialoghi",p:"P2",i:4,c:2,e:"S",d:[],cat:"Accessibilità",b:"Tastiera prevedibile, meno errori nelle conferme"},
+  {id:"BUG-005",t:"Radiogroup con navigazione a frecce",p:"P2",i:3,c:2,e:"S",d:[],cat:"Accessibilità",b:"Impostazioni coerenti con le aspettative"},
+  {id:"BUG-006",t:"Completare l'inglese o ritirare l'interruttore lingua",p:"P2",i:4,c:4,e:"L",d:[],cat:"Internazionalizzazione",b:"Nessuna interfaccia mezza tradotta"},
+  {id:"BUG-007",t:"Revocare gli object URL delle registrazioni",p:"P2",i:2,c:1,e:"S",d:[],cat:"Bug",b:"Memoria stabile con molte registrazioni"},
+  {id:"A11Y-002",t:"Alta leggibilità e forced-colors",p:"P2",i:3,c:2,e:"M",d:[],cat:"Accessibilità",b:"Leggibilità per DSA e ipovisione"},
+  {id:"A11Y-003",t:"Una sola regione live per schermata",p:"P2",i:3,c:2,e:"S",d:[],cat:"Accessibilità",b:"Annunci comprensibili con screen reader"},
+  {id:"DID-004",t:"Grafo dei prerequisiti tra moduli",p:"P2",i:4,c:3,e:"M",d:[],cat:"Pedagogia",b:"Meno salti di livello, più coerenza"},
+  {id:"DID-005",t:"Attività aperte e a più strategie",p:"P2",i:4,c:4,e:"L",d:["DID-002"],cat:"Nuovi esercizi e contenuti",b:"Pensiero flessibile, non apprendimento per formato"},
+  {id:"ADP-001",t:"Adattamento guidato dal tipo di errore",p:"P2",i:4,c:3,e:"M",d:["DID-002"],cat:"Apprendimento adattivo",b:"Aiuti pertinenti all'errore commesso"},
+  {id:"ADP-002",t:"Coda di ripasso per familiarità e parole mai viste",p:"P2",i:3,c:2,e:"M",d:[],cat:"Apprendimento adattivo",b:"Prima le parole più utili a comunicare"},
+  {id:"UX-001",t:"Avviare la sessione consigliata dal report",p:"P2",i:4,c:2,e:"S",d:[],cat:"Esperienza utente",b:"Un click tra osservazione e attività"},
+  {id:"UX-002",t:"Conferma e ripresa dell'uscita dalla sessione",p:"P2",i:3,c:1,e:"S",d:["BUG-004"],cat:"Esperienza utente",b:"Nessuna perdita da tocco accidentale"},
+  {id:"UX-005",t:"Modalità «un solo pulsante» per 3–5 anni",p:"P3",i:4,c:3,e:"M",d:[],cat:"Esperienza utente",b:"Avvio autonomo, meno dispersione"},
+  {id:"UX-006",t:"Sessione più leggera in modalità essenziale",p:"P3",i:3,c:2,e:"S",d:[],cat:"Esperienza utente",b:"Una sola consegna visibile, meno dispersione"},
+  {id:"UX-007",t:"Indicatore di ritorno nell'area adulti",p:"P3",i:2,c:2,e:"S",d:[],cat:"Esperienza utente",b:"Meno click, orientamento chiaro"},
+  {id:"UX-008",t:"Stati di attesa per le rotte differite",p:"P3",i:2,c:1,e:"S",d:[],cat:"Esperienza utente",b:"L'attesa non sembra un errore"},
+  {id:"UX-009",t:"Rotte con URL e tasto indietro",p:"P2",i:4,c:3,e:"M",d:[],cat:"Esperienza utente",b:"Ricarica e indietro funzionanti, link condivisibili"},
+  {id:"UX-010",t:"Glossario delle azioni e allineamento delle etichette",p:"P3",i:2,c:2,e:"S",d:[],cat:"Esperienza utente",b:"Interfaccia più prevedibile"},
+  {id:"TCH-002",t:"Confronto tra periodi e andamento",p:"P2",i:4,c:3,e:"M",d:["TCH-001"],cat:"Strumenti per il docente",b:"Si vede la traiettoria, non solo il punto"},
+  {id:"TCH-003",t:"Gruppi classe e assegnazione di percorsi",p:"P2",i:4,c:4,e:"L",d:["TCH-001"],cat:"Strumenti per il docente",b:"Uso realistico in classe"},
+  {id:"TCH-004",t:"Editor di esercizi con validazione",p:"P3",i:3,c:5,e:"L",d:["DID-005"],cat:"Strumenti per il docente",b:"Contenuti su misura senza codice"},
+  {id:"ARCH-001",t:"Schema runtime e revisione tracciata dei contenuti",p:"P2",i:4,c:3,e:"M",d:["DID-001"],cat:"Architettura",b:"Qualità dei contenuti verificabile"},
+  {id:"ARCH-002",t:"Renderer per tipo di esercizio e registro dei moduli",p:"P2",i:4,c:4,e:"L",d:["BUG-003"],cat:"Architettura",b:"Aggiungere un tipo in un solo punto"},
+  {id:"PERF-001",t:"Misurare avvio, memoria e bundle",p:"P2",i:3,c:3,e:"M",d:[],cat:"Prestazioni",b:"Decisioni misurate, non supposte"},
+  {id:"DIST-001",t:"Artefatti Linux coerenti con il README",p:"P2",i:4,c:3,e:"M",d:["DIST-002"],cat:"Distribuzione",b:"Nessuna promessa non mantenuta"},
+  {id:"DIST-002",t:"Workflow di release con test, build e checksum",p:"P2",i:5,c:3,e:"L",d:["BUG-003"],cat:"Distribuzione",b:"Release ripetibili e verificabili"},
+  {id:"DOC-003",t:"FAQ e guida stampabile per l'adulto",p:"P3",i:2,c:2,e:"M",d:[],cat:"Documentazione",b:"Adozione più rapida"},
+  {id:"PRIV-001",t:"Informativa privacy e avvisi sui dati",p:"P2",i:4,c:2,e:"M",d:[],cat:"Privacy e sicurezza",b:"Uso scolastico sostenibile"},
+  {id:"GAM-001",t:"Missioni con progressione visiva e scelta",p:"P3",i:4,c:4,e:"L",d:[],cat:"Gamification",b:"Motivazione intrinseca, nessuna pressione"},
+  {id:"GAM-002",t:"Album delle parole scoperte",p:"P3",i:3,c:3,e:"M",d:[],cat:"Gamification",b:"Collezione ordinata per categoria"},
+  {id:"GFX-002",t:"Verifica visiva sistematica con confronto prima/dopo",p:"P3",i:3,c:2,e:"M",d:["BUG-003"],cat:"Grafica",b:"Regressioni visive intercettate"},
+  {id:"AI-001",t:"Suggeritore deterministico delle lacune di copertura",p:"P3",i:3,c:3,e:"M",d:["DID-001"],cat:"Intelligenza artificiale",b:"Espansione mirata, nessun contenuto inventato"},
+  {id:"AI-002",t:"Laboratorio LLM locale per bozze di esercizi (opt-in)",p:"P3",i:3,c:5,e:"L",d:["ARCH-001","DID-001"],cat:"Intelligenza artificiale",b:"Sperimentazione controllata, fuori dall'app"}
+];
+const EFF = {S:0.5,M:2,L:5};
+const byId = Object.fromEntries(ITEMS.map(x=>[x.id,x]));
+const state = new Set();
+let lastAuto = new Set();
+let lastAutoFor = null;
+const $ = s => document.querySelector(s);
+
+function depsClosure(id, acc){
+  const it = byId[id]; if(!it) return acc;
+  for(const dep of it.d){
+    if(!acc.has(dep)){ acc.add(dep); depsClosure(dep, acc); }
+  }
+  return acc;
+}
+function closureOf(set){
+  const acc = new Set(); let changed = true;
+  while(changed){
+    changed = false;
+    for(const id of [...set]) for(const dep of byId[id].d){
+      if(!acc.has(dep) && !set.has(dep)){ acc.add(dep); changed = true; }
+    }
+  }
+  return acc;
+}
+function visible(it){
+  const q = $("#q").value.trim().toLowerCase();
+  const fp = $("#fp").value, fi = Number($("#fi").value), fc = Number($("#fc").value);
+  if(fp && it.p !== fp) return false;
+  if(fi && it.i < fi) return false;
+  if(fc < 9 && it.c > fc) return false;
+  if(q && !(it.id+" "+it.t+" "+it.cat+" "+it.b).toLowerCase().includes(q)) return false;
+  return true;
+}
+function sorted(){
+  const mode = $("#fs").value;
+  const arr = [...ITEMS];
+  arr.sort((a,b)=>{
+    if(mode==="id") return a.id.localeCompare(b.id);
+    if(mode==="impact") return b.i-a.i || a.c-b.c;
+    if(mode==="ratio") return (b.i/b.c)-(a.i/a.c);
+    return a.p.localeCompare(b.p) || b.i-a.i;
+  });
+  return arr;
+}
+function render(){
+  const list = $("#list");
+  list.innerHTML = "";
+  for(const it of sorted()){
+    const row = document.createElement("div");
+    row.className = "item" + (state.has(it.id)?" sel":"") + (lastAuto.has(it.id)?" auto":"") + (visible(it)?"":" hidden");
+    row.dataset.id = it.id;
+    const quick = it.i>=4 && it.c<=2;
+    row.innerHTML = `
+      <input type="checkbox" ${state.has(it.id)?"checked":""} aria-label="Seleziona ${it.id}: ${it.t}">
+      <div>
+        <h3>${it.t} <span class="id">${it.id}</span></h3>
+        <p class="desc">${it.b}</p>
+        <div class="meta">
+          <span class="tag ${it.p.toLowerCase()}">${it.p}</span>
+          <span class="tag">${it.cat}</span>
+          <span class="tag">Imp ${it.i} · Cplx ${it.c}</span>
+          <span class="tag">${EFF[it.e]} g</span>
+          ${quick?'<span class="tag win">⚡ quick win</span>':''}
+          ${lastAuto.has(it.id)?`<span class="tag need">aggiunto come dipendenza di ${lastAutoFor}</span>`:''}
+        </div>
+        ${it.d.length?`<div class="deps">richiede: ${it.d.join(", ")}</div>`:''}
+      </div>
+      <div class="side">${it.p}</div>`;
+    row.querySelector("input").addEventListener("change", e=>toggle(it.id, e.target.checked));
+    list.appendChild(row);
+  }
+  update();
+}
+function toggle(id, on){
+  if(on){
+    const need = [...depsClosure(id,new Set())].filter(d=>!state.has(d));
+    state.add(id);
+    need.forEach(d=>state.add(d));
+    lastAuto = new Set(need);
+    lastAutoFor = id;
+  }
+  else {
+    lastAuto = new Set();
+    lastAutoFor = null;
+    state.delete(id);
+    // rimuove i dipendenti che non hanno più i prerequisiti
+    let changed = true;
+    while(changed){
+      changed = false;
+      for(const it of ITEMS){
+        if(state.has(it.id) && it.d.some(d=>!state.has(d))){ state.delete(it.id); changed = true; }
+      }
+    }
+  }
+  render();
+}
+function update(){
+  const n = state.size;
+  $("#counter").textContent = n + " selezionati";
+  $("#sticky-count").textContent = n + " interventi selezionati";
+  $("#k-sel").textContent = n;
+  const p1 = [...state].filter(id=>byId[id].p==="P1").length;
+  $("#k-p1").textContent = p1;
+  const days = [...state].reduce((s,id)=>s+EFF[byId[id].e],0);
+  $("#k-eff").textContent = String(days).replace(".",",");
+  $("#k-win").textContent = [...state].filter(id=>byId[id].i>=4&&byId[id].c<=2).length;
+
+  const auto = closureOf(state);
+  $("#dep-notice").innerHTML = lastAuto.size
+    ? `<div class="notice">Ho aggiunto <strong>${[...lastAuto].join(", ")}</strong> perché <strong>${lastAutoFor}</strong> non può funzionare senza. Se togli ${lastAutoFor}, la dipendenza viene rimossa automaticamente.</div>`
+    : (auto.size
+      ? `<div class="notice">Dipendenze necessarie incluse: <strong>${[...auto].join(", ")}</strong>.</div>`
+      : "");
+
+  const benefits = [...state].slice(0,6).map(id=>`<li>${byId[id].b}</li>`).join("");
+  $("#benefits").innerHTML = n
+    ? `<h2>Benefici attesi</h2><ul>${benefits}${n>6?`<li>…e altri ${n-6}</li>`:''}</ul>`
+    : `<div class="notice">Nessun intervento selezionato. Puoi partire dai quick win o dai soli P1.</div>`;
+
+  const ids = [...state].sort();
+  const missingP1 = ITEMS.filter(it=>it.p==="P1" && !state.has(it.id)).map(it=>it.id);
+  const lines = [
+    "APPLICA I MIGLIORAMENTI SELEZIONATI E PUBBLICA LA RELEASE",
+    "",
+    `Interventi selezionati (${n}): ${ids.length?ids.join(", "):"(nessuno)"}`,
+    auto.size?`Dipendenze incluse: ${[...auto].join(", ")}`:"",
+    missingP1.length?`P1 non selezionati: ${missingP1.join(", ")}`:"Tutti i P1 sono inclusi",
+    "",
+    "Procedi con implementazione, test, aggiornamento di CHANGELOG/versione e pubblicazione della release secondo il protocollo."
+  ].filter(Boolean);
+  $("#out").value = lines.join("\n");
+  document.querySelectorAll("#list .item").forEach(row=>{
+    row.classList.toggle("sel", state.has(row.dataset.id));
+    const cb = row.querySelector("input"); if(cb) cb.checked = state.has(row.dataset.id);
+  });
+}
+document.querySelectorAll("[data-act]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const act = btn.dataset.act;
+    state.clear();
+    lastAuto = new Set();
+    lastAutoFor = null;
+    if(act==="all") ITEMS.forEach(it=>state.add(it.id));
+    if(act==="recommended") ITEMS.filter(it=>it.p==="P1").forEach(it=>state.add(it.id));
+    if(act==="p1p2") ITEMS.filter(it=>it.p!=="P3").forEach(it=>state.add(it.id));
+    if(act==="quick") ITEMS.filter(it=>it.i>=4&&it.c<=2).forEach(it=>state.add(it.id));
+    if(act!=="none"){ for(const id of closureOf(state)) state.add(id); }
+    render();
+  });
+});
+document.querySelectorAll("[data-cat]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const cat = btn.dataset.cat;
+    const all = ITEMS.filter(it=>it.cat===cat);
+    const everySelected = all.every(it=>state.has(it.id));
+    all.forEach(it=>{ if(everySelected) state.delete(it.id); else state.add(it.id); });
+    render();
+  });
+});
+["q","fp","fi","fc","fs"].forEach(id=>{
+  document.getElementById(id).addEventListener("input", ()=>{ if(id==="fs") render(); else {
+    const anyVisible = sorted().some(visible);
+    document.querySelectorAll("#list .item").forEach(row=>{
+      const it = byId[row.dataset.id];
+      row.classList.toggle("hidden", !visible(it));
+    });
+    if(!anyVisible) update();
+  }});
+});
+$("#copy").addEventListener("click", async ()=>{
+  const ta = $("#out");
+  try{ await navigator.clipboard.writeText(ta.value); $("#copied").textContent = "Copiato."; }
+  catch{ ta.select(); $("#copied").textContent = "Seleziona e copia manualmente."; }
+});
+$("#confirm").addEventListener("click", ()=>{
+  if(!state.size){ $("#sticky-count").textContent = "Seleziona almeno un intervento"; return; }
+  $("#out").scrollIntoView({behavior:"smooth", block:"center"});
+  $("#copy").focus();
+  $("#copied").textContent = "Ora copia il comando e invialo in chat.";
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+{
+  "meta": {
+    "project": "Semantica in Gioco",
+    "version": "1.4.0",
+    "commit": "89b8228",
+    "date": "2026-12-01",
+    "scale": "0-100",
+    "method": "Valutazione su evidenze di codice, dati, test e release. Nessuna misura con utenti reali. La confidenza esprime quanto le evidenze sostengono il punteggio, non quanto il punteggio sia alto.",
+    "weightedAverage": 78
+  },
+  "criteria": {
+    "pedagogia": "Coerenza tra modello dichiarato e comportamento del software: fasi, esempio svolto, fading, feedback, transfer.",
+    "metodologia": "Presenza e correttezza di pratiche efficaci: pratica guidata/autonoma, ripetizione distribuita, interleaving, valutazione formativa.",
+    "adeguatezzaEta": "Comprensibilità e appropriatezza per 3-11 anni, senza lettura obbligatoria e senza richiesta di parlare.",
+    "varietaAttivita": "Numero e diversità reale dei tipi di esercizio, dei formati di risposta e dei contesti.",
+    "qualitaContenuti": "Correttezza linguistica e semantica, plausibilità dei distrattori, copertura, assenza di item irrisolvibili.",
+    "personalizzazione": "Adeguamento a competenze, errori, supporti e preferenze; controllo dell'adulto.",
+    "inclusione": "Utilizzabilità con bisogni comunicativi, cognitivi e motori diversi; CAA e regolazioni.",
+    "accessibilita": "Conformità WCAG 2.2 AA verificata: tastiera, focus, ruoli ARIA, contrasto, annunci.",
+    "grafica": "Coerenza visiva, leggibilità, qualità del restyle, comportamento su schermi piccoli.",
+    "ux": "Gerarchia, densità, navigazione, stati di attesa, conferme, coerenza del lessico delle azioni.",
+    "motivazione": "Motivazione intrinseca, progressione, assenza di meccanismi manipolativi.",
+    "feedback": "Qualità dell'informazione dopo un errore e gradualità degli aiuti.",
+    "strumentiDocente": "Report, esportazioni, percorsi, gestione profili, analisi degli errori, operatività.",
+    "architettura": "Separazione delle responsabilità, assenza di cicli, testabilità del nucleo.",
+    "prestazioni": "Tempi di avvio, memoria, fluidità, dimensione degli asset: valutate solo dove misurate.",
+    "stabilita": "Copertura e verde dei test, gestione degli errori, assenza di difetti bloccanti noti.",
+    "sicurezza": "Vulnerabilità note, superficie di rete, protezione dei dati, gestione delle dipendenze.",
+    "manutenibilita": "Dimensione e coesione dei file, doppia lingua, costo di una modifica.",
+    "estensibilita": "Costo di aggiungere un tipo di esercizio, un concetto, un modulo.",
+    "distribuzione": "Coerenza tra piattaforme dichiarate e artefatti pubblicati, firma, aggiornamento, CI di release."
+  },
+  "dimensions": [
+    {
+      "id": "pedagogia",
+      "label": "Qualità pedagogica",
+      "score": 86,
+      "confidence": "alta",
+      "evidence": [
+        "planSession impone quattro fasi con esempio svolto prima della pratica",
+        "spiegazioni contrastive costruite su categoria, definizione e relazione reale",
+        "fading degli aiuti reale: nessuna rimozione automatica dei distrattori in autonomia",
+        "PEDAGOGIA.md documenta il modello e i suoi limiti"
+      ]
+    },
+    {
+      "id": "metodologia",
+      "label": "Qualità metodologica",
+      "score": 84,
+      "confidence": "alta",
+      "evidence": [
+        "SRS 1-3-7-14-30 con ritorno al primo passo dopo errore",
+        "statusOf richiede sessioni e tipi diversi",
+        "interleaveByModule e divieto di richieste identiche consecutive",
+        "transfer proposto ma non tracciato (limite)"
+      ]
+    },
+    {
+      "id": "adeguatezzaEta",
+      "label": "Adeguatezza alla fascia d'età",
+      "score": 80,
+      "confidence": "media",
+      "evidence": [
+        "nessuna lettura obbligatoria per le attività di base",
+        "due alternative al livello 1, sei livelli con sottolivelli",
+        "meta-vocabolario non spiegato in linea per 3-5 anni",
+        "ChildHome densa: sei blocchi prima del gioco"
+      ]
+    },
+    {
+      "id": "varietaAttivita",
+      "label": "Varietà delle attività",
+      "score": 88,
+      "confidence": "alta",
+      "evidence": [
+        "11 tipi di esercizio implementati nel player",
+        "20 moduli, 10 percorsi, 6 ambienti, 20 storie, 30 mappe",
+        "la maggior parte della banca resta a scelta singola"
+      ]
+    },
+    {
+      "id": "qualitaContenuti",
+      "label": "Qualità dei contenuti",
+      "score": 82,
+      "confidence": "media",
+      "evidence": [
+        "289 concetti con relazioni tipizzate e licenza per record",
+        "360 esercizi validati, 0 scartati dichiarati",
+        "copertura per livello e tipo non misurata",
+        "nessun campo di revisione docente tracciato"
+      ]
+    },
+    {
+      "id": "personalizzazione",
+      "label": "Personalizzazione",
+      "score": 74,
+      "confidence": "media",
+      "evidence": [
+        "profilo con 20+ preferenze, soglie di consolidamento modificabili",
+        "barra CAA fissa a 9 parole, non personalizzabile",
+        "suggestLevel non usa le soglie del profilo"
+      ]
+    },
+    {
+      "id": "inclusione",
+      "label": "Inclusione",
+      "score": 86,
+      "confidence": "media",
+      "evidence": [
+        "CAA strutturale sempre disponibile in sessioni, storie, ambienti",
+        "alternative al trascinamento, modalità essenziale, solo maiuscole",
+        "nessun supporto a routine visive o agenda"
+      ]
+    },
+    {
+      "id": "accessibilita",
+      "label": "Accessibilità",
+      "score": 72,
+      "confidence": "alta",
+      "evidence": [
+        "useScan si riavvia a ogni render: la scansione non avanza",
+        "Maps: role=img su un contenitore con button, nodi non esposti",
+        "Modal senza focus trap né restituzione del focus",
+        "Segmented con radiogroup senza navigazione a frecce",
+        "nessun test automatico di accessibilità in CI"
+      ]
+    },
+    {
+      "id": "grafica",
+      "label": "Qualità grafica",
+      "score": 78,
+      "confidence": "bassa",
+      "evidence": [
+        "restyle 1.4 con token riscritti, testata glass, pulsanti 3D, coriandoli",
+        "responsive 900/720/430 px, landscape, hover:none",
+        "revisione visiva sistematica non svolta in questa sede"
+      ]
+    },
+    {
+      "id": "ux",
+      "label": "Esperienza utente",
+      "score": 76,
+      "confidence": "media",
+      "evidence": [
+        "router a stato senza URL: niente indietro, niente ricarica su schermata",
+        "uscita dalla sessione senza conferma",
+        "lessico delle azioni incoerente tra schermate"
+      ]
+    },
+    {
+      "id": "motivazione",
+      "label": "Motivazione",
+      "score": 70,
+      "confidence": "media",
+      "evidence": [
+        "atlante, missioni, coriandoli, prossimo passo",
+        "nessuna classifica né timer: corretto",
+        "ricompensa prevalentemente estrinseca, poca scelta"
+      ]
+    },
+    {
+      "id": "feedback",
+      "label": "Qualità del feedback",
+      "score": 88,
+      "confidence": "alta",
+      "evidence": [
+        "sette famiglie di errore con spiegazione reale",
+        "modello completo dopo due tentativi",
+        "scala di aiuti più corta del protocollo a sette passi"
+      ]
+    },
+    {
+      "id": "strumentiDocente",
+      "label": "Strumenti per il docente",
+      "score": 68,
+      "confidence": "alta",
+      "evidence": [
+        "dashboard con dimensioni separate, CSV, stampa/PDF",
+        "nessun piano operativo generato: il report descrive, non guida",
+        "nessun confronto tra periodi, nessuna gestione classe"
+      ]
+    },
+    {
+      "id": "architettura",
+      "label": "Architettura",
+      "score": 85,
+      "confidence": "alta",
+      "evidence": [
+        "strati con dipendenze unidirezionali, motore puro",
+        "PRNG deterministico, validazione degli esercizi",
+        "due file monolitici: SessionPlayer 1221 righe, Teacher 979"
+      ]
+    },
+    {
+      "id": "prestazioni",
+      "label": "Prestazioni",
+      "score": 66,
+      "confidence": "bassa",
+      "evidence": [
+        "nessuna misura eseguita: il punteggio riflette l'assenza di dati",
+        "caricamento integrale degli store e derivazione completa delle statistiche",
+        "build web 3,5 MB, installer desktop 240-300 MB"
+      ]
+    },
+    {
+      "id": "stabilita",
+      "label": "Stabilità",
+      "score": 84,
+      "confidence": "alta",
+      "evidence": [
+        "110 test unitari verdi, typecheck pulito",
+        "e2e non eseguibili e con un selettore obsoleto",
+        "nessun ErrorBoundary per rotta"
+      ]
+    },
+    {
+      "id": "sicurezza",
+      "label": "Sicurezza",
+      "score": 62,
+      "confidence": "alta",
+      "evidence": [
+        "3 vulnerabilità high transitive senza fix (sharp/libvips)",
+        "nessun file LICENSE per il codice",
+        "contextIsolation attivo, preload minimale, nessuna rete applicativa"
+      ]
+    },
+    {
+      "id": "manutenibilita",
+      "label": "Manutenibilità",
+      "score": 80,
+      "confidence": "alta",
+      "evidence": [
+        "i18n applicato a metà",
+        "styles.css con doppia sorgente di token",
+        "documentazione interna ampia e aggiornata"
+      ]
+    },
+    {
+      "id": "estensibilita",
+      "label": "Estensibilità",
+      "score": 82,
+      "confidence": "media",
+      "evidence": [
+        "contenuti come dati, player unico per 11 tipi",
+        "aggiungere un tipo richiede modifiche in cinque punti",
+        "nessuno schema formale per i contenuti"
+      ]
+    },
+    {
+      "id": "distribuzione",
+      "label": "Distribuzione",
+      "score": 74,
+      "confidence": "alta",
+      "evidence": [
+        "release 1.4.0 con 8 asset e checksum verificati",
+        "pacchetti non firmati né notarizzati, documentato",
+        "Linux dichiarato ma senza artefatti",
+        "nessun workflow di release, e2e fuori dalla CI"
+      ]
+    }
+  ]
+}
