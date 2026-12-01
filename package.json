@@ -1,7 +1,8 @@
 {
   "name": "semantica-in-gioco",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.5.0",
+  "license": "MIT",
   "type": "module",
   "description": "Semantica in Gioco - ambiente educativo per lo sviluppo della competenza lessicale e semantica",
   "scripts": {

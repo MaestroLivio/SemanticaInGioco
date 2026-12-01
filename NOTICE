@@ -1,0 +1,38 @@
+# NOTICE — attribuzioni e vincoli delle risorse
+
+Semantica in Gioco, versione 1.5.0.
+
+## Codice
+
+Copyright (c) 2026 Semantica in Gioco. Distribuito con licenza MIT (vedi `LICENSE`).
+
+## Pittogrammi
+
+Pittogrammi ARASAAC — Centro Aragonés para la Comunicación Aumentativa y
+Alternativa (Governo di Aragona), autori Sergio Palao e collaboratori.
+Licenza **CC BY-NC-SA 4.0**: attribuzione obbligatoria, uso **non commerciale**,
+condivisione con la stessa licenza.
+
+Conseguenza pratica: il pacchetto che incorpora i pittogrammi può essere usato
+in scuola, terapia e famiglia, ma **non può essere venduto** né incluso in un
+prodotto commerciale. La licenza MIT del codice non estende ai pittogrammi
+diritti che ARASAAC non concede.
+
+## Voci sintetiche
+
+Modello Piper (`it_IT-paola-medium`) distribuito con licenza del progetto Piper
+(MIT) e licenza del dataset vocale indicata a runtime nella schermata Voce.
+Il modello non è incluso nell'installer: viene scaricato su richiesta
+dell'adulto e resta sul dispositivo.
+
+## Musica e suoni
+
+Brani strumentali di Kevin MacLeod (incompetech.com), licenza CC BY 4.0.
+Effetti sonori generati localmente dal progetto.
+
+## Librerie
+
+L'elenco completo con licenze è in `LICENZE.md`. Le dipendenze principali sono
+React (MIT), Vite (MIT), Electron (MIT), `@huggingface/transformers` (Apache-2.0),
+`piper-tts-web` (MIT), `sharp` (Apache-2.0, dipendenza transitiva del
+preprocessing delle immagini).

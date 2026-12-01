@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../../state/store'
 import { MODULES } from '../../data/modules'
 import { PATHS } from '../../data/paths'
@@ -75,6 +75,21 @@ async function fileToImage(file: File, maxSize = 512): Promise<string> {
   return canvas.toDataURL('image/jpeg', 0.82)
 }
 
+/**
+ * Riproduce una registrazione creando l'object URL in un effetto e
+ * revocandolo alla smontaggio: prima l'URL veniva creato a ogni render e non
+ * veniva mai rilasciato, trattenendo in memoria tutte le voci della libreria.
+ */
+function RecordingAudio({ blob, label }: { blob: Blob; label: string }) {
+  const [src, setSrc] = useState<string | undefined>(undefined)
+  useEffect(() => {
+    const url = URL.createObjectURL(blob)
+    setSrc(url)
+    return () => URL.revokeObjectURL(url)
+  }, [blob])
+  return <audio controls src={src} aria-label={label} />
+}
+
 export function Teacher({ onNavigate }: { onNavigate: Navigate }) {
   const store = useStore()
   const [tab, setTab] = useState<Tab>('profili')
@@ -143,7 +158,7 @@ export function Teacher({ onNavigate }: { onNavigate: Navigate }) {
 
       {tab === 'progressi' && (
         <div className="print-area">
-          <Dashboard />
+          <Dashboard onNavigate={onNavigate} />
           <NotesTab />
         </div>
       )}
@@ -160,6 +175,14 @@ export function Teacher({ onNavigate }: { onNavigate: Navigate }) {
               <Btn
                 variant="secondary"
                 onClick={async () => {
+                  if (
+                    store.recordings.length > 0 &&
+                    !window.confirm(
+                      `Il backup contiene ${store.recordings.length} registrazioni audio: sono voci di bambini e vanno conservate in un luogo protetto. Continuare?`,
+                    )
+                  ) {
+                    return
+                  }
                   const json = await store.exportData()
                   const blob = new Blob([json], { type: 'application/json' })
                   const url = URL.createObjectURL(blob)
@@ -918,7 +941,7 @@ function ContentTab() {
             <li key={r.id}>
               <div>
                 <strong>{r.label}</strong>
-                <audio controls src={URL.createObjectURL(r.blob)} />
+                <RecordingAudio blob={r.blob} label={`Registrazione ${r.label}`} />
               </div>
               <Btn variant="ghost" size="sm" onClick={() => store.deleteRecording(r.id)}>
                 Elimina

@@ -71,3 +71,11 @@ Obiettivo: WCAG 2.2 livello AA, ove applicabile, con attenzione specifica a bamb
 - La scansione assistita è pensata per un singolo interruttore; non gestisce più dispositivi contemporaneamente.
 - Il contrasto delle immagini ARASAAC dipende dal pittogramma; l'app fornisce sempre testo alternativo e audio, ma non modifica le immagini originali.
 - Il PIN dell'area adulti non è una misura di sicurezza per i dati (vedi privacy).
+
+## Aggiornamento 1.5.0
+
+- Alta leggibilità (opzione di profilo) e regole `forced-colors` per bordi, focus e stati.
+- Attesa delle rotte differite con segnaposto e annuncio `role="status"`.
+- Corretti: scansione assistita, focus nei dialoghi, radiogroup, nodi delle mappe, object URL delle registrazioni.
+
+Limiti dichiarati: l audit axe sistematico (A11Y-001) e la prova con lettori di schermo reali non sono stati eseguiti. Le regole forced-colors non sono state ispezionate su Windows.

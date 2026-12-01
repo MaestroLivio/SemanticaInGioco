@@ -91,10 +91,11 @@ export function App() {
     html.classList.toggle('is-contrast', Boolean(activeProfile?.highContrast))
     html.classList.toggle('is-reduced-motion', Boolean(activeProfile?.reducedMotion))
     html.classList.toggle('is-essential', activeProfile?.visualMode === 'essenziale')
+    html.classList.toggle('is-legible', Boolean(activeProfile?.legibility))
     return () => {
-      html.classList.remove('is-contrast', 'is-reduced-motion', 'is-essential')
+      html.classList.remove('is-contrast', 'is-reduced-motion', 'is-essential', 'is-legible')
     }
-  }, [activeProfile?.highContrast, activeProfile?.reducedMotion, activeProfile?.visualMode])
+  }, [activeProfile?.highContrast, activeProfile?.reducedMotion, activeProfile?.visualMode, activeProfile?.legibility])
 
   const rootClass = useMemo(() => {
     const classes = ['app']
@@ -196,8 +197,10 @@ export function App() {
       <main id="main" className="app-main">
         <Suspense
           fallback={
-            <div className="page" role="status" aria-live="polite">
-              <p>{t('app.loading')}</p>
+            <div className="page page--loading" role="status" aria-live="polite">
+              <p className="page--loading__title">{t('app.loading')}</p>
+              <div className="skeleton skeleton--line" aria-hidden="true" />
+              <div className="skeleton skeleton--block" aria-hidden="true" />
             </div>
           }
         >

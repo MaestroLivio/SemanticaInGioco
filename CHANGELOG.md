@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.5.0 — accessibilità, transfer osservabile e release automatizzata
+
+### Corretto
+
+- **Scansione assistita**: la callback inline del player riavviava l'effetto a ogni render, azzerando la scansione. Ora passa da un ref e l'indice è limitato al numero di alternative (`BUG-001`).
+- **Mappe semantiche**: il grafo aveva `role="img"`, che rendeva presentazionali i pulsanti dei nodi e li toglieva ai lettori di schermo. Ora è un gruppo etichettato (`BUG-002`).
+- **Dialoghi**: focus trap, ritorno del focus all'elemento di partenza e Escape stabile senza riavvii (`BUG-004`).
+- **Radiogroup**: roving tabindex, frecce, Home/End (`BUG-005`).
+- **Registrazioni audio**: l'object URL veniva creato a ogni render e mai revocato, trattenendo in memoria tutte le voci. Ora nasce in un effetto e viene rilasciato alla smontaggio (`BUG-007`).
+- **Suite end-to-end**: non era eseguibile. I metadati `._*` di macOS rompevano la raccolta e la porta 4173 era occupata da un'altra applicazione, così i test giravano sul progetto sbagliato. Ora la suite usa la porta 4377 con `--strictPort`, ignora i metadati e gira anche in CI (`BUG-003`).
+
+### Aggiunto
+
+- **Transfer registrabile**: nel riepilogo tre pulsanti *Fatto* / *Da riprovare* / *Non fatto* salvano un'osservazione dell'adulto; la dashboard la mostra senza trasformarla in punteggio (`DID-003`).
+- **«Avvia la sessione consigliata»**: dal report il prossimo passo si avvia con un pulsante, usando moduli, livello, modalità e concetti già calcolati (`UX-001`).
+- **Alta leggibilità**: opzione di profilo con spaziatura e interlinea maggiori, più regole per il contrasto forzato di Windows (`A11Y-002`).
+- **Attesa delle rotte differite**: segnaposto con titolo e struttura invece di una riga di testo (`UX-008`).
+- **Informativa privacy per la scuola** in `docs/PRIVACY_SCUOLA.md`, con avviso prima di esportare un backup che contiene registrazioni (`PRIV-001`).
+- **Guida «I primi 15 minuti»** con dieci domande frequenti, in `docs/GUIDA_PRIMI_15_MINUTI.md` (`DOC-003`).
+- **Licenza del codice MIT** con `LICENSE` e `NOTICE`: i pittogrammi ARASAAC restano CC BY-NC-SA 4.0, uso non commerciale, e il vincolo è dichiarato (`DOC-001`).
+- **Presidio delle vulnerabilità** in `SECURITY.md`, con le CVE transitive di `sharp`, il rischio effettivo e la data di revisione; audit informativo in CI (`SEC-001`).
+- **Release automatica**: `.github/workflows/release.yml` compila macOS, Windows e Linux su tag, genera `SHA256SUMS.txt` e pubblica i pacchetti (`DIST-001`, `DIST-002`).
+
+### Cambiato
+
+- Versione 1.5.0; `license` dichiarata in `package.json`.
+
+### Note
+
+- **Release incrementale**: 17 interventi su 43 sono completati e verificati. I restanti 26 (inglese completo, audit axe, scala di aiuti a sette passi, editor esercizi, gruppi classe, rotte con URL, missioni, laboratorio LLM e altri) sono elencati in `docs/improvement-plan/IMPLEMENTATION_CHECKLIST.md` e non sono inclusi in questa versione.
+- Verificato con `npx tsc -b --force`, **110 test** e **3 test e2e**. Non sono state fatte prove con lettori di schermo reali, su tablet o LIM, né misure prestazionali: i limiti sono in `ACCESSIBILITA.md` e in `SECURITY.md`.
+- I pacchetti non sono firmati né notarizzati: macOS richiede l'apertura con tasto destro › Apri, Windows mostra l'avviso SmartScreen.
+
 ## 1.4.0 — nuova veste grafica, animazioni e uso comodo da telefono
 
 ### Aggiunto

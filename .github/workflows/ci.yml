@@ -25,6 +25,11 @@ jobs:
         run: npm run e2e
       - name: Web build
         run: npm run build:web
+      - name: Dependency audit (informativo)
+        # Non blocca finché non esiste una versione corretta delle dipendenze
+        # transitive di sharp/transformers: il rischio è documentato in SECURITY.md.
+        continue-on-error: true
+        run: npm audit --omit=dev
       - name: Check macOS metadata files
         run: |
           if find . -name '._*' -not -path './node_modules/*' -not -path './.git/*' | grep -q .; then

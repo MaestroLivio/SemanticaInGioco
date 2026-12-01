@@ -20,6 +20,10 @@ export interface ObservationNote {
   text: string
   moduleId?: string
   conceptIds?: string[]
+  /** Distingue una nota libera da una rilevazione di transfer. */
+  kind?: 'nota' | 'transfer'
+  /** Esito del compito di transfer, presente solo se kind === 'transfer'. */
+  transfer?: 'fatto' | 'da-riprovare' | 'non-fatto'
 }
 
 export interface CustomConceptRecord {

@@ -5041,3 +5041,78 @@ html.is-contrast body::after {
 .is-contrast .progress__fill {
   animation: none;
 }
+
+/* Alta leggibilità (A11Y-002): spaziatura e interlinea maggiori, lettere
+   distanziate. Non cambia i contenuti, solo la leggibilità del testo. */
+html.is-legible body {
+  letter-spacing: 0.03em;
+  line-height: 1.75;
+  word-spacing: 0.08em;
+}
+
+html.is-legible p,
+html.is-legible li,
+html.is-legible .btn,
+html.is-legible .exercise__prompt {
+  line-height: 1.8;
+}
+
+html.is-legible .data-table td,
+html.is-legible .data-table th {
+  padding-block: 0.6rem;
+}
+
+/* Attesa delle rotte caricate in modo differito (UX-008). */
+.page--loading {
+  display: grid;
+  gap: 0.9rem;
+  min-height: 40vh;
+  align-content: start;
+}
+.page--loading__title {
+  font-weight: 600;
+}
+.skeleton {
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(37, 48, 74, 0.08), rgba(37, 48, 74, 0.16), rgba(37, 48, 74, 0.08));
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+.skeleton--line { height: 1rem; width: 60%; }
+.skeleton--block { height: 12rem; }
+@keyframes skeleton-pulse {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+.summary-transfer__check {
+  margin-top: 1rem;
+  border-top: 1px solid rgba(37, 48, 74, 0.12);
+  padding-top: 0.8rem;
+}
+
+/* Modalità a contrasto forzato di Windows: i colori del sistema sostituiscono
+   la palette, quindi bordi e focus devono restare visibili. */
+@media (forced-colors: active) {
+  .btn,
+  .profile-card,
+  .tab,
+  .card,
+  .segmented__option {
+    border: 1px solid ButtonText;
+  }
+  .btn:focus-visible,
+  .profile-card:focus-visible,
+  .segmented__option:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+  .status-pill,
+  .bar__correct,
+  .bar__aided {
+    forced-color-adjust: none;
+  }
+}

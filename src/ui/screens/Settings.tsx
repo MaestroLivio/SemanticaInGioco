@@ -137,6 +137,12 @@ export function Settings({ onNavigate }: { onNavigate: Navigate }) {
             checked={activeProfile.uppercase}
             onChange={(v) => set('uppercase', v)}
           />
+          <Toggle
+            label="Alta leggibilità"
+            hint="Spaziatura e interlinea maggiori, lettere più distanziate: aiuta con DSA e bassa visione."
+            checked={activeProfile.legibility}
+            onChange={(v) => set('legibility', v)}
+          />
           <Segmented
             label={t('settings.sessionLength')}
             value={activeProfile.sessionLength}

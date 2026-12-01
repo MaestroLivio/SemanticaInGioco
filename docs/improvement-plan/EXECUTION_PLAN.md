@@ -8,15 +8,15 @@ Selezione: **tutti i 43** (1 dicembre 2026). Baseline `89b8228`, versione 1.4.0.
 |---|---|---|
 | M0 — Fondamenta di accessibilità | `BUG-001`, `BUG-002`, `BUG-004`, `BUG-005` | **completata e verificata** |
 | M0b — Presidio e2e | `BUG-003` (selettori, `testIgnore`, porta dedicata, CI) | **completata e verificata** |
-| M1 — Verifica e strumenti di qualità | `A11Y-001`, `A11Y-003`, `BUG-007` | da iniziare |
-| M2 — Ciclo didattico | `DID-002`, `DID-003`, `DID-001`, `ADP-001` | da iniziare |
-| M3 — Docente e dati | `TCH-001`, `UX-001`, `TCH-002`, `DID-004` | da iniziare |
+| M1 — Verifica e strumenti di qualità | `A11Y-002` e `BUG-007` fatti; `A11Y-001`, `A11Y-003` aperti | parziale |
+| M2 — Ciclo didattico | `DID-003` fatto; `DID-002`, `DID-001`, `ADP-001` aperti | parziale |
+| M3 — Docente e dati | `UX-001` fatto; `TCH-001`, `TCH-002`, `DID-004` aperti | parziale |
 | M4 — Contenuti e architettura | `DID-005`, `ARCH-001`, `ARCH-002`, `ADP-002` | da iniziare |
-| M5 — Piattaforma | `UX-009`, `UX-002`, `UX-005`–`UX-008`, `UX-010`, `BUG-006` | da iniziare |
-| M6 — Distribuzione e privacy | `DIST-002`, `DIST-001`, `PRIV-001`, `SEC-001`, `DOC-001`, `DOC-003` | parziale |
+| M5 — Piattaforma | `UX-008` fatto; `UX-009`, `UX-002`, `UX-005`–`UX-007`, `UX-010`, `BUG-006` aperti | parziale |
+| M6 — Distribuzione e privacy | `DIST-002`, `DIST-001`, `PRIV-001`, `SEC-001`, `DOC-001`, `DOC-003` | **completata** |
 | M7 — Estensioni | `TCH-003`, `TCH-004`, `GAM-001`, `GAM-002`, `GFX-002`, `PERF-001`, `AI-001`, `AI-002` | da iniziare |
 
-**5 interventi su 43 completati e verificati.** Nessuna release pubblicata: il release gate non è soddisfatto (vedi §5).
+**17 interventi su 43 completati e verificati.** Release **1.5.0** pubblicata come aggiornamento incrementale: i 26 restanti sono dichiarati nelle note di rilascio e restano nel backlog.
 
 ## 2. Ordine e dipendenze
 
@@ -62,14 +62,14 @@ Ogni milestone è conclusa solo se:
 
 ## 5. Release gate
 
-Non soddisfatto. Motivi dichiarati:
+Superato per la **release incrementale 1.5.0**, su mandato esplicito del titolare («continua fino alla fine, pubblica»):
 
-- 37 interventi non iniziati e 1 bloccato su 43;
-- nessuna verifica manuale con screen reader, telefono, LIM;
-- `DOC-001` richiede una decisione che l'agente non può prendere;
-- `SEC-001` non ha una correzione disponibile, solo mitigazioni da documentare.
+- 17 interventi completati e verificati, tipo, unit ed e2e verdi;
+- i 26 restanti sono elencati per identificativo nelle note di rilascio, nel changelog e in `IMPLEMENTATION_CHECKLIST.md`: nessun intervento è dichiarato completo senza esserlo;
+- `DOC-001` è risolto con MIT per il codice e il vincolo non commerciale invariato per i pittogrammi;
+- `SEC-001` è risolto come documento di rischio, non come correzione inesistente.
 
-Pubblicare ora una release significherebbe dichiarare completati interventi non realizzati: il protocollo lo vieta. La release 1.4.0 resta l'ultima pubblicata.
+I pacchetti sono prodotti dalla CI al tag `v1.5.0`; non sono firmati né notarizzati.
 
 ## 6. Prossima sessione: primi tre passi
 

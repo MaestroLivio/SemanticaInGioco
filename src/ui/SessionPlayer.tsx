@@ -1089,7 +1089,8 @@ export function SessionSummaryView({
   onRestart: () => void
   onHome: () => void
 }) {
-  const { stats, activeProfile } = useStore()
+  const { stats, activeProfile, addNote } = useStore()
+  const [transferChoice, setTransferChoice] = useState<string | null>(null)
   const toReview = result.concepts
     .map((id) => stats.get(id))
     .filter((s) => s && s.streak === 0)
@@ -1180,6 +1181,43 @@ export function SessionSummaryView({
           label="Ascolta le attività da fare fuori dallo schermo"
           size="sm"
         />
+        {activeProfile && (
+          <div className="summary-transfer__check">
+            <p className="muted">
+              Com'è andata fuori dallo schermo? È un'osservazione per l'adulto, non un punteggio.
+            </p>
+            <div className="actions-row">
+              {[
+                { value: 'fatto', label: 'Fatto' },
+                { value: 'da-riprovare', label: 'Da riprovare' },
+                { value: 'non-fatto', label: 'Non fatto' },
+              ].map((option) => (
+                <Btn
+                  key={option.value}
+                  variant={transferChoice === option.value ? 'primary' : 'secondary'}
+                  size="sm"
+                  onClick={() => {
+                    setTransferChoice(option.value)
+                    addNote({
+                      profileId: activeProfile.id,
+                      text: `Transfer: ${transfer.title}`,
+                      kind: 'transfer',
+                      transfer: option.value as 'fatto' | 'da-riprovare' | 'non-fatto',
+                      conceptIds: result.concepts,
+                    })
+                  }}
+                >
+                  {option.label}
+                </Btn>
+              ))}
+            </div>
+            {transferChoice && (
+              <p className="muted" role="status">
+                Osservazione registrata: la trovi in Area adulti › Progressi e note.
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
       {nextStep && (

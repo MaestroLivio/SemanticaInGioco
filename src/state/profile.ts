@@ -20,6 +20,8 @@ export interface ChildProfile {
   symbolLabels: boolean
   /** Mostra tutte le scritte dell'interfaccia in maiuscolo. */
   uppercase: boolean
+  /** Font ad alta leggibilità e spaziatura maggiore, utile per DSA e bassa visione. */
+  legibility: boolean
   alternatives: 2 | 3 | 4 | 6
   visualMode: VisualMode
   highContrast: boolean
@@ -75,6 +77,7 @@ export function createProfile(nickname: string, index = 0): ChildProfile {
     showText: true,
     symbolLabels: true,
     uppercase: false,
+    legibility: false,
     alternatives: 3,
     visualMode: 'standard',
     highContrast: false,

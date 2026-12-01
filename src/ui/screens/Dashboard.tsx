@@ -5,6 +5,13 @@ import { moduleTitle } from '../../data/modules'
 import { statusOf, summarize, type ConceptStatus } from '../../engine/adaptive'
 import { nextStepRecommendation } from '../../engine/pedagogy'
 import { Btn, Card, EmptyState, Progress } from '../components'
+import type { Navigate } from '../routes'
+
+const TRANSFER_LABELS: Record<'fatto' | 'da-riprovare' | 'non-fatto', string> = {
+  fatto: 'Fatto fuori dallo schermo',
+  'da-riprovare': 'Da riprovare',
+  'non-fatto': 'Non ancora fatto',
+}
 
 const STATUS_LABELS: Record<ConceptStatus, string> = {
   nuovo: 'Nuova',
@@ -42,8 +49,8 @@ function toCsv(rows: (string | number)[][]): string {
  * recettiva, competenza espressiva, profondità semantica e autonomia non
  * vengono fuse in un unico punteggio.
  */
-export function Dashboard() {
-  const { activeProfile, attempts, stats, sessions } = useStore()
+export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
+  const { activeProfile, attempts, stats, sessions, notes } = useStore()
 
   const summary = useMemo(() => summarize([...stats.values()]), [stats])
   const nextStep = useMemo(
@@ -92,6 +99,10 @@ export function Dashboard() {
     }
     return [...map.entries()].sort((a, b) => b[1].total - a[1].total)
   }, [attempts])
+
+  // Le rilevazioni di transfer restano osservazioni dell'adulto: non entrano
+  // nelle statistiche di competenza e non producono punteggi.
+  const transferNotes = useMemo(() => notes.filter((note) => note.kind === 'transfer'), [notes])
 
   if (!activeProfile) {
     return <EmptyState title="Nessun profilo attivo">Seleziona un profilo nella scheda Profili.</EmptyState>
@@ -227,6 +238,26 @@ export function Dashboard() {
           <p className="muted">
             È una proposta didattica, non una prescrizione: l'ultima parola resta all'adulto che conosce il bambino.
           </p>
+          {onNavigate && (
+            <Btn
+              variant="primary"
+              onClick={() =>
+                onNavigate({
+                  name: 'session',
+                  label: 'Sessione consigliata',
+                  request: {
+                    moduleIds: nextStep.moduleIds.length ? nextStep.moduleIds : ['m1'],
+                    level: nextStep.level,
+                    count: activeProfile.sessionLength,
+                    mode: nextStep.mode,
+                    targetConceptIds: nextStep.conceptIds,
+                  },
+                })
+              }
+            >
+              Avvia la sessione consigliata
+            </Btn>
+          )}
         </Card>
       )}
 
@@ -303,6 +334,23 @@ export function Dashboard() {
           </tbody>
         </table>
       </Card>
+
+      {transferNotes.length > 0 && (
+        <Card>
+          <h3>Transfer fuori dallo schermo</h3>
+          <p className="muted">
+            Osservazioni dell'adulto: dicono se la parola serve nella vita quotidiana, non quanto il bambino vale.
+          </p>
+          <ul className="plain-list">
+            {transferNotes.slice(0, 10).map((note) => (
+              <li key={note.id}>
+                <strong>{TRANSFER_LABELS[note.transfer ?? 'non-fatto']}</strong> ·{' '}
+                {new Date(note.at).toLocaleDateString('it-IT')} · {note.text}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <p className="muted print-note">
         Report generato da Semantica in Gioco il {new Date().toLocaleDateString('it-IT')} — dati locali, non clinici.

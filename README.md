@@ -21,6 +21,10 @@ npm run e2e        # test end-to-end (Playwright)
 
 Requisiti: Node 20+ e un browser moderno. Nessuna API a pagamento, nessun account, nessun servizio cloud obbligatorio.
 
+## Licenza, dati e sicurezza
+
+Il codice è distribuito con licenza **MIT** (`LICENSE`). I pittogrammi ARASAAC restano **CC BY-NC-SA 4.0** con uso non commerciale: attribuzioni e vincoli sono in `NOTICE` e `LICENZE.md`. Il presidio delle vulnerabilità note è in `SECURITY.md`. Per la scuola: informativa privacy compilabile in `docs/PRIVACY_SCUOLA.md`, guida ai primi quindici minuti in `docs/GUIDA_PRIMI_15_MINUTI.md`. Nessun dato dei bambini lascia il dispositivo.
+
 ## Che cosa contiene
 
 - **20 moduli didattici** (parole e immagini, categorie, funzioni, attributi, associazioni, intruso semantico, sinonimi, contrari, spazio, tempo, verbi, agente-azione-oggetto, indovina dalla descrizione, descrizione con mappa, recupero lessicale, assurdità, inferenze, polisemia, mappe semantiche, storie).
