@@ -89,6 +89,9 @@ jobs:
   publish:
     name: Pubblica la release
     needs: [build, checksums]
+    # Il job matrix contiene un job macOS che può risultare annullato: senza
+    # always() GitHub salta la pubblicazione anche quando i pacchetti esistono.
+    if: always() && needs.checksums.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
