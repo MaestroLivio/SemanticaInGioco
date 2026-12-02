@@ -13,6 +13,7 @@
 
 ### Corretto
 
+- **Pacchetti desktop senza la build web**: la release automatica eseguiva `electron-builder` senza `npm run build`. Il pacchetto Windows 1.5.0 conteneva solo gli asset della voce neurale, senza `index.html`: all'avvio l'app rispondeva «Risorsa non trovata» su una pagina bianca. Ora la workflow compila prima di impacchettare e `beforePack` rifiuta un `dist` senza `index.html` o con asset mancanti.
 - Nomi accessibili che non contenevano il testo visibile (WCAG 2.5.3): pulsanti lingua «IT»/«EN», pulsanti «Gioca» dei moduli, pulsante «Ascolta», immagini selezionabili con numero del tasto.
 - Contrasto dei testi su fondo soft: contatori dei gruppi e etichette delle relazioni passano da 3,7–4,3:1 a ≥ 5,6:1.
 - L'audit misura lo stato d'uso: le animazioni d'ingresso non vengono campionate a metà transizione.

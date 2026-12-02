@@ -52,6 +52,7 @@
     "copyright": "Semantica in Gioco - strumento educativo non commerciale",
     "asar": true,
     "compression": "normal",
+    "beforePack": "scripts/verify-dist.cjs",
     "afterExtract": "scripts/strip-appledouble.cjs",
     "afterPack": "scripts/strip-appledouble.cjs",
     "afterSign": "scripts/adhoc-sign.cjs",
