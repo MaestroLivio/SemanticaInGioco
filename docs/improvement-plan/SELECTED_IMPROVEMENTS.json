@@ -162,7 +162,7 @@
     {
       "id": "TCH-004",
       "status": "done",
-      "note": "Editor di esercizi choose-image con validazione, salvataggio separato dalla banca curata, gioco nella sessione «custom», esportazione JSON ed eliminazione; e2e «un gruppo classe si crea e un esercizio composto si gioca»."
+      "note": "Editor di esercizi choose-image, choose-label e ordering con validazione, salvataggio separato dalla banca curata, gioco nella sessione «custom», esportazione JSON ed eliminazione; e2e «un gruppo classe si crea e un esercizio composto si gioca» e «l’editor compone esercizi di parola e di sequenza»."
     },
     {
       "id": "ARCH-001",

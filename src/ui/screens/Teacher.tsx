@@ -5,6 +5,7 @@ import { PATHS } from '../../data/paths'
 import { CATEGORIES } from '../../data/categories'
 import { CONCEPTS, CONCEPT_BY_ID, primaryImage } from '../../data/lexicon'
 import { validateExercise } from '../../engine/validate'
+import { shuffle } from '../../engine/generator'
 import type { Exercise } from '../../engine/exercise'
 import { EXERCISE_BANK, REJECTED_EXERCISES } from '../../data/bank'
 import { STORIES } from '../../data/stories'
@@ -990,9 +991,30 @@ function PathsTab({ onNavigate }: { onNavigate: Navigate }) {
   )
 }
 
+type EditorKind = 'choose-image' | 'choose-label' | 'ordering'
+
+const EDITOR_KINDS: { id: EditorKind; label: string; hint: string }[] = [
+  {
+    id: 'choose-image',
+    label: 'Immagine da toccare',
+    hint: 'Il bambino ascolta la consegna e tocca l’immagine giusta.',
+  },
+  {
+    id: 'choose-label',
+    label: 'Parola da scegliere',
+    hint: 'Il bambino guarda l’immagine e sceglie la parola corrispondente.',
+  },
+  {
+    id: 'ordering',
+    label: 'Sequenza da ordinare',
+    hint: 'Il bambino mette le tre tessere nell’ordine indicato qui sotto.',
+  },
+]
+
 function ExerciseEditorTab({ onNavigate }: { onNavigate: Navigate }) {
   const store = useStore()
   const active = store.activeProfile
+  const [kind, setKind] = useState<EditorKind>('choose-image')
   const [targetId, setTargetId] = useState(CONCEPTS[0]?.id ?? '')
   const [distractorA, setDistractorA] = useState(CONCEPTS[1]?.id ?? '')
   const [distractorB, setDistractorB] = useState(CONCEPTS[2]?.id ?? '')
@@ -1005,23 +1027,46 @@ function ExerciseEditorTab({ onNavigate }: { onNavigate: Navigate }) {
     const first = CONCEPT_BY_ID.get(distractorA)
     const second = CONCEPT_BY_ID.get(distractorB)
     if (!target || !first || !second) return null
-    const options = [target, first, second].map((concept) => ({
+    const chosen = [target, first, second]
+    if (new Set(chosen.map((concept) => concept.id)).size !== chosen.length) return null
+    const options = chosen.map((concept) => ({
       id: concept.id,
       label: concept.lemma,
       conceptId: concept.id,
       image: primaryImage(concept),
     }))
+    const conceptIds = chosen.map((concept) => concept.id)
+    const id = `editor-${kind}-${target.id}-${Date.now()}`
+    if (kind === 'ordering') {
+      return {
+        id,
+        moduleId: 'm1',
+        kind,
+        level,
+        prompt: 'Metti le tessere nell’ordine che hai scelto.',
+        conceptIds,
+        targetConceptId: target.id,
+        options: shuffle(options, id),
+        sequence: conceptIds,
+        correct: conceptIds,
+        explanation: `Ordine: ${chosen.map((concept) => concept.lemma).join(' → ')}.`,
+        scoring: 'objective',
+        origin: 'bank',
+        alternatives: options.length,
+      }
+    }
     return {
-      id: `editor-${target.id}-${Date.now()}`,
+      id,
       moduleId: 'm1',
-      kind: 'choose-image',
+      kind,
       level,
-      prompt: `Tocca ${target.lemma}.`,
-      conceptIds: [target.id, first.id, second.id],
+      prompt: kind === 'choose-image' ? `Tocca ${target.lemma}.` : 'Quale parola corrisponde all’immagine?',
+      conceptIds,
       targetConceptId: target.id,
       options,
       correct: [target.id],
-      explanation: target.definition,
+      explanation: `${target.lemma[0].toUpperCase()}${target.lemma.slice(1)}: ${target.definition}`,
+      cue: target.features[0],
       scoring: 'objective',
       origin: 'bank',
       alternatives: options.length,
@@ -1030,8 +1075,12 @@ function ExerciseEditorTab({ onNavigate }: { onNavigate: Navigate }) {
 
   const save = () => {
     if (!active) return
+    setSaved(null)
     const exercise = build()
-    if (!exercise) return
+    if (!exercise) {
+      setIssues(['Scegli tre concetti diversi.'])
+      return
+    }
     // La banca curata non viene modificata: l'esercizio vive in una raccolta
     // separata e passa la stessa validazione dei contenuti della banca.
     const problems = validateExercise(exercise)
@@ -1056,14 +1105,32 @@ function ExerciseEditorTab({ onNavigate }: { onNavigate: Navigate }) {
       <Card>
         <h2>Componi un esercizio</h2>
         <p className="muted">
-          Scegli il concetto da riconoscere e due alternative: l’esercizio viene validato come quelli della banca e resta
+          Scegli il tipo di esercizio e i tre concetti: l’esercizio viene validato come quelli della banca e resta
           soltanto su questo dispositivo.
         </p>
         {!active && <EmptyState title="Seleziona un profilo" />}
         {active && (
           <>
             <label className="field">
-              <span>Concetto da riconoscere</span>
+              <span>Tipo di esercizio</span>
+              <select
+                value={kind}
+                onChange={(event) => {
+                  setKind(event.target.value as EditorKind)
+                  setIssues([])
+                  setSaved(null)
+                }}
+              >
+                {EDITOR_KINDS.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="muted">{EDITOR_KINDS.find((entry) => entry.id === kind)?.hint}</p>
+            <label className="field">
+              <span>{kind === 'ordering' ? 'Prima tessera della sequenza' : 'Concetto da riconoscere'}</span>
               <select value={targetId} onChange={(event) => setTargetId(event.target.value)}>
                 {CONCEPTS.map((concept) => (
                   <option key={concept.id} value={concept.id}>
@@ -1073,7 +1140,7 @@ function ExerciseEditorTab({ onNavigate }: { onNavigate: Navigate }) {
               </select>
             </label>
             <label className="field">
-              <span>Prima alternativa</span>
+              <span>{kind === 'ordering' ? 'Seconda tessera della sequenza' : 'Prima alternativa'}</span>
               <select value={distractorA} onChange={(event) => setDistractorA(event.target.value)}>
                 {CONCEPTS.map((concept) => (
                   <option key={concept.id} value={concept.id}>
@@ -1083,7 +1150,7 @@ function ExerciseEditorTab({ onNavigate }: { onNavigate: Navigate }) {
               </select>
             </label>
             <label className="field">
-              <span>Seconda alternativa</span>
+              <span>{kind === 'ordering' ? 'Terza tessera della sequenza' : 'Seconda alternativa'}</span>
               <select value={distractorB} onChange={(event) => setDistractorB(event.target.value)}>
                 {CONCEPTS.map((concept) => (
                   <option key={concept.id} value={concept.id}>
@@ -1127,7 +1194,10 @@ function ExerciseEditorTab({ onNavigate }: { onNavigate: Navigate }) {
               <li key={record.id}>
                 <div>
                   <strong>{record.exercise.prompt}</strong>{' '}
-                  <span className="muted">livello {record.exercise.level}</span>
+                  <span className="muted">
+                    {EDITOR_KINDS.find((entry) => entry.id === record.exercise.kind)?.label ?? record.exercise.kind} ·
+                    livello {record.exercise.level}
+                  </span>
                 </div>
                 <div className="actions-row">
                   <Btn

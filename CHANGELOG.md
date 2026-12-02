@@ -8,7 +8,7 @@ Release che chiude tutti i 43 interventi del piano.
 
 - **Attività aperte con criterio dichiarato** (`DID-005`): 15 attività `open-recall` (una per ogni modulo da m4 a m18) e criterio di accettazione obbligatorio per attività aperte, intruso e categorizzazione. La banca passa a **447 item validati**, 0 celle sotto soglia.
 - **Gruppi classe** (`TCH-003`): nome, membri, percorso facoltativo, tentativi e risposte autonome del gruppo, eliminazione sicura; un profilo eliminato esce dai gruppi nella stessa transazione.
-- **Editor di esercizi** (`TCH-004`): composizione `choose-image` con concetti esistenti, validazione, salvataggio separato dalla banca curata, gioco nella sessione «custom», esportazione JSON.
+- **Editor di esercizi** (`TCH-004`): composizione `choose-image`, `choose-label` e `ordering` con concetti esistenti, validazione, salvataggio separato dalla banca curata, gioco nella sessione «custom», esportazione JSON.
 - **Missioni con progressione** (`GAM-001`) e **album delle parole** (`GAM-002`): stato completato per profilo e album per categoria con spazi ancora vuoti, disattivabile.
 - **Ripasso più mirato** (`ADP-002`): la coda dichiara scadenza, difficoltà, parola mai vista o familiare, con limite e senza duplicati.
 - **Percorso più controllabile** (`UX-002`, `UX-005`–`UX-007`, `UX-009`): conferma e ripresa dell’uscita, home a un solo pulsante, sessione essenziale, ritorno fisso all’area bambino, rotte con hash e tasto indietro.

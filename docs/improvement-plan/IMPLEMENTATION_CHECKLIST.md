@@ -47,7 +47,7 @@ Aggiornata al **2 dicembre 2026**, dopo la chiusura del piano. Stati: In attesa 
 | UX-009 | Rotte con URL e tasto indietro | `routes.ts`, `App.tsx` | e2e «ricarica mantiene la schermata» |
 | UX-010 | Glossario delle azioni | `strings.ts`, `DESIGN_SYSTEM.md`, e2e | «Avvia/Apri/Ascolta/Torna/Esci» applicati e documentati |
 | TCH-003 | Gruppi classe | `store.tsx`, `db.ts`, `Teacher.tsx` | e2e gruppo creato, membri e progressi; rimozione profilo dai gruppi |
-| TCH-004 | Editor di esercizi validato | `Teacher.tsx`, `SessionScreen.tsx`, `store.tsx` | e2e creazione, salvataggio e gioco; export JSON; banca intatta |
+| TCH-004 | Editor di esercizi validato | `Teacher.tsx`, `SessionScreen.tsx`, `store.tsx` | e2e creazione, salvataggio e gioco per `choose-image`, `choose-label` e `ordering`; export JSON; banca intatta |
 | ARCH-001 | Schema runtime e revisione | `schema.ts`, `content.test.ts`, report | schema 0 problemi; revisioni 0/814 dichiarate |
 | ARCH-002 | Renderer e registro dei moduli | `ui/session/*`, `modules.test.ts` | player 119 righe; 5 test moduli; deviazione dichiarata |
 | PERF-001 | Misure di avvio, memoria e bundle | `scripts/perf-baseline.mjs`, `docs/performance/baseline.json` | baseline versionata; avvio 244 ms, bundle principale 677 KB, heap 10 MB su M2 |
@@ -100,7 +100,7 @@ Aggiornata al **2 dicembre 2026**, dopo la chiusura del piano. Stati: In attesa 
 - La stampa nasconde i pulsanti (già prima) e ripete l'intestazione delle tabelle a ogni pagina; non è stata provata una stampa PDF reale, solo la regola CSS e il testo del report.
 - `ARCH-002` non ha prodotto un file per ciascun tipo di esercizio: il player e la vista sono separati, ma i renderer restano in `ExerciseView.tsx`.
 - `DID-005` copre le attività aperte di tipo `open-recall`; non sono state aggiunte nuove mappe `open-describe`. Il criterio degli item generati è esplicito nei dati ma deriva da una regola, non da una revisione umana.
-- `TCH-004` compone esercizi `choose-image` con concetti esistenti. Non è un editor libero di tutti i tipi: è la parte verificabile senza introdurre contenuti non validati.
+- `TCH-004` compone esercizi `choose-image`, `choose-label` e `ordering` con concetti esistenti. Non è un editor libero di tutti i tipi: è la parte verificabile senza introdurre contenuti non validati.
 - `PERF-001` misura una sola macchina (Apple M2, Chromium) con profilo vuoto. Le tre configurazioni hardware e il dataset di 500 tentativi non sono automatizzati: la baseline va rifatta su hardware reale prima di trarre conclusioni.
 - `GFX-002` ha una baseline solo Chromium/darwin. Il confronto su Firefox, WebKit e dispositivi reali resta manuale.
 - `AI-002` non è stato eseguito: richiede un modello locale con licenza compatibile e la revisione umana di 50 bozze. Lo script si rifiuta di inventare bozze se il modello non risponde.

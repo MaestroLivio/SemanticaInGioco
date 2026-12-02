@@ -95,6 +95,49 @@ test.describe('Semantica in Gioco', () => {
     await expect(page.getByRole('heading', { name: /^Tocca / })).toBeVisible()
   })
 
+  test('l’editor compone esercizi di parola e di sequenza', async ({ page }) => {
+    // La sessione «a schermo intero» con la sequenza e gli aiuti richiede
+    // altezza sufficiente perché le tessere restino tutte toccabili.
+    await page.setViewportSize({ width: 1280, height: 960 })
+    await page.goto('/')
+    await page.getByLabel(/Pseudonimo/).fill('Airone grigio')
+    await page.getByRole('button', { name: 'Crea e inizia' }).click()
+    await page.getByRole('banner').getByRole('button', { name: 'Area adulti' }).click()
+    await page.getByRole('button', { name: 'Didattica' }).click()
+    await page.getByRole('tab', { name: 'Editor esercizi' }).click()
+
+    const kind = page.getByLabel('Tipo di esercizio')
+    await kind.selectOption('choose-label')
+    await page.getByRole('button', { name: 'Salva esercizio' }).click()
+    await expect(page.getByRole('listitem').filter({ hasText: 'Quale parola corrisponde' })).toBeVisible()
+
+    // Una sequenza con concetti diversi da quelli della scelta precedente, così
+    // la sessione di prova pesca proprio questo esercizio.
+    await kind.selectOption('ordering')
+    await page.getByLabel('Prima tessera della sequenza').selectOption({ index: 5 })
+    await page.getByLabel('Seconda tessera della sequenza').selectOption({ index: 6 })
+    await page.getByLabel('Terza tessera della sequenza').selectOption({ index: 7 })
+    await page.getByRole('button', { name: 'Salva esercizio' }).click()
+    const orderingRow = page.getByRole('listitem').filter({ hasText: 'Metti le tessere' })
+    await expect(orderingRow).toBeVisible()
+
+    const sequence = [
+      await page.getByLabel('Prima tessera della sequenza').locator('option:checked').textContent(),
+      await page.getByLabel('Seconda tessera della sequenza').locator('option:checked').textContent(),
+      await page.getByLabel('Terza tessera della sequenza').locator('option:checked').textContent(),
+    ]
+    await orderingRow.getByRole('button', { name: 'Gioca' }).click()
+    await expect(
+      page.getByRole('heading', { name: 'Metti le tessere nell’ordine che hai scelto.' }),
+    ).toBeVisible()
+    const tokens = page.getByRole('group', { name: 'Simboli disponibili' })
+    for (const label of sequence) {
+      await tokens.getByRole('button', { name: label ?? '' }).click()
+    }
+    await page.getByRole('button', { name: 'Conferma' }).click()
+    await expect(page.locator('.feedback--correct')).toBeVisible()
+  })
+
   test('missioni completate e album delle parole mostrano il progresso', async ({ page }) => {
     await page.goto('/')
     await page.getByLabel(/Pseudonimo/).fill('Tasso blu')
