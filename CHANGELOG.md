@@ -1,8 +1,11 @@
 # Changelog
 
-## Non rilasciato — scala di aiuti, adattamento per errore e audit axe
+## Non rilasciato — scala di aiuti, adattamento per errore, audit axe e schermi piccoli
 
 ### Aggiunto
+
+- **Sessione a schermo pieno su telefono e tablet**: durante gli esercizi la pagina non scorre più. L'esercizio usa l'altezza reale del viewport, le immagini si restringono per lasciare spazio a consegna e comandi, e solo aiuti e feedback possono scorrere dentro il proprio riquadro. Su telefono e tablet l'intestazione dell'app lascia il posto all'esercizio; l'uscita resta nel comando «Esci».
+- **Menu e contenuti adattati**: recall e descrizione passano a una colonna sotto i 720 px, niente scorrimento orizzontale e niente spazio morto in fondo alla pagina.
 
 - **Scala di aiuti a sei passi** (`DID-002`): riflessione, indizio semantico, supporto visivo, strategia, caso simile, guida completa. La soluzione compare solo nell'ultimo passo; ogni passo è ascoltabile e ha un'etichetta per l'adulto. Il limite (1–6) si sceglie nel profilo.
 - **Adattamento guidato dal tipo di errore** (`ADP-001`): il tentativo registra la famiglia dell'errore (categoria, relazione, ordine, percezione, altro) e il primo aiuto cambia di conseguenza. `suggestLevel` ora rispetta le soglie di padronanza del profilo.
@@ -16,7 +19,7 @@
 
 ### Note
 
-- Verificato con `npx tsc -b --force`, **123 test unitari** e la suite Playwright (incluso il nuovo audit). Non sono state fatte prove con lettori di schermo reali, su tablet/LIM o a zoom 200%: i limiti sono elencati in `ACCESSIBILITA.md`.
+- Verificato con `npx tsc -b --force`, **123 test unitari** e la suite Playwright (incluso il nuovo audit). La sessione è verificata senza scorrimento a 390×844, 768×1024 e 844×390 (`e2e/mobile.spec.ts`). Non sono state fatte prove con lettori di schermo reali, su dispositivi fisici o a zoom 200%: i limiti sono elencati in `ACCESSIBILITA.md`.
 - 20 interventi su 43 completati; i 23 restanti sono elencati in `docs/improvement-plan/IMPLEMENTATION_CHECKLIST.md`.
 
 ## 1.5.0 — accessibilità, transfer osservabile e release automatizzata

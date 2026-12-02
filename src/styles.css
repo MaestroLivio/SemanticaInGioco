@@ -5147,3 +5147,340 @@ html.is-legible .data-table th {
     forced-color-adjust: none;
   }
 }
+
+/* ---------- Sessione a schermo pieno (telefono e tablet) ---------- */
+
+/* Mentre il bambino lavora la schermata non scorre: l'esercizio occupa
+   l'altezza reale del viewport (dvh, che tiene conto delle barre del
+   browser), le immagini si restringono per stare nello spazio libero e i
+   comandi restano in fondo. Solo i pannelli secondari (feedback, aiuti,
+   elenchi lunghi) scorrono al loro interno, senza muovere la pagina. */
+
+.app.is-session {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+.app.is-session .app-footer {
+  display: none;
+}
+
+.app.is-session .app-main {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0.4rem clamp(0.4rem, 1.6vw, 1rem);
+}
+
+.app.is-session .page--session {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  gap: 0.35rem;
+}
+
+.app.is-session .session-banner {
+  font-size: 0.82rem;
+  gap: 0.4rem;
+}
+
+.app.is-session .exercise {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  gap: clamp(0.3rem, 1vh, 0.7rem);
+  padding: clamp(0.45rem, 1.4vh, 0.9rem);
+}
+
+.app.is-session .exercise__header {
+  gap: 0.3rem;
+}
+
+.app.is-session .exercise__prompt {
+  font-size: clamp(1rem, 2.6vh, 1.5rem);
+}
+
+.app.is-session .phase-banner {
+  padding: 0.3rem 0.55rem;
+}
+
+.app.is-session .phase-banner p {
+  font-size: 0.82rem;
+}
+
+.app.is-session .exercise__criterion,
+.app.is-session .exercise__hint-line {
+  font-size: 0.82rem;
+}
+
+/* Le immagini prendono l'altezza che avanza invece di imporre la propria. */
+.app.is-session .picture-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+  align-content: stretch;
+}
+
+.app.is-session .picture-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 0;
+}
+
+/* Solo le immagini dentro le griglie si allargano fino allo spazio libero;
+   quelle accoppiate o nei riquadri piccoli mantengono il loro formato. */
+.app.is-session .picture-grid .picture {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.app.is-session .picture-grid .picture__frame,
+.app.is-session .exercise__prompt-image .picture__frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  aspect-ratio: auto;
+  max-width: none;
+}
+
+.app.is-session .picture-grid .picture img {
+  min-height: 0;
+  padding: 0.2rem;
+}
+
+.app.is-session .picture__label {
+  font-size: clamp(0.8rem, 1.7vh, 1rem);
+  line-height: 1.15;
+}
+
+.app.is-session .exercise__prompt-image {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.app.is-session .exercise__prompt-image .picture {
+  height: 100%;
+}
+
+.app.is-session .exercise__footer {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 0;
+  max-height: 46%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.app.is-session .exercise__actions {
+  position: sticky;
+  bottom: 0;
+  flex: 0 0 auto;
+  margin-top: 0;
+  padding-top: 0.2rem;
+  background: var(--paper-raised);
+}
+
+.app.is-session .feedback {
+  padding: 0.55rem 0.75rem;
+}
+
+.app.is-session .feedback__text p {
+  margin-bottom: 0.25rem;
+}
+
+.app.is-session .worked-example,
+.app.is-session .exercise__hints {
+  max-height: 38dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.app.is-session .label-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.app.is-session .label-option {
+  min-height: 52px;
+  padding: 0.55rem 0.8rem;
+}
+
+.app.is-session .pair-columns {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.app.is-session .pair-column {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.app.is-session .pair-item {
+  padding: 0.2rem 0.4rem;
+}
+
+.app.is-session .pair-item .picture__frame {
+  max-width: 64px;
+}
+
+.app.is-session .sequence {
+  flex: 0 0 auto;
+  min-height: 0;
+  padding: 0.4rem;
+}
+
+.app.is-session .token-row {
+  flex: 0 1 auto;
+  max-height: 38%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.app.is-session .categorize {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+
+.app.is-session .categorize__bins {
+  min-height: 0;
+}
+
+.app.is-session .bin {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.app.is-session .spatial-scene {
+  flex: 1 1 auto;
+  min-height: 200px;
+}
+
+.app.is-session .recall,
+.app.is-session .describe {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.app.is-session .exercise__self-assessment {
+  flex: 0 0 auto;
+}
+
+/* Su telefono e tablet l'intestazione dell'app lascia il posto all'esercizio:
+   l'uscita resta nel comando "Esci" dentro la sessione. */
+@media (max-width: 900px) {
+  .app.is-session .app-header {
+    display: none;
+  }
+
+  .app.is-session .app-main {
+    padding-top: calc(0.3rem + env(safe-area-inset-top));
+    padding-bottom: calc(4.6rem + env(safe-area-inset-bottom));
+  }
+
+  .app.is-session .adult-guide {
+    font-size: 0.82rem;
+  }
+
+  .app.is-session .adult-guide summary {
+    padding: 0.15rem 0;
+  }
+
+  /* La guida per l'adulto si apre sopra la sessione, senza allungare la pagina. */
+  .app.is-session .adult-guide[open] {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    max-height: 72dvh;
+    overflow-y: auto;
+    padding: 0.9rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    background: var(--paper-raised);
+    border-top: 3px solid var(--line-strong);
+    border-radius: var(--radius) var(--radius) 0 0;
+    box-shadow: 0 -18px 44px rgba(58, 40, 78, 0.25);
+  }
+
+  /* La barra CAA resta raggiungibile ma non toglie altezza all'esercizio:
+     chiusa occupa una striscia, aperta si sovrappone con il suo sfondo. */
+  .app.is-session .caa-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    width: 100%;
+    max-height: 72dvh;
+    margin: 0;
+    overflow-y: auto;
+    border-radius: 22px 22px 0 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .app.is-session .session-banner .muted {
+    display: none;
+  }
+
+  .app.is-session .exercise__tools .btn {
+    min-height: 44px;
+    padding-inline: 0.7rem;
+  }
+
+  .app.is-session .picture-item__speak {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+  }
+}
+
+/* Telefono in orizzontale: si taglia solo l'informazione ridondante. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .app.is-session .session-banner,
+  .app.is-session .adult-guide {
+    display: none;
+  }
+
+  .app.is-session .app-main {
+    padding-bottom: calc(4.2rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Fuori dalla sessione il telefono non deve lasciare spazio morto in fondo. */
+@media (max-width: 720px) {
+  .app-main {
+    padding-bottom: 1rem;
+  }
+
+  .app-footer {
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Due colonne fisse non stanno su un telefono: meglio una sola, leggibile. */
+@media (max-width: 720px) {
+  .recall,
+  .describe {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+
+  .recall__cues {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

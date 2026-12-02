@@ -103,8 +103,11 @@ export function App() {
     if (activeProfile?.reducedMotion) classes.push('is-reduced-motion')
     if (activeProfile?.visualMode === 'essenziale') classes.push('is-essential')
     if (activeProfile?.scanMode) classes.push('is-scan')
+    // La sessione occupa esattamente lo schermo: niente scorrimento mentre il
+    // bambino lavora, né su telefono né su tablet.
+    if (route.name === 'session') classes.push('is-session')
     return classes.join(' ')
-  }, [activeProfile])
+  }, [activeProfile, route.name])
 
   if (!ready) {
     return (

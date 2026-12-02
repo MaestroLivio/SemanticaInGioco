@@ -99,3 +99,16 @@ Limiti dichiarati a quella data: l'audit axe sistematico (A11Y-001) e la prova c
 - Revisione del testo degli annunci con un adulto che usa la sintesi vocale ogni giorno.
 
 Questi punti non sono dichiarati verificati: richiedono hardware, sistemi e persone diverse da quelle disponibili in questa sessione.
+
+## Adattamento a telefono e tablet (2 dicembre 2026)
+
+- **Sessione senza scorrimento**: durante gli esercizi la pagina usa l'altezza reale del viewport (`100dvh`) e non scorre. Conseguenza, immagini e comandi restano nella schermata; le immagini si restringono fino allo spazio disponibile. Se un aiuto o un feedback è più lungo, scorre solo quel riquadro, con i pulsanti ancorati in fondo.
+- **Intestazione compatta**: su schermi fino a 900 px l'intestazione dell'app è nascosta durante la sessione; l'uscita resta nel pulsante «Esci». La barra CAA resta raggiungibile e, aperta, si sovrappone all'esercizio invece di spingerlo fuori schermo.
+- **Una colonna sotto i 720 px**: gli esercizi di recall e descrizione non dividono più lo schermo in due colonne strette; menu, griglie e tabelle si adattano alla larghezza.
+- **Verifica**: `e2e/mobile.spec.ts` controlla a 390×844, 768×1024 e 844×390 che pagina ed esercizio non abbiano scorrimento verticale né orizzontale e che i comandi restino dentro lo schermo, anche dopo aver chiesto un aiuto.
+
+### Cosa resta manuale
+
+- Prova su telefono e tablet fisici, inclusi i tablet da 10" usati a tavolino.
+- Zoom 200% e orientamento con la tastiera aperta (tastiera su schermo che riduce lo spazio).
+- Verifica con bambini che usano la scansione assistita su schermo piccolo.
