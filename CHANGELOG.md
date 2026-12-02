@@ -1,8 +1,10 @@
 # Changelog
 
-## Non rilasciato — scala di aiuti, adattamento per errore, audit axe e schermi piccoli
+## 1.5.1 — pacchetti desktop riparati, regione live unica e schermi piccoli
 
 ### Aggiunto
+
+- **Una sola regione live per schermata** (`A11Y-003`): un annunciatore unico con canali polite/assertive e accorpamento a 400 ms (`src/ui/announcer.tsx`, montato in `main.tsx`). Storie, sessioni, impostazioni voce e aggiornamenti non hanno più regioni live locali: l'annuncio di una risposta è sintetico (esito, spiegazione e conteggio insieme), e sequenza ordinata e osservazione del transfer passano dallo stesso canale. Un test end-to-end verifica che a schermo ci sia una sola regione live non vuota.
 
 - **Sessione a schermo pieno su telefono e tablet**: durante gli esercizi la pagina non scorre più. L'esercizio usa l'altezza reale del viewport, le immagini si restringono per lasciare spazio a consegna e comandi, e solo aiuti e feedback possono scorrere dentro il proprio riquadro. Su telefono e tablet l'intestazione dell'app lascia il posto all'esercizio; l'uscita resta nel comando «Esci».
 - **Menu e contenuti adattati**: recall e descrizione passano a una colonna sotto i 720 px, niente scorrimento orizzontale e niente spazio morto in fondo alla pagina.
@@ -20,7 +22,7 @@
 
 ### Note
 
-- Verificato con `npx tsc -b --force`, **123 test unitari** e la suite Playwright (incluso il nuovo audit). La sessione è verificata senza scorrimento a 390×844, 768×1024 e 844×390 (`e2e/mobile.spec.ts`). Non sono state fatte prove con lettori di schermo reali, su dispositivi fisici o a zoom 200%: i limiti sono elencati in `ACCESSIBILITA.md`.
+- Verificato con `npx tsc -b --force`, **123 test unitari** e **9 test end-to-end** (inclusi audit axe e regione live unica). La sessione è verificata senza scorrimento a 390×844, 768×1024 e 844×390 (`e2e/mobile.spec.ts`). Non sono state fatte prove con lettori di schermo reali, su dispositivi fisici o a zoom 200%: i limiti sono elencati in `ACCESSIBILITA.md`.
 - 20 interventi su 43 completati; i 23 restanti sono elencati in `docs/improvement-plan/IMPLEMENTATION_CHECKLIST.md`.
 
 ## 1.5.0 — accessibilità, transfer osservabile e release automatizzata

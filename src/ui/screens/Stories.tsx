@@ -3,6 +3,7 @@ import { STORIES, STORY_BY_ID } from '../../data/stories'
 import { CONCEPT_BY_ID, primaryImage } from '../../data/lexicon'
 import { useStore } from '../../state/store'
 import { Btn, Card, Feedback, SpeakButton, SpeakInline, useAutoSpeak } from '../components'
+import { useAnnounce } from '../announcer'
 import { Picture } from '../Picture'
 import { speak } from '../../state/speech'
 import type { Navigate } from '../routes'
@@ -137,6 +138,7 @@ function StoryReader({
   const [panel, setPanel] = useState(0)
   const [answers, setAnswers] = useState<Record<number, number>>({})
   const [showQuestions, setShowQuestions] = useState(false)
+  const announce = useAnnounce()
 
   const current = story?.panels[panel]
   useAutoSpeak(current?.text, { enabled: Boolean(autoAudio), rate, volume })
@@ -278,8 +280,21 @@ function StoryReader({
                           type="button"
                           className={`story-option ${isChosen ? (opt.correct ? 'is-correct' : 'is-wrong') : ''}`}
                           onClick={() => {
-                            setAnswers((prev) => ({ ...prev, [qi]: oi }))
+                            const nextAnswers = { ...answers, [qi]: oi }
+                            setAnswers(nextAnswers)
                             speak(opt.label, { rate, volume })
+                            // Un solo annuncio per risposta: esito, spiegazione e
+                            // conteggio insieme (A11Y-003).
+                            const given = Object.keys(nextAnswers).length
+                            const right = story.questions.filter(
+                              (item, i) => nextAnswers[i] !== undefined && item.options[nextAnswers[i]]?.correct,
+                            ).length
+                            const total = story.questions.length
+                            announce(
+                              `${opt.correct ? 'Corretto.' : 'Da riprovare.'} ${feedbackText} Risposte date: ${given} su ${total}${
+                                given === total ? `, ${right} corrette` : ''
+                              }.`,
+                            )
                           }}
                           aria-pressed={isChosen}
                         >
@@ -306,7 +321,7 @@ function StoryReader({
                 </fieldset>
               )
             })}
-            <p className="muted" aria-live="polite">
+            <p className="muted">
               Risposte date: {answered} su {story.questions.length}
               {answered === story.questions.length ? ` · ${correct} corrette` : ''}
             </p>

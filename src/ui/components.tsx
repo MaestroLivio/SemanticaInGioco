@@ -315,7 +315,7 @@ export function Range({
 
 export function Feedback({ status, children }: { status: 'correct' | 'retry' | 'info'; children: ReactNode }) {
   return (
-    <div className={`feedback feedback--${status}`} role="status" aria-live="polite">
+    <div className={`feedback feedback--${status}`}>
       <span className="feedback__icon" aria-hidden="true">
         {status === 'correct' ? '★' : status === 'retry' ? '↺' : 'ℹ'}
       </span>

@@ -45,7 +45,7 @@ export function UpdatePanel() {
         {state ? statusText(state, t) : t('update.idle')}
       </p>
       {state?.status === 'ready' && (
-        <p className="muted" role="status">
+        <p className="muted">
           {state.checksumVerified ? t('update.verified') : t('update.unverified')}
         </p>
       )}

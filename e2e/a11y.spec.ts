@@ -96,3 +96,27 @@ test('le dieci schermate principali non hanno violazioni axe gravi', async ({ pa
   await expect(page.getByRole('heading', { name: 'Mappe e reti semantiche' })).toBeVisible()
   await scan(page, 'mappe')
 })
+
+test('una sola regione live annuncia la risposta nella storia', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel(/Pseudonimo/).fill('Gufo live')
+  await page.getByRole('button', { name: 'Crea e inizia' }).click()
+
+  await page.getByRole('button', { name: /Storie e mappe/ }).click()
+  await page.locator('#menu-labs .menu-link-card').first().click()
+  await page.getByRole('button', { name: 'Leggi la storia' }).first().click()
+  await page.getByRole('button', { name: /Vai alla scena \d+/ }).last().click()
+  await page.getByRole('button', { name: 'Domande sulla storia' }).click()
+
+  // Le uniche regioni live montate sono quelle dell'annunciatore (A11Y-003).
+  await expect(page.locator('[aria-live]')).toHaveCount(2)
+  await expect(page.locator('[aria-live]:not(:empty)')).toHaveCount(0)
+
+  await page.locator('.story-option').first().click()
+
+  const announcements = page.locator('[aria-live]:not(:empty)')
+  await expect(announcements).toHaveCount(1)
+  await expect(announcements).toContainText('Risposte date: 1 su')
+  // Il feedback resta visibile, ma non è più una seconda regione live.
+  await expect(page.locator('.feedback').first()).toBeVisible()
+})

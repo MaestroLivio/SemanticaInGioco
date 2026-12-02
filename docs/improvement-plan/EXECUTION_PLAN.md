@@ -8,7 +8,7 @@ Selezione: **tutti i 43** (1 dicembre 2026). Baseline `89b8228`, versione 1.4.0.
 |---|---|---|
 | M0 — Fondamenta di accessibilità | `BUG-001`, `BUG-002`, `BUG-004`, `BUG-005` | **completata e verificata** |
 | M0b — Presidio e2e | `BUG-003` (selettori, `testIgnore`, porta dedicata, CI) | **completata e verificata** |
-| M1 — Verifica e strumenti di qualità | `A11Y-001`, `A11Y-002`, `BUG-007` fatti; `A11Y-003` aperto | quasi completa |
+| M1 — Verifica e strumenti di qualità | `A11Y-001`, `A11Y-002`, `A11Y-003`, `BUG-007` fatti | **completata e verificata** |
 | M2 — Ciclo didattico | `DID-003`, `DID-002`, `ADP-001` fatti; `DID-001` aperto | quasi completa |
 | M3 — Docente e dati | `UX-001` fatto; `TCH-001`, `TCH-002`, `DID-004` aperti | parziale |
 | M4 — Contenuti e architettura | `DID-005`, `ARCH-001`, `ARCH-002`, `ADP-002` | da iniziare |
@@ -16,7 +16,7 @@ Selezione: **tutti i 43** (1 dicembre 2026). Baseline `89b8228`, versione 1.4.0.
 | M6 — Distribuzione e privacy | `DIST-002`, `DIST-001`, `PRIV-001`, `SEC-001`, `DOC-001`, `DOC-003` | **completata** |
 | M7 — Estensioni | `TCH-003`, `TCH-004`, `GAM-001`, `GAM-002`, `GFX-002`, `PERF-001`, `AI-001`, `AI-002` | da iniziare |
 
-**20 interventi su 43 completati e verificati.** La release **1.5.0** è pubblicata; `A11Y-001`, `DID-002` e `ADP-001` sono completati dopo di essa e non sono ancora rilasciati. I 23 restanti restano nel backlog.
+**21 interventi su 43 completati e verificati.** La **1.5.1** è preparata (tag `v1.5.1` in locale, in attesa di push) e porta in release `A11Y-001`, `A11Y-003`, `DID-002`, `ADP-001` e la correzione dei pacchetti desktop. I 22 restanti restano nel backlog.
 
 ## 2. Ordine e dipendenze
 

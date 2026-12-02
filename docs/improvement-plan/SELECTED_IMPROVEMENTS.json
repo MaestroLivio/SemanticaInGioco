@@ -66,8 +66,8 @@
     },
     {
       "id": "A11Y-003",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Annunciatore unico con canali polite/assertive e throttle 400 ms; rimosse le regioni live locali di storie, sessioni, voce e aggiornamenti; e2e dedicato."
     },
     {
       "id": "DID-001",

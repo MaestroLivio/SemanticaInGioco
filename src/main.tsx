@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './ui/App'
 import { StoreProvider } from './state/store'
+import { AnnouncerProvider } from './ui/announcer'
 import './styles.css'
 
 const root = document.getElementById('root')
@@ -10,7 +11,9 @@ if (!root) throw new Error('Elemento #root non trovato')
 createRoot(root).render(
   <StrictMode>
     <StoreProvider>
-      <App />
+      <AnnouncerProvider>
+        <App />
+      </AnnouncerProvider>
     </StoreProvider>
   </StrictMode>,
 )

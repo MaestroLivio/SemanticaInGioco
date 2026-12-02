@@ -49,7 +49,7 @@
         "BUG-007",
         "A11Y-002"
       ],
-      "status": "partial",
+      "status": "done",
       "exitCriteria": [
         "axe senza violazioni critical/serious",
         "una sola regione live",
@@ -58,8 +58,10 @@
       "completedItems": [
         "A11Y-001",
         "A11Y-002",
+        "A11Y-003",
         "BUG-007"
-      ]
+      ],
+      "completedAt": "2026-12-02"
     },
     {
       "id": "M2",

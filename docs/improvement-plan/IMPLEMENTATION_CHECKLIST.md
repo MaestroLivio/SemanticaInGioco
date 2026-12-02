@@ -1,8 +1,8 @@
 # Checklist di implementazione
 
-Aggiornata al **2 dicembre 2026**, dopo la release 1.5.0 (modifiche non ancora rilasciate). Stati: In attesa · Pianificato · In implementazione · Testing · Correzione · **Completato** · Bloccato · Non applicabile · Escluso.
+Aggiornata al **2 dicembre 2026**, dopo la release 1.5.1. Stati: In attesa · Pianificato · In implementazione · Testing · Correzione · **Completato** · Bloccato · Non applicabile · Escluso.
 
-**20 interventi completati e verificati su 43. 23 restano in attesa e sono dichiarati nelle note di rilascio.**
+**21 interventi completati e verificati su 43. 22 restano in attesa e sono dichiarati nelle note di rilascio.**
 
 ## Completati e verificati
 
@@ -27,12 +27,12 @@ Aggiornata al **2 dicembre 2026**, dopo la release 1.5.0 (modifiche non ancora r
 | A11Y-001 | Audit WCAG 2.2 AA con axe su dieci schermate | `e2e/a11y.spec.ts`, `playwright.config.ts`, `Accessibilità` nei nomi, `styles.css`, `ACCESSIBILITA.md` | axe: 0 violazioni critical/serious; e2e verde in CI |
 | DID-002 | Scala di aiuti a sei passi con limite configurabile | `src/engine/pedagogy.ts`, `src/ui/SessionPlayer.tsx`, `src/state/profile.ts`, `Settings.tsx`, `styles.css` | 5 test unitari dedicati; e2e invariato |
 | ADP-001 | Adattamento per famiglia di errore e soglie del profilo | `src/engine/adaptive.ts`, `src/engine/pedagogy.ts`, `src/ui/SessionPlayer.tsx`, nuovo `adaptive.test.ts` | 5 test unitari (soglie, migrazione, famiglia) |
+| A11Y-003 | Una sola regione live con throttle | nuovo `src/ui/announcer.tsx`, `main.tsx`, `components.tsx`, `Stories.tsx`, `SessionPlayer.tsx`, `SpeechPanel.tsx`, `UpdatePanel.tsx`, `e2e/a11y.spec.ts` | 123 unit; 9 e2e, di cui uno dedicato («una sola regione live annuncia la risposta nella storia»); axe 0 critical/serious |
 
-## In attesa (23)
+## In attesa (22)
 
 | ID | Intervento | Dipendenze | Milestone |
 |---|---|---|---|
-| A11Y-003 | Regione live unica | — | M1 |
 | BUG-006 | Inglese completo o ritiro dell'interruttore | UX-010 | M5 |
 | DID-001 | Report di copertura della banca | — | M2 |
 | DID-004 | Grafo dei prerequisiti | — | M3 |

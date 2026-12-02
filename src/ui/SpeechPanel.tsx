@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../state/store'
 import { Btn, Card, Range, Segmented, Toggle } from './components'
+import { useAnnounce } from './announcer'
 import {
   audioCacheStats,
   clearAudioCache,
@@ -46,8 +47,19 @@ export function SpeechPanel() {
   const [cache, setCache] = useState({ count: 0, bytes: 0 })
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+  const announce = useAnnounce()
 
   useEffect(() => subscribeSpeech(setStatus), [])
+
+  // Solo i messaggi vengono annunciati: lo stato tecnico e i progressi restano
+  // visivi, così la regione live è una sola per schermata (A11Y-003).
+  useEffect(() => {
+    if (status.message) announce(status.message)
+  }, [status.message, announce])
+
+  useEffect(() => {
+    if (notice) announce(notice)
+  }, [notice, announce])
 
   const refreshCache = () => {
     void audioCacheStats().then(setCache)
@@ -87,7 +99,7 @@ export function SpeechPanel() {
       <h2>{t('voice.title')}</h2>
       <p className="muted">{t('voice.intro', { size: formatBytes(NEURAL_MODEL_BYTES) })}</p>
 
-      <dl className="speech-status" aria-live="polite">
+      <dl className="speech-status">
         <div>
           <dt>{t('voice.engineInUse')}</dt>
           <dd>
@@ -121,17 +133,17 @@ export function SpeechPanel() {
       </dl>
 
       {status.message && (
-        <p className="muted" role="status">
+        <p className="muted">
           {status.message}
         </p>
       )}
       {typeof status.progress === 'number' && status.state === 'loading' && (
-        <p className="muted" role="status">
+        <p className="muted">
           {t('voice.preparing', { percent: Math.round(status.progress * 100) })}
         </p>
       )}
       {notice && (
-        <p className="muted" role="status">
+        <p className="muted">
           {notice}
         </p>
       )}
@@ -221,7 +233,7 @@ export function SpeechPanel() {
         checked={activeProfile.ttsReadFeedback}
         onChange={(value) => set('ttsReadFeedback', value)}
       />
-      <p className="muted" aria-live="polite">
+      <p className="muted">
         {language === 'en' ? 'Language: British English' : 'Lingua: italiano'} · {NEURAL_LICENSE}
       </p>
     </Card>

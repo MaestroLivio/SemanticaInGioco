@@ -1,37 +1,49 @@
-# Semantica in Gioco 1.5.0
+# Semantica in Gioco 1.5.1
 
-Aggiornamento incrementale dedicato all'accessibilità, all'osservazione del
-transfer e alla catena di rilascio. **Non** completa i 43 interventi del piano:
-ne include 17 verificati, gli altri 26 sono elencati più sotto e restano nel
-backlog.
+Aggiornamento incrementale: ripara i pacchetti desktop e porta in release gli
+interventi di accessibilità e didattica completati dopo la 1.5.0. **Non**
+completa i 43 interventi del piano: ne include 21 verificati, gli altri 22 sono
+elencati più sotto e restano nel backlog.
 
-## Correzioni
+## Correzione principale
 
-- **Scansione assistita**: ripartiva da zero a ogni render e la selezione non avanzava. Ora la callback è stabile e l'indice resta dentro le alternative.
-- **Mappe semantiche**: i nodi erano nascosti ai lettori di schermo da `role="img"` sul contenitore. Ora il grafo è un gruppo etichettato e i pulsanti sono raggiungibili.
-- **Dialoghi**: focus intrappolato, ripristinato alla chiusura, Escape senza riavvii dell'effetto.
-- **Radiogroup**: frecce, Home/End e un solo elemento nel tab order.
-- **Registrazioni audio**: l'object URL veniva creato a ogni render e mai rilasciato. Ora nasce e viene revocato in un effetto.
-- **Test end-to-end**: la suite non era eseguibile; ora gira su porta dedicata, ignora i metadati macOS e fa parte della CI.
-
-## Novità
-
-- **Transfer registrabile**: nel riepilogo, *Fatto* / *Da riprovare* / *Non fatto* salvano un'osservazione dell'adulto. Compare nella dashboard fra le osservazioni, non fra i punteggi.
-- **Avvia la sessione consigliata**: il prossimo passo del report si avvia con un pulsante.
-- **Alta leggibilità**: spaziatura e interlinea maggiori, più regole per il contrasto forzato di Windows.
-- **Attesa delle rotte differite**: segnaposto con la struttura della schermata e annuncio accessibile.
-- **Privacy per la scuola** (`docs/PRIVACY_SCUOLA.md`) e avviso prima di esportare un backup con registrazioni.
-- **Guida «I primi 15 minuti»** con dieci domande frequenti.
-- **Licenza MIT** per il codice, con `NOTICE` che dichiara il vincolo non commerciale dei pittogrammi ARASAAC.
-- **`SECURITY.md`** con le vulnerabilità transitive note e la data di revisione.
-- **Release automatica** su tag: macOS, Windows e Linux, con `SHA256SUMS.txt`.
+- **L'app desktop si apriva su una pagina bianca con «Risorsa non trovata».** La
+  release automatica eseguiva `electron-builder` senza `npm run build`: l'archivio
+  dell'app conteneva solo gli asset della voce neurale, senza `index.html` né
+  `assets/`. Ora la workflow compila prima di impacchettare e la guardia
+  `scripts/verify-dist.cjs` (agganciata a `build.beforePack`) rifiuta una `dist`
+  senza `index.html` o con risorse referenziate mancanti.
+- **Pacchetto Windows verificato**: `app.asar` con 2.929 voci, `dist/index.html`
+  presente, 20 file JavaScript, 1 CSS e 473 pittogrammi.
 
 ## Accessibilità
 
-Navigazione da tastiera completa nelle parti toccate, scansione assistita
-funzionante, focus gestito nei dialoghi, gruppo radio conforme al pattern,
-mappe esplorabili. Restano da fare l'audit axe sistematico e la prova con
-lettori di schermo reali: non sono dichiarati.
+- **Una sola regione live per schermata** (`A11Y-003`): un annunciatore unico
+  (polite/assertive) con accorpamento a 400 ms. Storie e sessioni non producono
+  più annunci sovrapposti fra feedback e conteggio; la sequenza ordinata e
+  l'osservazione del transfer passano dallo stesso canale. Le regioni live locali
+  di impostazioni voce e aggiornamenti sono state rimosse.
+- **Audit WCAG 2.2 AA automatico** (`A11Y-001`): axe su dieci schermate, senza
+  violazioni `critical` o `serious`.
+- Corretti i nomi accessibili che non contenevano il testo visibile (WCAG 2.5.3) e
+  i contrasti dei testi su fondo soft, ora ≥ 5,6:1.
+
+## Didattica
+
+- **Scala di aiuti a sei passi** (`DID-002`): riflessione, indizio semantico,
+  supporto visivo, strategia, caso simile, guida completa. La soluzione compare
+  solo nell'ultimo passo; il limite (1–6) si sceglie nel profilo.
+- **Adattamento guidato dal tipo di errore** (`ADP-001`): il primo aiuto cambia
+  con la famiglia dell'errore (categoria, relazione, ordine, percezione, altro).
+
+## Telefono e tablet
+
+- **Sessione a schermo pieno**: durante gli esercizi la pagina non scorre più.
+  L'esercizio usa l'altezza reale del viewport; solo aiuti e feedback scorrono
+  dentro il proprio riquadro. Su telefono e tablet l'intestazione lascia il posto
+  all'esercizio, l'uscita resta nel comando «Esci».
+- Recall e descrizione passano a una colonna sotto i 720 px, senza scorrimento
+  orizzontale.
 
 ## Requisiti
 
@@ -50,18 +62,22 @@ lettori di schermo reali: non sono dichiarati.
 
 - Pacchetti non firmati né notarizzati.
 - `npm audit --omit=dev` segnala 3 vulnerabilità high in dipendenze transitive di `sharp`/`transformers`, senza versione corretta disponibile: rischio e mitigazioni in `SECURITY.md`.
+- Il pacchetto desktop include le dipendenze di `piper-tts-web` (`onnxruntime-node`, `sharp-*`): l'archivio dell'app pesa circa 570 MB, di cui ~200 MB con binari solo macOS, inutili su Windows e Linux.
 - L'interfaccia inglese è parziale: alcune schermate restano in italiano.
 - I gruppi classe, le rotte con URL e l'editor di esercizi non sono in questa versione.
+- Nessuna prova con lettori di schermo reali, a zoom 200% o su dispositivi fisici.
 
 ## Non incluso in questa versione
 
-BUG-006, A11Y-001, A11Y-003, DID-001, DID-002, DID-004, DID-005, ADP-001,
-ADP-002, UX-002, UX-005, UX-006, UX-007, UX-009, UX-010, TCH-001, TCH-002,
-TCH-003, TCH-004, ARCH-001, ARCH-002, PERF-001, GAM-001, GAM-002, GFX-002,
-AI-001, AI-002. Stato e criteri in
+BUG-006, DID-001, DID-004, DID-005, ADP-002, UX-002, UX-005, UX-006, UX-007,
+UX-009, UX-010, TCH-001, TCH-002, TCH-003, TCH-004, ARCH-001, ARCH-002,
+PERF-001, GAM-001, GAM-002, GFX-002, AI-002. Stato e criteri in
 `docs/improvement-plan/IMPLEMENTATION_CHECKLIST.md`.
 
 ## Verifica
 
-`npx tsc -b --force` pulito, 110 test unitari, 3 test end-to-end. Nessuna prova
-su dispositivi reali, con lettori di schermo o misure di prestazione.
+`npx tsc -b --force` pulito, **123 test unitari**, **9 test end-to-end** (fra cui
+l'audit axe e il nuovo controllo «una sola regione live annuncia la risposta
+nella storia»). Il pacchetto Windows 1.5.1 è stato costruito e ispezionato in
+locale su APFS: `app.asar` con `dist/index.html`, 20 JS, 1 CSS, 473 pittogrammi.
+L'app non è stata avviata su una macchina Windows: nessuna disponibile.

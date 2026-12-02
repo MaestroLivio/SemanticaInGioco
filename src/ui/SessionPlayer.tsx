@@ -33,6 +33,7 @@ import type { ChildProfile } from '../state/profile'
 import { useStore } from '../state/store'
 import { speak, stopSpeaking } from '../state/speech'
 import { Btn, Feedback, Progress, SpeakButton, SpeakInline, useAutoSpeak, useScan } from './components'
+import { useAnnounce } from './announcer'
 import { Picture } from './Picture'
 import { Confetti } from './Confetti'
 import { RELATION_LABELS } from '../engine/types'
@@ -99,6 +100,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
   const promptText = `${exercise.prompt}${exercise.criterion ? ` Criterio: ${exercise.criterion}.` : ''}`
   const speechRate = profile.ttsRate
   const speechVolume = profile.ttsVolume
+  const announce = useAnnounce()
 
   useAutoSpeak(promptText, {
     enabled: profile.autoAudio,
@@ -108,6 +110,20 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
   })
 
   useEffect(() => () => stopSpeaking(), [])
+
+  // Un solo annuncio per esito: feedback, aiuto e analisi non si sovrappongono (A11Y-003).
+  useEffect(() => {
+    if (!outcome) return
+    if (outcome === 'correct') {
+      announce(`Risposta corretta. ${exercise.explanation ?? 'Hai trovato la risposta.'}`)
+      return
+    }
+    announce(
+      analysis
+        ? `Da riprovare. ${analysis.headline}. ${analysis.explanation}`
+        : 'Da riprovare. Riguardiamo insieme, con calma.',
+    )
+  }, [outcome, analysis, exercise.explanation, announce])
 
   const record = useCallback(
     (result: Resolved) => {
@@ -690,7 +706,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
           {exercise.prompt}
         </h2>
         {phase === 'modellamento' && modelPanel}
-        <div className="sequence" aria-live="polite" aria-label="Sequenza scelta">
+        <div className="sequence" aria-label="Sequenza scelta">
           {order.length === 0 && <span className="sequence__placeholder">Tocca i simboli per metterli in ordine.</span>}
           {order.map((id) => {
             const token = tokens.find((t) => t.id === id)
@@ -699,7 +715,15 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
                 key={id}
                 type="button"
                 className="token token--placed"
-                onClick={() => setOrder((prev) => prev.filter((x) => x !== id))}
+                onClick={() => {
+                  const next = order.filter((x) => x !== id)
+                  setOrder(next)
+                  announce(
+                    next.length
+                      ? `Sequenza: ${next.map((item) => tokens.find((t) => t.id === item)?.label ?? '').join(', ')}`
+                      : 'Sequenza svuotata.',
+                  )
+                }}
                 aria-label={`Rimuovi ${token?.label ?? ''}`}
               >
                 {token?.image && <img src={token.image} alt="" />}
@@ -710,7 +734,16 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
         </div>
         <div className="token-row" role="group" aria-label="Simboli disponibili">
           {remaining.map((token) => (
-            <button key={token.id} type="button" className="token" onClick={() => setOrder((prev) => [...prev, token.id])}>
+            <button
+              key={token.id}
+              type="button"
+              className="token"
+              onClick={() => {
+                const next = [...order, token.id]
+                setOrder(next)
+                announce(`Sequenza: ${next.map((item) => tokens.find((t) => t.id === item)?.label ?? '').join(', ')}`)
+              }}
+            >
               {token.image && <img src={token.image} alt="" />}
               <span>{token.label}</span>
             </button>
@@ -728,7 +761,13 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
           >
             Conferma
           </Btn>
-          <Btn variant="ghost" onClick={() => setOrder([])}>
+          <Btn
+            variant="ghost"
+            onClick={() => {
+              setOrder([])
+              announce('Sequenza svuotata.')
+            }}
+          >
             Ricomincia
           </Btn>
         </div>
@@ -1145,6 +1184,7 @@ export function SessionSummaryView({
 }) {
   const { stats, activeProfile, addNote } = useStore()
   const [transferChoice, setTransferChoice] = useState<string | null>(null)
+  const announce = useAnnounce()
   const toReview = result.concepts
     .map((id) => stats.get(id))
     .filter((s) => s && s.streak === 0)
@@ -1259,6 +1299,7 @@ export function SessionSummaryView({
                       transfer: option.value as 'fatto' | 'da-riprovare' | 'non-fatto',
                       conceptIds: result.concepts,
                     })
+                    announce('Osservazione registrata: la trovi in Area adulti, Progressi e note.')
                   }}
                 >
                   {option.label}
@@ -1266,7 +1307,7 @@ export function SessionSummaryView({
               ))}
             </div>
             {transferChoice && (
-              <p className="muted" role="status">
+              <p className="muted">
                 Osservazione registrata: la trovi in Area adulti › Progressi e note.
               </p>
             )}
