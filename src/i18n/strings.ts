@@ -187,6 +187,14 @@ export const STRINGS = {
     it: 'Sessione essenziale',
     en: 'Essential session',
   },
+  'settings.album': {
+    it: 'Album delle parole',
+    en: 'Word album',
+  },
+  'settings.album.hint': {
+    it: 'Mostra nell’atlante le parole scoperte e gli spazi ancora vuoti, senza svelare le risposte.',
+    en: 'Shows discovered words and empty slots in the atlas, without revealing answers.',
+  },
   'settings.essentialSession.hint': {
     it: 'Nasconde banner e guida adulta durante l’esercizio: resta solo l’attività.',
     en: 'Hides the banner and adult guide during exercises: only the activity remains.',

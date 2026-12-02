@@ -31,6 +31,8 @@ export interface ChildProfile {
   singleButton: boolean
   /** Sessione senza banner e guida adulta a schermo. */
   essentialSession: boolean
+  /** Album delle parole con le scoperte e gli spazi ancora vuoti. */
+  album: boolean
   motorMode: 'tap' | 'drag' | 'both'
   ttsRate: number
   ttsVolume: number
@@ -91,6 +93,7 @@ export function createProfile(nickname: string, index = 0): ChildProfile {
     scanMode: false,
     singleButton: false,
     essentialSession: false,
+    album: true,
     motorMode: 'both',
     ttsRate: 0.9,
     ttsVolume: 1,

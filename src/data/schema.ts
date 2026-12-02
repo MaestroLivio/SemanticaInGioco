@@ -187,7 +187,8 @@ export function validateExerciseSchema(exercise: Exercise): SchemaIssue[] {
       if ((exercise.sentence?.correctOrder.length ?? 0) < 2) push('ordine corretto mancante')
       break
     case 'open-recall':
-      if (!exercise.correct.length && !(exercise.options?.length ?? 0)) push('nessuna risposta di riferimento')
+      if (!exercise.correct.length && !(exercise.options?.length ?? 0) && exercise.scoring !== 'adult')
+        push('nessuna risposta di riferimento')
       break
     case 'open-describe':
       if (!(exercise.describe?.length ?? 0)) push('nessuna domanda di descrizione')

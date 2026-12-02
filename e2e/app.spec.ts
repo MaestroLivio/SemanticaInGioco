@@ -73,6 +73,54 @@ test.describe('Semantica in Gioco', () => {
     await expect(page.getByText('Qualità dei contenuti')).toBeVisible()
   })
 
+  test('un gruppo classe si crea e un esercizio composto si gioca', async ({ page }) => {
+    await page.goto('/')
+    await page.getByLabel(/Pseudonimo/).fill('Lince ocra')
+    await page.getByRole('button', { name: 'Crea e inizia' }).click()
+    await page.getByRole('banner').getByRole('button', { name: 'Area adulti' }).click()
+
+    await page.getByRole('button', { name: 'Bambini' }).click()
+    await page.getByRole('tab', { name: 'Gruppi classe' }).click()
+    await page.getByLabel('Nome del gruppo').fill('Classe prova')
+    await page.getByRole('checkbox', { name: 'Lince ocra' }).check()
+    await page.getByRole('button', { name: 'Crea gruppo' }).click()
+    await expect(page.getByRole('heading', { name: 'Classe prova' })).toBeVisible()
+    await expect(page.getByText('1 membri · 0 tentativi')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Didattica' }).click()
+    await page.getByRole('tab', { name: 'Editor esercizi' }).click()
+    await page.getByRole('button', { name: 'Salva esercizio' }).click()
+    await expect(page.getByText('Esercizio salvato e pronto da giocare.')).toBeVisible()
+    await page.getByRole('button', { name: 'Gioca' }).click()
+    await expect(page.getByRole('heading', { name: /^Tocca / })).toBeVisible()
+  })
+
+  test('missioni completate e album delle parole mostrano il progresso', async ({ page }) => {
+    await page.goto('/')
+    await page.getByLabel(/Pseudonimo/).fill('Tasso blu')
+    await page.getByRole('button', { name: 'Crea e inizia' }).click()
+
+    await page.getByRole('button', { name: /Esplora il mondo/ }).click()
+    await page.locator('#menu-world .menu-link-card').nth(1).click()
+    await page.getByRole('button', { name: 'Segna completata' }).first().click()
+    await expect(page.getByText(/Missioni completate: 1 di/)).toBeVisible()
+
+    await page.getByRole('banner').getByRole('button', { name: /Semantica in Gioco/ }).click()
+    await page.getByRole('button', { name: /Avvia il modulo Parole e immagini/ }).click()
+    await page.getByRole('button', { name: 'Avvia la sessione', exact: true }).click()
+    await page.locator('.picture-item button').first().click()
+    await page.getByRole('button', { name: 'Esci dalla sessione' }).click()
+    await page.getByRole('dialog', { name: 'Vuoi uscire dalla sessione?' }).getByRole('button', {
+      name: 'Esci e salva il riepilogo',
+    }).click()
+    await page.getByRole('button', { name: 'Torna al menu' }).click()
+
+    await page.getByRole('button', { name: /Esplora il mondo/ }).click()
+    await page.locator('#menu-world .menu-link-card').first().click()
+    await expect(page.getByRole('heading', { name: 'Album delle parole' })).toBeVisible()
+    await expect(page.locator('[aria-label="Parola da scoprire"]').first()).toBeVisible()
+  })
+
   test('un solo pulsante e sessione essenziale riducono la schermata', async ({ page }) => {
     await page.goto('/')
     await page.getByLabel(/Pseudonimo/).fill('Ghiro lilla')

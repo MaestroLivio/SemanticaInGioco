@@ -129,6 +129,12 @@ export function Settings({ onNavigate }: { onNavigate: Navigate }) {
             onChange={(v) => set('essentialSession', v)}
           />
           <Toggle
+            label={t('settings.album')}
+            hint={t('settings.album.hint')}
+            checked={activeProfile.album}
+            onChange={(v) => set('album', v)}
+          />
+          <Toggle
             label={t('settings.highContrast')}
             checked={activeProfile.highContrast}
             onChange={(v) => set('highContrast', v)}

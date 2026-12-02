@@ -1,7 +1,7 @@
 {
   "name": "semantica-in-gioco",
   "private": true,
-  "version": "1.5.1",
+  "version": "1.6.0",
   "license": "MIT",
   "type": "module",
   "description": "Semantica in Gioco - ambiente educativo per lo sviluppo della competenza lessicale e semantica",
@@ -25,7 +25,8 @@
     "dist:win": "npm run build && electron-builder --win",
     "dist:win:x64": "npm run build && electron-builder --win --x64 --publish never",
     "dist:linux": "npm run build && electron-builder --linux",
-    "dist:all": "npm run build && electron-builder --mac --win --linux"
+    "dist:all": "npm run build && electron-builder --mac --win --linux",
+    "perf:baseline": "node scripts/perf-baseline.mjs"
   },
   "dependencies": {
     "piper-tts-web": "^1.1.2",

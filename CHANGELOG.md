@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.6.0 — 2 dicembre 2026
+
+Release che chiude tutti i 43 interventi del piano.
+
+### Aggiunto
+
+- **Attività aperte con criterio dichiarato** (`DID-005`): 15 attività `open-recall` (una per ogni modulo da m4 a m18) e criterio di accettazione obbligatorio per attività aperte, intruso e categorizzazione. La banca passa a **447 item validati**, 0 celle sotto soglia.
+- **Gruppi classe** (`TCH-003`): nome, membri, percorso facoltativo, tentativi e risposte autonome del gruppo, eliminazione sicura; un profilo eliminato esce dai gruppi nella stessa transazione.
+- **Editor di esercizi** (`TCH-004`): composizione `choose-image` con concetti esistenti, validazione, salvataggio separato dalla banca curata, gioco nella sessione «custom», esportazione JSON.
+- **Missioni con progressione** (`GAM-001`) e **album delle parole** (`GAM-002`): stato completato per profilo e album per categoria con spazi ancora vuoti, disattivabile.
+- **Ripasso più mirato** (`ADP-002`): la coda dichiara scadenza, difficoltà, parola mai vista o familiare, con limite e senza duplicati.
+- **Percorso più controllabile** (`UX-002`, `UX-005`–`UX-007`, `UX-009`): conferma e ripresa dell’uscita, home a un solo pulsante, sessione essenziale, ritorno fisso all’area bambino, rotte con hash e tasto indietro.
+- **Linguaggio coerente** (`UX-010`): glossario delle azioni («Avvia», «Apri», «Ascolta», «Torna», «Esci») applicato e documentato.
+- **Strumenti di qualità**: suggeritore deterministico delle lacune (`AI-001`, `CONTENT_SUGGESTIONS.md`), baseline di avvio/memoria/bundle (`PERF-001`, `docs/performance/baseline.json`), baseline visiva Playwright (`GFX-002`), laboratorio LLM locale opt-in e non eseguito (`AI-002`, `docs/LLM_LAB.md`).
+- **Schema e revisione** (`ARCH-001`): audit delle revisioni nel report, con 0 revisioni umane dichiarate su 814 contenuti; nessuna revisione inventata.
+
+### Cambiato
+
+- **Interruttore inglese ritirato** (`BUG-006`): la copertura non è completa e un’interfaccia mezza tradotta è peggio dell’italiano. La scelta è dichiarata nelle impostazioni.
+- **Renderer della sessione** (`ARCH-002`): `ExerciseView` e riepilogo estratti in `src/ui/session/`; `SessionPlayer` passa da 1354 a 119 righe.
+
+### Note
+
+- Verificato con `npx tsc -b --force`, **154 test unitari**, **13 test end-to-end** (inclusi i nuovi flussi e la baseline visiva) e `npm run content:report`: 447 item, 0 celle sotto soglia, schema 0 problemi.
+- **Limiti dichiarati**: nessuna macchina Windows, nessun lettore di schermo reale, nessuna revisione didattica umana dei contenuti, `AI-002` non eseguito senza modello locale, `PERF-001`/`GFX-002` su una sola piattaforma (Apple M2/Chromium).
+- La verifica visiva è una baseline di regressione, non una revisione estetica: gli screenshot sono in `e2e/visual.spec.ts-snapshots/`.
+
 ## Non rilasciato
 
 ### Aggiunto

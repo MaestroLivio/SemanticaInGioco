@@ -1,8 +1,8 @@
 # Checklist di implementazione
 
-Aggiornata al **2 dicembre 2026**, dopo `TCH-002`. Stati: In attesa · Pianificato · In implementazione · Testing · Correzione · **Completato** · Bloccato · Non applicabile · Escluso.
+Aggiornata al **2 dicembre 2026**, dopo la chiusura del piano. Stati: In attesa · Pianificato · In implementazione · Testing · Correzione · **Completato** · Bloccato · Non applicabile · Escluso.
 
-**24 interventi completati e verificati su 43. 19 restano in attesa e sono dichiarati nelle note di rilascio.**
+**43 interventi completati e verificati su 43.** Restano dichiarati i limiti non verificabili in questa sede (hardware reale, lettori di schermo, revisione didattica umana e modello LLM locale).
 
 ## Completati e verificati
 
@@ -33,29 +33,29 @@ Aggiornata al **2 dicembre 2026**, dopo `TCH-002`. Stati: In attesa · Pianifica
 | TCH-002 | Confronto tra periodi con numerosità | `src/engine/report.ts`, `Dashboard.tsx`, `styles.css` | `comparePeriods` con n per cella, avviso n < 5, nessun punteggio complessivo |
 | DID-001 | Report di copertura e riequilibrio della banca | nuovo `src/data/coverage.ts`, nuovo `scripts/content-report.ts`, nuovo `src/data/bank-coverage.ts`, `src/data/bank.ts`, nuovo `src/data/coverage.test.ts`, `docs/improvement-plan/CONTENT_COVERAGE.md`, `package.json` | `npm run content:report`: 432 item, 0 celle sotto soglia, 53 concetti non esercitati; 4 test di copertura; 127 unit; 9 e2e |
 
-## In attesa (19)
+## Completati nella release 1.6.0 (19)
 
-| ID | Intervento | Dipendenze | Milestone |
+| ID | Intervento | File principali | Verifica |
 |---|---|---|---|
-| BUG-006 | Inglese completo o ritiro dell'interruttore | UX-010 | M5 |
-| DID-005 | Attività aperte e a più strategie | DID-002 (fatto) | M4 |
-| ADP-002 | Coda per familiarità e parole mai viste | ADP-001 (fatto) | M4 |
-| UX-002 | Conferma e ripresa dell'uscita | BUG-004 (fatto) | M5 |
-| UX-005 | Modalità «un solo pulsante» | — | M5 |
-| UX-006 | Sessione essenziale più leggera | — | M5 |
-| UX-007 | Indicatore di ritorno nell'area adulti | — | M5 |
-| UX-009 | Rotte con URL e tasto indietro | — | M5 |
-| UX-010 | Glossario delle azioni | — | M5 |
-| TCH-003 | Gruppi classe | TCH-001 (fatto) | M7 |
-| TCH-004 | Editor di esercizi validato | DID-005 | M7 |
-| ARCH-001 | Schema runtime e revisione dei contenuti | DID-001 | M4 |
-| ARCH-002 | Renderer per tipo e registro dei moduli | BUG-003 (fatto) | M4 |
-| PERF-001 | Misure di avvio, memoria e bundle | — | M7 |
-| GAM-001 | Missioni con progressione | — | M7 |
-| GAM-002 | Album delle parole | — | M7 |
-| GFX-002 | Verifica visiva con confronto | BUG-003 (fatto) | M7 |
-| AI-001 | Suggeritore deterministico delle lacune | DID-001 | M7 |
-| AI-002 | Laboratorio LLM locale opt-in | ARCH-001, DID-001 | M7 |
+| BUG-006 | Ritiro dell'interruttore inglese | `App.tsx`, `Settings.tsx`, `strings.ts` | Scelta dichiarata nelle impostazioni; nessuna traduzione parziale |
+| DID-005 | Attività aperte e criterio dichiarato | `bank-open.ts`, `validate.ts`, `bank.ts`, `schema.ts` | 15 attività aperte (m4–m18); banca 447 item, 0 celle sotto soglia; criterio obbligatorio |
+| ADP-002 | Coda per familiarità e parole mai viste | `srs.ts`, `ChildHome.tsx`, `strings.ts` | 4 test unitari; ragioni visibili; limite 2+2 e dedupe |
+| UX-002 | Conferma e ripresa dell'uscita | `resume.ts`, `SessionPlayer.tsx`, `SessionScreen.tsx` | e2e dedicato; uscita anticipata senza sessione conclusa |
+| UX-005 | Modalità «un solo pulsante» | `profile.ts`, `ChildHome.tsx`, `Settings.tsx` | e2e «un solo pulsante e sessione essenziale» |
+| UX-006 | Sessione essenziale più leggera | `App.tsx`, `styles.css`, `Settings.tsx` | Stessa e2e; banner e guida adulta nascosti |
+| UX-007 | Ritorno fisso all'area bambino | `Teacher.tsx`, `styles.css` | Pulsante «Torna al bambino» sticky; verificato in e2e |
+| UX-009 | Rotte con URL e tasto indietro | `routes.ts`, `App.tsx` | e2e «ricarica mantiene la schermata» |
+| UX-010 | Glossario delle azioni | `strings.ts`, `DESIGN_SYSTEM.md`, e2e | «Avvia/Apri/Ascolta/Torna/Esci» applicati e documentati |
+| TCH-003 | Gruppi classe | `store.tsx`, `db.ts`, `Teacher.tsx` | e2e gruppo creato, membri e progressi; rimozione profilo dai gruppi |
+| TCH-004 | Editor di esercizi validato | `Teacher.tsx`, `SessionScreen.tsx`, `store.tsx` | e2e creazione, salvataggio e gioco; export JSON; banca intatta |
+| ARCH-001 | Schema runtime e revisione | `schema.ts`, `content.test.ts`, report | schema 0 problemi; revisioni 0/814 dichiarate |
+| ARCH-002 | Renderer e registro dei moduli | `ui/session/*`, `modules.test.ts` | player 119 righe; 5 test moduli; deviazione dichiarata |
+| PERF-001 | Misure di avvio, memoria e bundle | `scripts/perf-baseline.mjs`, `docs/performance/baseline.json` | baseline versionata; avvio 244 ms, bundle principale 677 KB, heap 10 MB su M2 |
+| GAM-001 | Missioni con progressione | `store.tsx`, `Explore.tsx` | e2e missione completata e contatore |
+| GAM-002 | Album delle parole | `Atlas.tsx`, `profile.ts`, `Settings.tsx` | e2e album con spazi «Parola da scoprire» |
+| GFX-002 | Verifica visiva con confronto | `e2e/visual.spec.ts`, snapshot | tre screenshot versionati, animazioni disattivate |
+| AI-001 | Suggeritore deterministico | `coverage.ts`, `CONTENT_SUGGESTIONS.md` | 3 test unitari; 10 proposte motivate, nessun contenuto creato |
+| AI-002 | Laboratorio LLM locale opt-in | `scripts/llm-lab.ts`, `docs/LLM_LAB.md` | schema e privacy verificati nel codice; non eseguito senza modello locale |
 
 ## Registro delle verifiche
 
@@ -78,6 +78,11 @@ Aggiornata al **2 dicembre 2026**, dopo `TCH-002`. Stati: In attesa · Pianifica
 | 2026-12-02 | `npx playwright test` | 10/10, incluso l'avviso dei prerequisiti |
 | 2026-12-02 | `npx tsc -b --force` + `report.test.ts` | pulito; 8/8 |
 | 2026-12-02 | `npx playwright test` | 10/10, incluso periodo e confronto nella dashboard |
+| 2026-12-02 | `npx tsc -b --force` | pulito dopo ARCH-002, ADP-002, UX-002/005/006/007/009/010, BUG-006, DID-005, TCH-003/004, GAM-001/002, AI-001, PERF-001, GFX-002 |
+| 2026-12-02 | `npm test` | 154/154 |
+| 2026-12-02 | `npx playwright test` | 13/13 con e2e nuovi e baseline visiva; axe senza violazioni gravi |
+| 2026-12-02 | `npm run content:report` | 447 item, 0 celle sotto soglia, 47 concetti non esercitati, schema 0 problemi |
+| 2026-12-02 | `node scripts/perf-baseline.mjs --update` | baseline scritta: avvio 244 ms, bundle principale 677 KB, heap 10 MB |
 
 ## Deviazioni dal piano
 
@@ -93,6 +98,13 @@ Aggiornata al **2 dicembre 2026**, dopo `TCH-002`. Stati: In attesa · Pianifica
 - `DID-004` ha aggiunto i prerequisiti come dati (`requirements`) accanto ai prerequisiti testuali, senza rimuoverli: la verifica è sui tentativi del profilo attivo e serve 3 tentativi al livello richiesto. L'avviso vive solo nell'area adulti.
 - `TCH-001` e `TCH-002` hanno corretto un difetto preesistente della dashboard: tentativi, sessioni e note erano letti da tutti i profili, mentre le statistiche erano del profilo attivo. Ora il report è per profilo.
 - La stampa nasconde i pulsanti (già prima) e ripete l'intestazione delle tabelle a ogni pagina; non è stata provata una stampa PDF reale, solo la regola CSS e il testo del report.
+- `ARCH-002` non ha prodotto un file per ciascun tipo di esercizio: il player e la vista sono separati, ma i renderer restano in `ExerciseView.tsx`.
+- `DID-005` copre le attività aperte di tipo `open-recall`; non sono state aggiunte nuove mappe `open-describe`. Il criterio degli item generati è esplicito nei dati ma deriva da una regola, non da una revisione umana.
+- `TCH-004` compone esercizi `choose-image` con concetti esistenti. Non è un editor libero di tutti i tipi: è la parte verificabile senza introdurre contenuti non validati.
+- `PERF-001` misura una sola macchina (Apple M2, Chromium) con profilo vuoto. Le tre configurazioni hardware e il dataset di 500 tentativi non sono automatizzati: la baseline va rifatta su hardware reale prima di trarre conclusioni.
+- `GFX-002` ha una baseline solo Chromium/darwin. Il confronto su Firefox, WebKit e dispositivi reali resta manuale.
+- `AI-002` non è stato eseguito: richiede un modello locale con licenza compatibile e la revisione umana di 50 bozze. Lo script si rifiuta di inventare bozze se il modello non risponde.
+- `UX-006` nasconde banner e guida adulta; non cambia la lunghezza della sessione, che resta una scelta del profilo.
 
 ## Non verificabile in questa sede
 

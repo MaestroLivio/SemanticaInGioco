@@ -512,6 +512,7 @@ export function conceptLesson(conceptId: string, level: Level = 2): Exercise[] {
       prompt: 'Come si chiama? Puoi rispondere parlando, con un gesto o con i simboli.',
       conceptIds: [conceptId],
       targetConceptId: conceptId,
+      criterion: 'È accettata la denominazione corretta del concetto, anche con articolo, plurale o sinonimo pertinente.',
       options: buildChoice(concept, level, `${seed}:rec`, 3),
       correct: [],
       cue: concept.definition,

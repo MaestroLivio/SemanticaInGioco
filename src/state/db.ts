@@ -3,17 +3,30 @@
 // restano nel browser e possono essere esportati/eliminati dall'adulto.
 
 export const DB_NAME = 'semantica-in-gioco'
-export const DB_VERSION = 1
+export const DB_VERSION = 2
 
-export type StoreName = 'profiles' | 'attempts' | 'notes' | 'customConcepts' | 'recordings' | 'sessions' | 'meta'
+export type StoreName =
+  | 'profiles'
+  | 'attempts'
+  | 'notes'
+  | 'customConcepts'
+  | 'customExercises'
+  | 'recordings'
+  | 'sessions'
+  | 'missions'
+  | 'groups'
+  | 'meta'
 
 const STORES: { name: StoreName; keyPath: string; index?: string }[] = [
   { name: 'profiles', keyPath: 'id' },
   { name: 'attempts', keyPath: 'id', index: 'profileId' },
   { name: 'notes', keyPath: 'id', index: 'profileId' },
   { name: 'customConcepts', keyPath: 'id' },
+  { name: 'customExercises', keyPath: 'id', index: 'profileId' },
   { name: 'recordings', keyPath: 'id' },
   { name: 'sessions', keyPath: 'id', index: 'profileId' },
+  { name: 'missions', keyPath: 'id', index: 'profileId' },
+  { name: 'groups', keyPath: 'id' },
   { name: 'meta', keyPath: 'key' },
 ]
 
@@ -156,16 +169,44 @@ export async function importDatabase(json: string): Promise<{ imported: number; 
  */
 export async function deleteProfileData(profileId: string): Promise<void> {
   const db = await openDb()
-  const names: StoreName[] = ['profiles', 'attempts', 'notes', 'customConcepts', 'sessions', 'recordings']
+  const names: StoreName[] = [
+    'profiles',
+    'attempts',
+    'notes',
+    'customConcepts',
+    'customExercises',
+    'sessions',
+    'recordings',
+    'missions',
+    'groups',
+  ]
   await new Promise<void>((resolve, reject) => {
     const transaction = db.transaction(names, 'readwrite')
     transaction.objectStore('profiles').delete(profileId)
-    for (const name of ['attempts', 'notes', 'customConcepts', 'sessions', 'recordings'] as StoreName[]) {
+    for (const name of [
+      'attempts',
+      'notes',
+      'customConcepts',
+      'customExercises',
+      'sessions',
+      'recordings',
+      'missions',
+    ] as StoreName[]) {
       const objectStore = transaction.objectStore(name)
       const request = objectStore.getAll()
       request.onsuccess = () => {
         for (const row of request.result as { id?: string; profileId?: string }[]) {
           if (row.profileId === profileId && row.id) objectStore.delete(row.id)
+        }
+      }
+    }
+    // I gruppi non appartengono al profilo: si aggiorna l'elenco dei membri.
+    const groups = transaction.objectStore('groups')
+    const groupRequest = groups.getAll()
+    groupRequest.onsuccess = () => {
+      for (const group of groupRequest.result as { id: string; profileIds: string[] }[]) {
+        if (group.profileIds.includes(profileId)) {
+          groups.put({ ...group, profileIds: group.profileIds.filter((id) => id !== profileId) })
         }
       }
     }

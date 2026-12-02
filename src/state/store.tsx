@@ -10,6 +10,7 @@ import {
 import type { Attempt, ConceptStats } from '../engine/adaptive'
 import { applyAttempt, emptyStats } from '../engine/adaptive'
 import type { ReviewItem } from '../engine/srs'
+import type { Exercise } from '../engine/exercise'
 import { createProfile, DEFAULT_GLOBAL, withProfileDefaults, type ChildProfile, type GlobalSettings } from './profile'
 import * as db from './db'
 
@@ -39,6 +40,13 @@ export interface CustomConceptRecord {
   createdAt: number
 }
 
+export interface CustomExerciseRecord {
+  id: string
+  profileId: string
+  exercise: Exercise
+  createdAt: number
+}
+
 export interface RecordingRecord {
   id: string
   label: string
@@ -60,6 +68,22 @@ export interface SessionSummary {
   skipped: number
 }
 
+export interface MissionRecord {
+  id: string
+  profileId: string
+  environmentId: string
+  missionId: string
+  completedAt: number
+}
+
+export interface ClassGroup {
+  id: string
+  name: string
+  profileIds: string[]
+  pathId?: string
+  createdAt: number
+}
+
 interface StoreValue {
   ready: boolean
   storageError: string | null
@@ -67,10 +91,15 @@ interface StoreValue {
   activeProfile: ChildProfile | null
   activeProfileId: string | null
   attempts: Attempt[]
+  /** Tutti i tentativi, di ogni profilo: serve ai gruppi classe. */
+  allAttempts: Attempt[]
   notes: ObservationNote[]
   customConcepts: CustomConceptRecord[]
+  customExercises: CustomExerciseRecord[]
   sessions: SessionSummary[]
   recordings: RecordingRecord[]
+  missions: MissionRecord[]
+  groups: ClassGroup[]
   global: GlobalSettings
   stats: Map<string, ConceptStats>
   selectProfile: (id: string | null) => void
@@ -82,9 +111,16 @@ interface StoreValue {
   deleteNote: (id: string) => void
   addCustomConcept: (record: Omit<CustomConceptRecord, 'id' | 'createdAt'>) => void
   deleteCustomConcept: (id: string) => void
+  addCustomExercise: (record: Omit<CustomExerciseRecord, 'id' | 'createdAt'>) => void
+  deleteCustomExercise: (id: string) => void
   addRecording: (label: string, blob: Blob) => RecordingRecord
   deleteRecording: (id: string) => void
   saveSession: (session: SessionSummary) => void
+  completeMission: (environmentId: string, missionId: string) => void
+  undoMission: (environmentId: string, missionId: string) => void
+  addGroup: (name: string, profileIds: string[], pathId?: string) => ClassGroup
+  updateGroup: (group: ClassGroup) => void
+  deleteGroup: (id: string) => void
   updateGlobal: (patch: Partial<GlobalSettings>) => void
   exportData: () => Promise<string>
   importData: (json: string) => Promise<{ imported: number; skipped: string[] }>
@@ -105,8 +141,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [attempts, setAttempts] = useState<Attempt[]>([])
   const [notes, setNotes] = useState<ObservationNote[]>([])
   const [customConcepts, setCustomConcepts] = useState<CustomConceptRecord[]>([])
+  const [customExercises, setCustomExercises] = useState<CustomExerciseRecord[]>([])
   const [sessions, setSessions] = useState<SessionSummary[]>([])
   const [recordings, setRecordings] = useState<RecordingRecord[]>([])
+  const [missions, setMissions] = useState<MissionRecord[]>([])
+  const [groups, setGroups] = useState<ClassGroup[]>([])
   const [global, setGlobal] = useState<GlobalSettings>(DEFAULT_GLOBAL)
 
   useEffect(() => {
@@ -116,16 +155,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     ;(async () => {
       try {
-        const [loadedProfiles, loadedAttempts, loadedNotes, loadedCustom, loadedSessions, loadedRecordings, meta] =
-          await Promise.all([
-            db.getAll<ChildProfile>('profiles'),
-            db.getAll<Attempt>('attempts'),
-            db.getAll<ObservationNote>('notes'),
-            db.getAll<CustomConceptRecord>('customConcepts'),
-            db.getAll<SessionSummary>('sessions'),
-            db.getAll<RecordingRecord>('recordings'),
-            db.getAll<{ key: string; value: unknown }>('meta'),
-          ])
+        const [
+          loadedProfiles,
+          loadedAttempts,
+          loadedNotes,
+          loadedCustom,
+          loadedCustomExercises,
+          loadedSessions,
+          loadedRecordings,
+          loadedMissions,
+          loadedGroups,
+          meta,
+        ] = await Promise.all([
+          db.getAll<ChildProfile>('profiles'),
+          db.getAll<Attempt>('attempts'),
+          db.getAll<ObservationNote>('notes'),
+          db.getAll<CustomConceptRecord>('customConcepts'),
+          db.getAll<CustomExerciseRecord>('customExercises'),
+          db.getAll<SessionSummary>('sessions'),
+          db.getAll<RecordingRecord>('recordings'),
+          db.getAll<MissionRecord>('missions'),
+          db.getAll<ClassGroup>('groups'),
+          db.getAll<{ key: string; value: unknown }>('meta'),
+        ])
         if (cancelled) return
         const savedGlobal = meta.find((m) => m.key === 'global')?.value as GlobalSettings | undefined
         const nextGlobal = { ...DEFAULT_GLOBAL, ...(savedGlobal ?? {}) }
@@ -138,8 +190,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setAttempts(loadedAttempts)
         setNotes(loadedNotes)
         setCustomConcepts(loadedCustom)
+        setCustomExercises(loadedCustomExercises)
         setSessions(loadedSessions)
         setRecordings(loadedRecordings)
+        setMissions(loadedMissions)
+        setGroups(loadedGroups)
         if (nextGlobal.lastProfileId && loadedProfiles.some((p) => p.id === nextGlobal.lastProfileId)) {
           setActiveProfileId(nextGlobal.lastProfileId)
         }
@@ -221,8 +276,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setAttempts((prev) => prev.filter((a) => (a as Attempt & { profileId?: string }).profileId !== id))
       setNotes((prev) => prev.filter((n) => n.profileId !== id))
       setCustomConcepts((prev) => prev.filter((c) => c.profileId !== id))
+      setCustomExercises((prev) => prev.filter((c) => c.profileId !== id))
       setSessions((prev) => prev.filter((s) => s.profileId !== id))
       setRecordings((prev) => prev.filter((r) => r.profileId !== id))
+      setMissions((prev) => prev.filter((m) => m.profileId !== id))
+      setGroups((prev) => prev.map((g) => ({ ...g, profileIds: g.profileIds.filter((pid) => pid !== id) })))
       // Una sola transazione elimina anche note, contenuti, sessioni e
       // registrazioni: nessun dato orfano deve restare nel database.
       void db.deleteProfileData(id)
@@ -266,6 +324,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     void db.remove('customConcepts', id)
   }, [])
 
+  const addCustomExercise = useCallback((record: Omit<CustomExerciseRecord, 'id' | 'createdAt'>) => {
+    const full: CustomExerciseRecord = { ...record, id: uid('exercise'), createdAt: Date.now() }
+    setCustomExercises((prev) => [...prev, full])
+    void db.put('customExercises', full)
+  }, [])
+
+  const deleteCustomExercise = useCallback((id: string) => {
+    setCustomExercises((prev) => prev.filter((record) => record.id !== id))
+    void db.remove('customExercises', id)
+  }, [])
+
   const addRecording = useCallback((label: string, blob: Blob) => {
     const record: RecordingRecord = {
       id: uid('rec'),
@@ -289,6 +358,49 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     void db.put('sessions', session)
   }, [])
 
+  const completeMission = useCallback(
+    (environmentId: string, missionId: string) => {
+      if (!activeProfile) return
+      const record: MissionRecord = {
+        id: `${activeProfile.id}-${environmentId}-${missionId}`,
+        profileId: activeProfile.id,
+        environmentId,
+        missionId,
+        completedAt: Date.now(),
+      }
+      setMissions((prev) => [...prev.filter((m) => m.id !== record.id), record])
+      void db.put('missions', record)
+    },
+    [activeProfile],
+  )
+
+  const undoMission = useCallback(
+    (environmentId: string, missionId: string) => {
+      if (!activeProfile) return
+      const id = `${activeProfile.id}-${environmentId}-${missionId}`
+      setMissions((prev) => prev.filter((m) => m.id !== id))
+      void db.remove('missions', id)
+    },
+    [activeProfile],
+  )
+
+  const addGroup = useCallback((name: string, profileIds: string[], pathId?: string) => {
+    const group: ClassGroup = { id: uid('group'), name, profileIds, pathId, createdAt: Date.now() }
+    setGroups((prev) => [...prev, group])
+    void db.put('groups', group)
+    return group
+  }, [])
+
+  const updateGroup = useCallback((group: ClassGroup) => {
+    setGroups((prev) => prev.map((g) => (g.id === group.id ? group : g)))
+    void db.put('groups', group)
+  }, [])
+
+  const deleteGroup = useCallback((id: string) => {
+    setGroups((prev) => prev.filter((g) => g.id !== id))
+    void db.remove('groups', id)
+  }, [])
+
   const updateGlobal = useCallback((patch: Partial<GlobalSettings>) => {
     setGlobal((prev) => {
       const next = { ...prev, ...patch }
@@ -301,22 +413,38 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const importData = useCallback(async (json: string) => {
     const result = await db.importDatabase(json)
-    const [loadedProfiles, loadedAttempts, loadedNotes, loadedCustom, loadedSessions, loadedRecordings, meta] =
-      await Promise.all([
-        db.getAll<ChildProfile>('profiles'),
-        db.getAll<Attempt>('attempts'),
-        db.getAll<ObservationNote>('notes'),
-        db.getAll<CustomConceptRecord>('customConcepts'),
-        db.getAll<SessionSummary>('sessions'),
-        db.getAll<RecordingRecord>('recordings'),
-        db.getAll<{ key: string; value: unknown }>('meta'),
-      ])
+    const [
+      loadedProfiles,
+      loadedAttempts,
+      loadedNotes,
+      loadedCustom,
+      loadedCustomExercises,
+      loadedSessions,
+      loadedRecordings,
+      loadedMissions,
+      loadedGroups,
+      meta,
+    ] = await Promise.all([
+      db.getAll<ChildProfile>('profiles'),
+      db.getAll<Attempt>('attempts'),
+      db.getAll<ObservationNote>('notes'),
+      db.getAll<CustomConceptRecord>('customConcepts'),
+      db.getAll<CustomExerciseRecord>('customExercises'),
+      db.getAll<SessionSummary>('sessions'),
+      db.getAll<RecordingRecord>('recordings'),
+      db.getAll<MissionRecord>('missions'),
+      db.getAll<ClassGroup>('groups'),
+      db.getAll<{ key: string; value: unknown }>('meta'),
+    ])
     setProfiles(loadedProfiles.map((profile) => withProfileDefaults(profile)).sort((a, b) => a.createdAt - b.createdAt))
     setAttempts(loadedAttempts)
     setNotes(loadedNotes)
     setCustomConcepts(loadedCustom)
+    setCustomExercises(loadedCustomExercises)
     setSessions(loadedSessions)
     setRecordings(loadedRecordings)
+    setMissions(loadedMissions)
+    setGroups(loadedGroups)
     const savedGlobal = meta.find((entry) => entry.key === 'global')?.value as GlobalSettings | undefined
     const nextGlobal = { ...DEFAULT_GLOBAL, ...(savedGlobal ?? {}) }
     setGlobal(nextGlobal)
@@ -332,8 +460,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setAttempts([])
     setNotes([])
     setCustomConcepts([])
+    setCustomExercises([])
     setSessions([])
     setRecordings([])
+    setMissions([])
+    setGroups([])
     setActiveProfileId(null)
     setGlobal(DEFAULT_GLOBAL)
   }, [])
@@ -345,14 +476,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     activeProfile,
     activeProfileId,
     attempts: profileAttempts,
+    allAttempts: attempts,
     notes: activeProfile ? notes.filter((n) => n.profileId === activeProfile.id) : [],
     customConcepts: activeProfile ? customConcepts.filter((c) => c.profileId === activeProfile.id) : [],
+    customExercises: activeProfile ? customExercises.filter((c) => c.profileId === activeProfile.id) : [],
     sessions: activeProfile ? sessions.filter((s) => s.profileId === activeProfile.id) : [],
     // Le registrazioni precedenti non hanno profileId: restano visibili come
     // libreria condivisa, mentre quelle nuove sono legate al profilo attivo.
     recordings: activeProfile
       ? recordings.filter((r) => !r.profileId || r.profileId === activeProfile.id)
       : recordings,
+    missions: activeProfile ? missions.filter((m) => m.profileId === activeProfile.id) : [],
+    groups,
     global,
     stats,
     selectProfile,
@@ -364,9 +499,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     deleteNote,
     addCustomConcept,
     deleteCustomConcept,
+    addCustomExercise,
+    deleteCustomExercise,
     addRecording,
     deleteRecording,
     saveSession,
+    completeMission,
+    undoMission,
+    addGroup,
+    updateGroup,
+    deleteGroup,
     updateGlobal,
     exportData,
     importData,

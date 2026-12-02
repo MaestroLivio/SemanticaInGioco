@@ -2271,6 +2271,39 @@ img {
   display: none;
 }
 
+.group-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+.group-card { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.8rem; }
+.group-card__head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.group-card__head h3 { margin: 0; }
+.group-members { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.album-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.album-list h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+.album-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.album-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.5rem;
+  min-height: 4.5rem;
+  padding: 0.35rem;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink-soft);
+}
+.album-slot--found {
+  flex-direction: column;
+  gap: 0.25rem;
+  border-style: solid;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.album-slot--found img { width: 2.5rem; height: 2.5rem; object-fit: contain; }
+.mission-progress { font-weight: 600; }
+.mission-list li.is-completed { opacity: 0.85; }
+.mission-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+
 .review-strip__item {
   display: inline-flex;
   flex-direction: column;

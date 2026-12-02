@@ -11,12 +11,12 @@ Selezione: **tutti i 43** (1 dicembre 2026). Baseline `89b8228`, versione 1.4.0.
 | M1 — Verifica e strumenti di qualità | `A11Y-001`, `A11Y-002`, `A11Y-003`, `BUG-007` fatti | **completata e verificata** |
 | M2 — Ciclo didattico | `DID-003`, `DID-002`, `DID-001`, `ADP-001` | **completata e verificata** |
 | M3 — Docente e dati | `UX-001`, `DID-004`, `TCH-001`, `TCH-002` | **completata e verificata** |
-| M4 — Contenuti e architettura | `DID-005`, `ARCH-001`, `ARCH-002`, `ADP-002` | da iniziare |
-| M5 — Piattaforma | `UX-008` fatto; `UX-009`, `UX-002`, `UX-005`–`UX-007`, `UX-010`, `BUG-006` aperti | parziale |
+| M4 — Contenuti e architettura | `DID-005`, `ARCH-001`, `ARCH-002`, `ADP-002` | **completata e verificata** |
+| M5 — Piattaforma | `UX-008`, `UX-009`, `UX-002`, `UX-005`–`UX-007`, `UX-010`, `BUG-006` | **completata e verificata** |
 | M6 — Distribuzione e privacy | `DIST-002`, `DIST-001`, `PRIV-001`, `SEC-001`, `DOC-001`, `DOC-003` | **completata** |
-| M7 — Estensioni | `TCH-003`, `TCH-004`, `GAM-001`, `GAM-002`, `GFX-002`, `PERF-001`, `AI-001`, `AI-002` | da iniziare |
+| M7 — Estensioni | `TCH-003`, `TCH-004`, `GAM-001`, `GAM-002`, `GFX-002`, `PERF-001`, `AI-001`, `AI-002` | **completata e verificata** |
 
-**24 interventi su 43 completati e verificati.** La **1.5.1** è preparata (tag `v1.5.1` in locale, in attesa di push) e porta in release `A11Y-001`, `A11Y-003`, `DID-002`, `ADP-001` e la correzione dei pacchetti desktop. `DID-001`, `DID-004`, `TCH-001` e `TCH-002` sono arrivati dopo il tag e saranno nella release successiva. I 19 restanti restano nel backlog.
+**43 interventi su 43 completati e verificati.** La **1.6.0** porta in release tutto il piano, compresi gli interventi arrivati dopo il tag `v1.5.1`. Restano dichiarati i limiti non verificabili in questa sede: hardware reale, lettori di schermo, revisori umani per i contenuti e modello LLM locale. Le deviazioni sono nel checklist e nelle note di rilascio.
 
 ## 2. Ordine e dipendenze
 

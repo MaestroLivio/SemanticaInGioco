@@ -20,6 +20,14 @@ export function validateExercise(ex: Exercise, concepts = CONCEPT_BY_ID): string
   }
   // Le attività aperte con valutazione adulta non hanno una risposta unica.
   if (!ex.correct.length && ex.scoring !== 'adult') problems.push('Nessuna risposta corretta dichiarata')
+  // DID-005: le attività aperte e quelle con un criterio interpretabile
+  // dichiarano esplicitamente che cosa viene accettato.
+  if (
+    ['odd-one-out', 'categorize', 'open-recall', 'open-describe'].includes(ex.kind) &&
+    !ex.criterion?.trim()
+  ) {
+    problems.push('Criterio di accettazione non dichiarato')
+  }
   const optionIds = new Set((ex.options ?? []).map((o) => o.id))
   if (optionIds.size !== (ex.options ?? []).length) problems.push('Opzioni con id duplicato')
 

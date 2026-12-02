@@ -3,6 +3,7 @@ import { validateExercise, type ExerciseIssue } from '../engine/validate'
 import { buildBankPart1 } from './bank-core'
 import { buildBankPart2 } from './bank-advanced'
 import { buildBankCoveragePart } from './bank-coverage'
+import { buildOpenActivities } from './bank-open'
 
 /**
  * Banca curata: item definiti a mano, con distrattori selezionati da regole
@@ -10,11 +11,32 @@ import { buildBankCoveragePart } from './bank-coverage'
  * esclusi e segnalati (mai mostrati al bambino).
  */
 function assemble(): { valid: Exercise[]; rejected: ExerciseIssue[] } {
-  const all = [...buildBankPart1(), ...buildBankPart2(), ...buildBankCoveragePart()]
+  const all = [...buildBankPart1(), ...buildBankPart2(), ...buildBankCoveragePart(), ...buildOpenActivities()]
   const valid: Exercise[] = []
   const rejected: ExerciseIssue[] = []
   const seen = new Set<string>()
-  for (const ex of all) {
+  for (const raw of all) {
+    // Gli item con un criterio interpretabile ricevono un criterio esplicito
+    // se non ne dichiarano uno: il criterio resta visibile e verificabile.
+    const ex: Exercise = raw.criterion
+      ? raw
+      : raw.kind === 'odd-one-out'
+        ? { ...raw, criterion: raw.explanation ?? 'L’intruso non condivide la caratteristica comune agli altri elementi.' }
+        : raw.kind === 'categorize'
+          ? { ...raw, criterion: 'Ogni elemento va nel contenitore che condivide la sua caratteristica principale.' }
+          : raw.kind === 'open-describe'
+            ? {
+                ...raw,
+                criterion:
+                  'Sono accettate le risposte che nominano correttamente gli elementi della mappa semantica, anche con sinonimi o brevi frasi.',
+              }
+            : raw.kind === 'open-recall'
+              ? {
+                  ...raw,
+                  criterion:
+                    'È accettata la denominazione corretta del concetto target, anche indicandolo o usando la barra dei simboli.',
+                }
+              : raw
     const problems = validateExercise(ex)
     if (problems.length) {
       for (const p of problems) rejected.push({ exerciseId: ex.id, problem: p })

@@ -3,7 +3,9 @@ import { useStore } from '../../state/store'
 import { MODULES } from '../../data/modules'
 import { PATHS } from '../../data/paths'
 import { CATEGORIES } from '../../data/categories'
-import { CONCEPTS, CONCEPT_BY_ID } from '../../data/lexicon'
+import { CONCEPTS, CONCEPT_BY_ID, primaryImage } from '../../data/lexicon'
+import { validateExercise } from '../../engine/validate'
+import type { Exercise } from '../../engine/exercise'
 import { EXERCISE_BANK, REJECTED_EXERCISES } from '../../data/bank'
 import { STORIES } from '../../data/stories'
 import { SEMANTIC_MAPS } from '../../data/maps'
@@ -23,7 +25,7 @@ import { Btn, Card, EmptyState, Modal, Range, Segmented, Toggle } from '../compo
 import { Dashboard } from './Dashboard'
 import type { Navigate } from '../routes'
 
-type Tab = 'profili' | 'sessione' | 'percorsi' | 'contenuti' | 'progressi' | 'dati'
+type Tab = 'profili' | 'gruppi' | 'sessione' | 'percorsi' | 'contenuti' | 'editor' | 'progressi' | 'dati'
 
 type TabGroup = {
   id: string
@@ -39,6 +41,7 @@ const TAB_GROUPS: TabGroup[] = [
     label: 'Bambini',
     tabs: [
       { id: 'profili', label: 'Profili e impostazioni' },
+      { id: 'gruppi', label: 'Gruppi classe' },
       { id: 'progressi', label: 'Progressi e note' },
     ],
   },
@@ -49,6 +52,7 @@ const TAB_GROUPS: TabGroup[] = [
       { id: 'sessione', label: 'Sessione rapida' },
       { id: 'percorsi', label: 'Percorsi' },
       { id: 'contenuti', label: 'Contenuti personali' },
+      { id: 'editor', label: 'Editor esercizi' },
     ],
   },
   {
@@ -160,11 +164,15 @@ export function Teacher({ onNavigate }: { onNavigate: Navigate }) {
 
       {tab === 'profili' && <ProfilesTab />}
 
+      {tab === 'gruppi' && <GroupsTab />}
+
       {tab === 'sessione' && <SessionTab onNavigate={onNavigate} />}
 
       {tab === 'percorsi' && <PathsTab onNavigate={onNavigate} />}
 
       {tab === 'contenuti' && <ContentTab />}
+
+      {tab === 'editor' && <ExerciseEditorTab onNavigate={onNavigate} />}
 
       {tab === 'progressi' && (
         <div className="print-area">
@@ -685,6 +693,138 @@ function FocusVocabularyEditor() {
   )
 }
 
+function GroupsTab() {
+  const store = useStore()
+  const [name, setName] = useState('')
+  const [members, setMembers] = useState<string[]>([])
+  const [pathId, setPathId] = useState('')
+  const [error, setError] = useState('')
+
+  const create = () => {
+    if (!name.trim()) {
+      setError('Dai un nome al gruppo.')
+      return
+    }
+    if (!members.length) {
+      setError('Scegli almeno un bambino.')
+      return
+    }
+    store.addGroup(name.trim(), members, pathId || undefined)
+    setName('')
+    setMembers([])
+    setPathId('')
+    setError('')
+  }
+
+  return (
+    <div className="teacher-grid">
+      <Card>
+        <h2>Gruppi classe</h2>
+        <p className="muted">
+          Un gruppo riunisce più profili per percorso e progressi. Non crea un nuovo profilo e non condivide dati fuori
+          dal dispositivo.
+        </p>
+        {store.groups.length === 0 ? (
+          <EmptyState title="Nessun gruppo">
+            <p>Crea un gruppo per seguire insieme i bambini di una classe o di un laboratorio.</p>
+          </EmptyState>
+        ) : (
+          <ul className="group-list">
+            {store.groups.map((group) => {
+              const groupAttempts = store.allAttempts.filter((attempt) =>
+                group.profileIds.includes((attempt as Attempt & { profileId?: string }).profileId ?? ''),
+              )
+              const autonomous = groupAttempts.filter((attempt) => attempt.correct && attempt.hintLevel === 0).length
+              const rate = groupAttempts.length ? Math.round((autonomous / groupAttempts.length) * 100) : 0
+              return (
+                <li key={group.id} className="group-card">
+                  <div className="group-card__head">
+                    <h3>{group.name}</h3>
+                    <Btn
+                      variant="ghost"
+                      size="sm"
+                      ariaLabel={`Elimina gruppo ${group.name}`}
+                      onClick={() => store.deleteGroup(group.id)}
+                    >
+                      Elimina
+                    </Btn>
+                  </div>
+                  <p className="muted">
+                    {group.profileIds.length} membri · {groupAttempts.length} tentativi · {rate}% risposte autonome
+                    {group.pathId ? ` · percorso ${group.pathId}` : ''}
+                  </p>
+                  <div className="group-members">
+                    {store.profiles.map((profile) => {
+                      const included = group.profileIds.includes(profile.id)
+                      return (
+                        <button
+                          key={profile.id}
+                          type="button"
+                          className={`word-chip ${included ? 'is-active' : ''}`}
+                          aria-pressed={included}
+                          onClick={() =>
+                            store.updateGroup({
+                              ...group,
+                              profileIds: included
+                                ? group.profileIds.filter((id) => id !== profile.id)
+                                : [...group.profileIds, profile.id],
+                            })
+                          }
+                        >
+                          {included ? '✓ ' : '+ '}
+                          {profile.nickname}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </Card>
+
+      <Card>
+        <h2>Nuovo gruppo</h2>
+        <label className="field">
+          <span>Nome del gruppo</span>
+          <input value={name} onChange={(event) => setName(event.target.value)} maxLength={40} placeholder="Classe 2A" />
+        </label>
+        <fieldset className="field">
+          <legend>Bambini</legend>
+          {store.profiles.map((profile) => (
+            <label key={profile.id} className="check-row">
+              <input
+                type="checkbox"
+                checked={members.includes(profile.id)}
+                onChange={(event) =>
+                  setMembers((prev) =>
+                    event.target.checked ? [...prev, profile.id] : prev.filter((id) => id !== profile.id),
+                  )
+                }
+              />
+              <span>{profile.nickname}</span>
+            </label>
+          ))}
+        </fieldset>
+        <label className="field">
+          <span>Percorso del gruppo (facoltativo)</span>
+          <select value={pathId} onChange={(event) => setPathId(event.target.value)}>
+            <option value="">Nessun percorso</option>
+            {PATHS.map((path) => (
+              <option key={path.id} value={path.id}>
+                {path.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        {error ? <p role="alert">{error}</p> : null}
+        <Btn onClick={create}>Crea gruppo</Btn>
+      </Card>
+    </div>
+  )
+}
+
 function PathsTab({ onNavigate }: { onNavigate: Navigate }) {
   const store = useStore()
   const [open, setOpen] = useState<string | null>(PATHS[0]?.id ?? null)
@@ -846,6 +986,186 @@ function PathsTab({ onNavigate }: { onNavigate: Navigate }) {
           </>
         )}
       </Modal>
+    </div>
+  )
+}
+
+function ExerciseEditorTab({ onNavigate }: { onNavigate: Navigate }) {
+  const store = useStore()
+  const active = store.activeProfile
+  const [targetId, setTargetId] = useState(CONCEPTS[0]?.id ?? '')
+  const [distractorA, setDistractorA] = useState(CONCEPTS[1]?.id ?? '')
+  const [distractorB, setDistractorB] = useState(CONCEPTS[2]?.id ?? '')
+  const [level, setLevel] = useState<Level>(2)
+  const [issues, setIssues] = useState<string[]>([])
+  const [saved, setSaved] = useState<string | null>(null)
+
+  const build = (): Exercise | null => {
+    const target = CONCEPT_BY_ID.get(targetId)
+    const first = CONCEPT_BY_ID.get(distractorA)
+    const second = CONCEPT_BY_ID.get(distractorB)
+    if (!target || !first || !second) return null
+    const options = [target, first, second].map((concept) => ({
+      id: concept.id,
+      label: concept.lemma,
+      conceptId: concept.id,
+      image: primaryImage(concept),
+    }))
+    return {
+      id: `editor-${target.id}-${Date.now()}`,
+      moduleId: 'm1',
+      kind: 'choose-image',
+      level,
+      prompt: `Tocca ${target.lemma}.`,
+      conceptIds: [target.id, first.id, second.id],
+      targetConceptId: target.id,
+      options,
+      correct: [target.id],
+      explanation: target.definition,
+      scoring: 'objective',
+      origin: 'bank',
+      alternatives: options.length,
+    }
+  }
+
+  const save = () => {
+    if (!active) return
+    const exercise = build()
+    if (!exercise) return
+    // La banca curata non viene modificata: l'esercizio vive in una raccolta
+    // separata e passa la stessa validazione dei contenuti della banca.
+    const problems = validateExercise(exercise)
+    setIssues(problems)
+    if (problems.length) return
+    store.addCustomExercise({ profileId: active.id, exercise })
+    setSaved(exercise.id)
+  }
+
+  const exportExercise = (exercise: Exercise) => {
+    const blob = new Blob([JSON.stringify(exercise, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `esercizio-${exercise.id}.json`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  return (
+    <div className="teacher-grid">
+      <Card>
+        <h2>Componi un esercizio</h2>
+        <p className="muted">
+          Scegli il concetto da riconoscere e due alternative: l’esercizio viene validato come quelli della banca e resta
+          soltanto su questo dispositivo.
+        </p>
+        {!active && <EmptyState title="Seleziona un profilo" />}
+        {active && (
+          <>
+            <label className="field">
+              <span>Concetto da riconoscere</span>
+              <select value={targetId} onChange={(event) => setTargetId(event.target.value)}>
+                {CONCEPTS.map((concept) => (
+                  <option key={concept.id} value={concept.id}>
+                    {concept.lemma}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>Prima alternativa</span>
+              <select value={distractorA} onChange={(event) => setDistractorA(event.target.value)}>
+                {CONCEPTS.map((concept) => (
+                  <option key={concept.id} value={concept.id}>
+                    {concept.lemma}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>Seconda alternativa</span>
+              <select value={distractorB} onChange={(event) => setDistractorB(event.target.value)}>
+                {CONCEPTS.map((concept) => (
+                  <option key={concept.id} value={concept.id}>
+                    {concept.lemma}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>Livello</span>
+              <select value={level} onChange={(event) => setLevel(Number(event.target.value) as Level)}>
+                {[1, 2, 3, 4, 5, 6].map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {issues.length > 0 && (
+              <ul className="error-text" role="alert">
+                {issues.map((issue) => (
+                  <li key={issue}>{issue}</li>
+                ))}
+              </ul>
+            )}
+            {saved && <p role="status">Esercizio salvato e pronto da giocare.</p>}
+            <Btn onClick={save}>Salva esercizio</Btn>
+          </>
+        )}
+      </Card>
+
+      <Card>
+        <h2>I miei esercizi</h2>
+        {store.customExercises.length === 0 ? (
+          <EmptyState title="Nessun esercizio composto">
+            <p>Gli esercizi che salvi compaiono qui e nella sessione «custom».</p>
+          </EmptyState>
+        ) : (
+          <ul className="plain-list">
+            {store.customExercises.map((record) => (
+              <li key={record.id}>
+                <div>
+                  <strong>{record.exercise.prompt}</strong>{' '}
+                  <span className="muted">livello {record.exercise.level}</span>
+                </div>
+                <div className="actions-row">
+                  <Btn
+                    variant="secondary"
+                    size="sm"
+                    onClick={() =>
+                      onNavigate({
+                        name: 'session',
+                        request: {
+                          moduleIds: ['custom'],
+                          level: record.exercise.level,
+                          count: 1,
+                          mode: 'misto',
+                          targetConceptIds: record.exercise.conceptIds,
+                        },
+                        label: record.exercise.prompt,
+                      })
+                    }
+                  >
+                    Gioca
+                  </Btn>
+                  <Btn variant="ghost" size="sm" onClick={() => exportExercise(record.exercise)}>
+                    Esporta
+                  </Btn>
+                  <Btn
+                    variant="ghost"
+                    size="sm"
+                    ariaLabel={`Elimina esercizio ${record.exercise.prompt}`}
+                    onClick={() => store.deleteCustomExercise(record.id)}
+                  >
+                    Elimina
+                  </Btn>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
     </div>
   )
 }

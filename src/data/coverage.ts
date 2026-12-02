@@ -233,6 +233,108 @@ export function renderCoverageMarkdown(report: CoverageReport, date = new Date()
   return lines.join('\n')
 }
 
+export interface ContentSuggestion {
+  conceptId: string
+  lemma: string
+  moduleId: string
+  level: Level
+  kind: ExerciseKind
+  uses: number
+  reason: string
+}
+
+function moduleForConcept(concept: (typeof CONCEPTS)[number]): { moduleId: string; kind: ExerciseKind } {
+  switch (concept.pos) {
+    case 'verbo':
+      return { moduleId: 'm11', kind: 'choose-image' }
+    case 'aggettivo':
+      return { moduleId: 'm8', kind: 'choose-label' }
+    case 'spazio':
+      return { moduleId: 'm9', kind: 'spatial-place' }
+    case 'tempo':
+      return { moduleId: 'm10', kind: 'ordering' }
+    case 'astratto':
+      return { moduleId: 'm17', kind: 'choose-label' }
+    default:
+      return { moduleId: 'm1', kind: 'choose-image' }
+  }
+}
+
+/**
+ * Suggerimenti deterministici per la banca: nessun contenuto viene creato,
+ * solo proposte ordinate con la motivazione e i metadati usati.
+ */
+export function suggestContentCandidates(report: CoverageReport, limit = 10): ContentSuggestion[] {
+  const uses = new Map<string, number>()
+  for (const exercise of EXERCISE_BANK) {
+    for (const id of exercise.conceptIds) uses.set(id, (uses.get(id) ?? 0) + 1)
+  }
+  const seen = new Set<string>()
+  const suggestions: ContentSuggestion[] = []
+
+  // Prima i concetti mai usati, ordinati per utilità comunicativa e familiarità:
+  // una parola utile a comunicare vale più di una parola rara.
+  const uncovered = CONCEPTS.filter((concept) => (uses.get(concept.id) ?? 0) === 0).sort(
+    (a, b) => b.communicativeUse - a.communicativeUse || b.familiarity - a.familiarity || a.difficulty - b.difficulty,
+  )
+  for (const concept of uncovered) {
+    if (suggestions.length >= limit) break
+    const target = moduleForConcept(concept)
+    seen.add(concept.id)
+    suggestions.push({
+      conceptId: concept.id,
+      lemma: concept.lemma,
+      moduleId: target.moduleId,
+      level: concept.difficulty,
+      kind: target.kind,
+      uses: 0,
+      reason: `Mai esercitato; utilità comunicativa ${concept.communicativeUse}/5, familiarità ${concept.familiarity}/5, difficoltà ${concept.difficulty}/6. Proposto per ${target.moduleId} come ${target.kind}.`,
+    })
+  }
+
+  // Poi i concetti con un solo item: una seconda esposizione in un tipo diverso
+  // riduce il rischio di apprendimento legato al formato.
+  const single = CONCEPTS.filter((concept) => uses.get(concept.id) === 1 && !seen.has(concept.id)).sort(
+    (a, b) => b.communicativeUse - a.communicativeUse || b.familiarity - a.familiarity,
+  )
+  for (const concept of single) {
+    if (suggestions.length >= limit) break
+    const target = moduleForConcept(concept)
+    const kind: ExerciseKind = target.kind === 'choose-image' ? 'choose-label' : 'choose-image'
+    suggestions.push({
+      conceptId: concept.id,
+      lemma: concept.lemma,
+      moduleId: target.moduleId,
+      level: concept.difficulty,
+      kind,
+      uses: 1,
+      reason: `Un solo item nella banca; utilità comunicativa ${concept.communicativeUse}/5 e familiarità ${concept.familiarity}/5 suggeriscono un secondo formato (${kind}).`,
+    })
+  }
+
+  void report
+  return suggestions.slice(0, limit)
+}
+
+export function renderSuggestionsMarkdown(suggestions: ContentSuggestion[], date = new Date()): string {
+  const lines: string[] = []
+  lines.push('# Proposte di contenuti')
+  lines.push('')
+  lines.push(
+    `Generato da \`npm run content:report\` il **${date.toISOString().slice(0, 10)}**. Sono proposte deterministiche: nessun contenuto è stato creato o modificato. La revisione didattica umana è obbligatoria prima dell’uso.`,
+  )
+  lines.push('')
+  lines.push('| # | Parola | Modulo | Livello | Tipo | Item attuali | Motivazione |')
+  lines.push('|---|---|---|---|---|---|---|')
+  suggestions.forEach((suggestion, index) => {
+    lines.push(
+      `| ${index + 1} | ${suggestion.lemma} | ${suggestion.moduleId} | ${suggestion.level} | ${suggestion.kind} | ${suggestion.uses} | ${suggestion.reason} |`,
+    )
+  })
+  lines.push('')
+  return lines.join('\n')
+}
+
 /** Riga di riepilogo per la console. */
 export function coverageSummary(report: CoverageReport): string {
   const worst = [...report.gaps].sort((a, b) => a.count - b.count).slice(0, 5)

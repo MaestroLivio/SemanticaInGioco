@@ -1,0 +1,22 @@
+{
+  "measuredAt": "2026-12-02T14:08:14.175Z",
+  "environment": {
+    "platform": "darwin 27.2.0",
+    "arch": "arm64",
+    "cpu": "Apple M2",
+    "note": "Una sola macchina. Le tre configurazioni hardware e il dataset di 500 tentativi non sono automatizzati."
+  },
+  "dataset": "profilo vuoto; caricamento della home del bambino non misurato",
+  "startupMs": 244,
+  "domContentLoadedMs": 76,
+  "mainBundleKb": 677,
+  "lazyTtsKb": 44609,
+  "totalBundleKb": 45286,
+  "heapMb": 10,
+  "goals": {
+    "startupMs": 2500,
+    "mainBundleKb": 1200,
+    "heapMb": 120,
+    "note": "Obiettivi dichiarati, non misure di riferimento assolute: valgono sul dispositivo di misura e vanno rivalutati su hardware reale. Il chunk della sintesi vocale locale è escluso dal bundle principale perché caricato solo su richiesta."
+  }
+}

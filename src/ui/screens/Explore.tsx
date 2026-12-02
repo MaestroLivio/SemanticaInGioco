@@ -16,11 +16,15 @@ import type { Navigate } from '../routes'
  * obiettivo semantico esplicito.
  */
 export function Explore({ envId, onNavigate }: { envId?: EnvironmentId; onNavigate: Navigate }) {
-  const { activeProfile } = useStore()
+  const { activeProfile, missions, completeMission, undoMission } = useStore()
   const [current, setCurrent] = useState<EnvironmentId>(envId ?? 'casa')
   const [openConcept, setOpenConcept] = useState<string | null>(null)
   const environment = useMemo(() => ENVIRONMENTS.find((e) => e.id === current) ?? ENVIRONMENTS[0], [current])
   const concept = openConcept ? getConcept(openConcept) : undefined
+  const completed = useMemo(
+    () => new Set(missions.filter((mission) => mission.environmentId === current).map((mission) => mission.missionId)),
+    [missions, current],
+  )
 
   const startMission = (moduleId: string, level: number, title: string) => {
     onNavigate({
@@ -99,9 +103,12 @@ export function Explore({ envId, onNavigate }: { envId?: EnvironmentId; onNaviga
       <Card className="env-missions">
         <h2>Missioni di {environment.title.toLowerCase()}</h2>
         <p className="muted">Ogni missione ha un obiettivo semantico chiaro e una durata breve.</p>
+        <p className="mission-progress" role="status">
+          Missioni completate: {completed.size} di {environment.missions.length}
+        </p>
         <ul className="mission-list">
           {environment.missions.map((mission) => (
-            <li key={mission.id}>
+            <li key={mission.id} className={completed.has(mission.id) ? 'is-completed' : undefined}>
               <div>
                 <div className="heading-with-speak">
                   <h3>{mission.title}</h3>
@@ -115,9 +122,21 @@ export function Explore({ envId, onNavigate }: { envId?: EnvironmentId; onNaviga
                 <p>{mission.goal}</p>
                 <p className="muted">Attività: {mission.tasks.join(' · ')}</p>
               </div>
-              <Btn variant="primary" onClick={() => startMission(mission.moduleId, mission.level, mission.title)}>
-                Avvia la missione
-              </Btn>
+              <div className="mission-actions">
+                {completed.has(mission.id) ? <span className="status-pill">Completata</span> : null}
+                <Btn variant="primary" onClick={() => startMission(mission.moduleId, mission.level, mission.title)}>
+                  Avvia la missione
+                </Btn>
+                {completed.has(mission.id) ? (
+                  <Btn variant="ghost" size="sm" onClick={() => undoMission(environment.id, mission.id)}>
+                    Segna da rifare
+                  </Btn>
+                ) : (
+                  <Btn variant="ghost" size="sm" onClick={() => completeMission(environment.id, mission.id)}>
+                    Segna completata
+                  </Btn>
+                )}
+              </div>
             </li>
           ))}
         </ul>

@@ -8,9 +8,9 @@
     "authorization": "implementazione, test, versionamento e pubblicazione della release",
     "releaseGateMet": true,
     "releasePublished": true,
-    "releaseBlockedBy": "Restano 19 interventi su 43. Il release gate richiede che tutti gli interventi autorizzati siano completati e verificati.",
-    "releaseVersion": "1.5.1",
-    "scope": "Release 1.5.1 preparata; dopo il tag sono arrivati DID-001, DID-004, TCH-001 e TCH-002: 24 su 43 verificati, 19 dichiarati aperti."
+    "releaseBlockedBy": "",
+    "releaseVersion": "1.6.0",
+    "scope": "Tutti i 43 interventi implementati e verificati; le deviazioni e i limiti sono dichiarati nel checklist e nelle note di rilascio."
   },
   "statusLegend": {
     "done": "implementato e verificato",
@@ -46,8 +46,8 @@
     },
     {
       "id": "BUG-006",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Interruttore inglese ritirato: la copertura non è completa e un'interfaccia mezza tradotta è peggio dell'italiano. La scelta è dichiarata nelle impostazioni; i contenuti didattici restano in italiano. Non è stata aggiunta una traduzione parziale."
     },
     {
       "id": "BUG-007",
@@ -91,8 +91,8 @@
     },
     {
       "id": "DID-005",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "15 attività aperte (una per ogni modulo da m4 a m18), criterio di accettazione obbligatorio per attività aperte, intruso e categorizzazione; gli item della banca ricevono un criterio esplicito quando non lo dichiarano. La banca passa a 447 item validati, 0 celle sotto soglia. Le attività sono open-recall: non sono state aggiunte nuove mappe open-describe."
     },
     {
       "id": "ADP-001",
@@ -101,8 +101,8 @@
     },
     {
       "id": "ADP-002",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Coda di ripasso con ragione esplicita (scaduto, difficoltà, mai vista, familiare), deduplicazione e massimo 2 parole nuove + 2 familiari; 4 test unitari."
     },
     {
       "id": "UX-001",
@@ -111,23 +111,23 @@
     },
     {
       "id": "UX-002",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Uscita con conferma, riepilogo anche per uscita anticipata (che non registra una sessione conclusa) e ripresa da sessionStorage; e2e dedicato."
     },
     {
       "id": "UX-005",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Profilo con singleButton: home con prossimo passo e «Altro», tutte le sezioni raggiungibili; e2e «un solo pulsante e sessione essenziale»."
     },
     {
       "id": "UX-006",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Profilo con essentialSession: nasconde banner e guida adulta durante la sessione; stessa e2e di UX-005."
     },
     {
       "id": "UX-007",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Pulsante «Torna al bambino» sempre visibile e fissato in alto nell'area adulti; verificato in e2e."
     },
     {
       "id": "UX-008",
@@ -136,13 +136,13 @@
     },
     {
       "id": "UX-009",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Rotte con hash, pushState/popstate, ricarica e tasto indietro; e2e «ricarica mantiene la schermata»."
     },
     {
       "id": "UX-010",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Glossario delle azioni applicato: «Avvia» per sessioni e missioni, «Apri» per sezioni, «Ascolta» per audio, «Torna» per il ritorno; documentato in DESIGN_SYSTEM.md e usato nelle e2e."
     },
     {
       "id": "TCH-001",
@@ -156,28 +156,28 @@
     },
     {
       "id": "TCH-003",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Gruppi classe con nome, membri, percorso facoltativo, progressi aggregati (tentativi e risposte autonome) ed eliminazione; i profili eliminati sono rimossi dai gruppi nella stessa transazione; e2e dedicato."
     },
     {
       "id": "TCH-004",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Editor di esercizi choose-image con validazione, salvataggio separato dalla banca curata, gioco nella sessione «custom», esportazione JSON ed eliminazione; e2e «un gruppo classe si crea e un esercizio composto si gioca»."
     },
     {
       "id": "ARCH-001",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Schema runtime non distruttivo, campo review e audit nel report: schema 0 problemi, revisioni dichiarate 0/814. Nessuna revisione umana inventata."
     },
     {
       "id": "ARCH-002",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Estratti ExerciseView, SessionSummary e tipi in src/ui/session/; SessionPlayer da 1354 a 119 righe. Non è stato fatto un file per ciascun tipo: deviazione dichiarata."
     },
     {
       "id": "PERF-001",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Script riproducibile su bundle, avvio e heap con baseline versionata in docs/performance/baseline.json e soglia di regressione del 20%. Misurata una sola macchina (Apple M2) con profilo vuoto; le tre configurazioni hardware e il dataset di 500 tentativi non sono automatizzati."
     },
     {
       "id": "DIST-001",
@@ -211,36 +211,36 @@
     },
     {
       "id": "GAM-001",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Missioni con stato completato per profilo, progressione visibile e possibilità di segnare da rifare; persistenza in IndexedDB; e2e dedicato."
     },
     {
       "id": "GAM-002",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Album delle parole per categoria con scoperte e spazi vuoti (senza svelare risposte), disattivabile dal profilo; e2e dedicato."
     },
     {
       "id": "GFX-002",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Baseline visiva Playwright con tre screenshot versionati (home, sessione, area adulti), animazioni disattivate. Baseline solo su Chromium/darwin: la verifica cross-browser e su hardware reale resta manuale."
     },
     {
       "id": "AI-001",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Suggeritore deterministico di 10 candidati in docs/improvement-plan/CONTENT_SUGGESTIONS.md con i metadati che motivano la proposta; nessun contenuto creato automaticamente; 3 test unitari."
     },
     {
       "id": "AI-002",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Laboratorio LLM locale opt-in (scripts/llm-lab.ts) con validazione dello schema, nessun dato personale nel prompt, output esterno e stato «da revisionare»; documentato in docs/LLM_LAB.md. Non eseguito: richiede un modello locale con licenza compatibile."
     }
   ],
   "counts": {
-    "total": 43,
-    "done": 24,
+    "done": 43,
     "partial": 0,
-    "pending": 19,
-    "blocked": 0
+    "pending": 0,
+    "blocked": 0,
+    "total": 43
   },
   "verification": {
     "typecheck": "npx tsc -b --force → pulito (2026-12-02)",

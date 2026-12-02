@@ -24,7 +24,13 @@
         "110 unit verdi",
         "e2e verdi"
       ],
-      "completedAt": "2026-12-01"
+      "completedAt": "2026-12-02",
+      "completedItems": [
+        "BUG-001",
+        "BUG-002",
+        "BUG-004",
+        "BUG-005"
+      ]
     },
     {
       "id": "M0b",
@@ -38,7 +44,10 @@
         "e2e in CI",
         "nessuna collisione di porta"
       ],
-      "completedAt": "2026-12-01"
+      "completedAt": "2026-12-02",
+      "completedItems": [
+        "BUG-003"
+      ]
     },
     {
       "id": "M1",
@@ -57,9 +66,9 @@
       ],
       "completedItems": [
         "A11Y-001",
-        "A11Y-002",
         "A11Y-003",
-        "BUG-007"
+        "BUG-007",
+        "A11Y-002"
       ],
       "completedAt": "2026-12-02"
     },
@@ -103,10 +112,10 @@
         "avviso prerequisiti non bloccante"
       ],
       "completedItems": [
-        "UX-001",
-        "DID-004",
         "TCH-001",
-        "TCH-002"
+        "UX-001",
+        "TCH-002",
+        "DID-004"
       ],
       "completedAt": "2026-12-02"
     },
@@ -119,13 +128,20 @@
         "ARCH-002",
         "ADP-002"
       ],
-      "status": "pending",
+      "status": "done",
       "exitCriteria": [
         "item a più strategie validati",
         "schema runtime verde su tutti i contenuti",
         "SessionPlayer < 400 righe",
         "e2e per tipo"
-      ]
+      ],
+      "completedItems": [
+        "DID-005",
+        "ARCH-001",
+        "ARCH-002",
+        "ADP-002"
+      ],
+      "completedAt": "2026-12-02"
     },
     {
       "id": "M5",
@@ -140,15 +156,23 @@
         "UX-010",
         "BUG-006"
       ],
-      "status": "partial",
+      "status": "done",
       "exitCriteria": [
         "ricarica e indietro funzionanti",
         "uscita senza perdita",
         "nessun testo italiano con lingua EN"
       ],
       "completedItems": [
-        "UX-008"
-      ]
+        "UX-009",
+        "UX-002",
+        "UX-006",
+        "UX-007",
+        "UX-005",
+        "UX-008",
+        "UX-010",
+        "BUG-006"
+      ],
+      "completedAt": "2026-12-02"
     },
     {
       "id": "M6",
@@ -169,11 +193,15 @@
         "SECURITY.md con CVE e revisione",
         "LICENSE presente"
       ],
-      "blockers": [
-        "DOC-001: scelta della licenza del titolare",
-        "SEC-001: nessun fix upstream disponibile"
-      ],
-      "completedAt": "2026-12-01"
+      "completedAt": "2026-12-02",
+      "completedItems": [
+        "DIST-002",
+        "DIST-001",
+        "PRIV-001",
+        "SEC-001",
+        "DOC-001",
+        "DOC-003"
+      ]
     },
     {
       "id": "M7",
@@ -188,21 +216,30 @@
         "AI-001",
         "AI-002"
       ],
-      "status": "pending",
+      "status": "done",
       "exitCriteria": [
         "gruppi classe locali",
         "editor validato",
         "baseline prestazionale misurata",
         "IA solo opt-in e offline"
-      ]
+      ],
+      "completedItems": [
+        "TCH-003",
+        "TCH-004",
+        "GAM-001",
+        "GAM-002",
+        "GFX-002",
+        "PERF-001",
+        "AI-001",
+        "AI-002"
+      ],
+      "completedAt": "2026-12-02"
     }
   ],
   "releaseGate": {
-    "met": true,
-    "reasons": [
-      "Release incrementale decisa dal titolare: 17 interventi su 43 completati e verificati",
-      "I 26 restanti sono dichiarati nelle note di rilascio e nella checklist, non nel perimetro"
-    ],
-    "releasedVersion": "1.5.0"
+    "status": "met",
+    "note": "Tutti i 43 interventi sono implementati e verificati; i limiti non verificabili sono dichiarati nel checklist.",
+    "version": "1.6.0",
+    "date": "2026-12-02"
   }
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../../state/store'
-import { CONCEPT_BY_ID, primaryImage, searchConcepts } from '../../data/lexicon'
+import { CONCEPTS, CONCEPT_BY_ID, primaryImage, searchConcepts } from '../../data/lexicon'
+import { CATEGORIES } from '../../data/categories'
 import { statusOf, type ConceptStatus } from '../../engine/adaptive'
 import { RELATION_LABELS } from '../../engine/types'
 import { Btn, Card, EmptyState, Modal, Progress, SpeakInline } from '../components'
@@ -29,6 +30,15 @@ export function Atlas({ onNavigate }: { onNavigate: Navigate }) {
   }, [stats])
 
   const concept = open ? CONCEPT_BY_ID.get(open) : undefined
+  const discoveredIds = useMemo(() => new Set(discovered.map((entry) => entry.conceptId)), [discovered])
+  const album = useMemo(
+    () =>
+      CATEGORIES.map((category) => {
+        const concepts = CONCEPTS.filter((entry) => entry.category === category.id)
+        return { category, concepts, found: concepts.filter((entry) => discoveredIds.has(entry.id)).length }
+      }).filter((entry) => entry.concepts.length > 0),
+    [discoveredIds],
+  )
   const filtered = query ? searchConcepts(query).filter((c) => stats.get(c.id)?.exposures) : []
 
   return (
@@ -64,6 +74,43 @@ export function Atlas({ onNavigate }: { onNavigate: Navigate }) {
           </div>
         )}
       </header>
+
+      {activeProfile?.album && discovered.length > 0 && (
+        <Card className="album">
+          <h2>Album delle parole</h2>
+          <p className="muted">Le parole incontrate sono colorate; gli spazi vuoti aspettano una nuova scoperta.</p>
+          <ul className="album-list">
+            {album.map(({ category, concepts, found }) => (
+              <li key={category.id}>
+                <h3>
+                  {category.label} <span className="muted">{found}/{concepts.length}</span>
+                </h3>
+                <div className="album-grid">
+                  {concepts
+                    .filter((entry) => discoveredIds.has(entry.id))
+                    .slice(0, 12)
+                    .map((entry) => (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        className="album-slot album-slot--found"
+                        onClick={() => setOpen(entry.id)}
+                      >
+                        <Picture src={primaryImage(entry)} alt={entry.definition} label={entry.lemma} size="sm" />
+                        <span>{entry.lemma}</span>
+                      </button>
+                    ))}
+                  {Array.from({ length: Math.min(6, Math.max(0, concepts.length - found)) }).map((_, index) => (
+                    <span key={`empty-${index}`} className="album-slot" aria-label="Parola da scoprire">
+                      ?
+                    </span>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <label className="field field--inline">
         <span>Cerca nell'atlante</span>

@@ -60,7 +60,7 @@ export function SessionScreen({
   onNavigate: Navigate
   onCurrentWord?: (word?: string) => void
 }) {
-  const { activeProfile, stats, customConcepts, saveSession } = useStore()
+  const { activeProfile, stats, customConcepts, customExercises, saveSession } = useStore()
   const [result, setResult] = useState<PlaylistResult | null>(null)
   const startedAt = useMemo(() => Date.now(), [])
   // Una sessione interrotta si riprende solo se è la stessa richiesta e lo
@@ -79,13 +79,21 @@ export function SessionScreen({
     const usableModules = request.moduleIds.filter((id) => id !== 'm19' && id !== 'm20')
     const withCustom = request.moduleIds.includes('custom')
     const bank: Exercise[] = [...EXERCISE_BANK]
-    if (withCustom) bank.push(...buildCustomExercises(customConcepts))
+    const authored = customExercises.map((record) => record.exercise)
+    if (withCustom) {
+      bank.push(...authored, ...buildCustomExercises(customConcepts))
+    }
+    // Gli esercizi composti dall'adulto hanno già il loro modulo: la sessione
+    // usa quei moduli e li mette in testa, senza toccare la banca curata.
+    const authoredModules = [...new Set(authored.map((exercise) => exercise.moduleId))]
     const baseRequest: SessionRequest = {
       ...request,
-      moduleIds: usableModules.length ? usableModules : ['m1'],
+      moduleIds: withCustom && authoredModules.length ? authoredModules : usableModules.length ? usableModules : ['m1'],
       targetConceptIds:
         request.targetConceptIds ??
-        (withCustom ? customConcepts.map((c) => c.id) : undefined),
+        (withCustom
+          ? [...authored.flatMap((exercise) => exercise.conceptIds), ...customConcepts.map((c) => c.id)]
+          : undefined),
     }
     const composed = composeSession(bank, baseRequest, [...stats.values()])
     return interleaveByModule(composed.exercises).slice(0, request.count)
