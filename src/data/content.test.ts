@@ -9,6 +9,30 @@ import { PATHS } from './paths'
 import { ENVIRONMENTS } from './environments'
 import { CORE_WORDS } from './caa'
 import { RELATION_LABELS } from '../engine/types'
+import { auditReview, validateContentSchemas, validateExerciseSchema } from './schema'
+
+describe('schema runtime dei contenuti', () => {
+  it('tutti i contenuti passano lo schema', () => {
+    const { issues } = validateContentSchemas()
+    expect(issues).toEqual([])
+  })
+
+  it('ogni contenuto ha una revisione dichiarata o è elencato come da revisionare', () => {
+    const review = auditReview()
+    expect(review.reviewed + review.unreviewed.length).toBe(review.total)
+    expect(review.total).toBe(
+      CONCEPTS.length + CATEGORIES.length + EXERCISE_BANK.length + STORIES.length + SEMANTIC_MAPS.length,
+    )
+  })
+
+  it('rifiuta un esercizio la cui risposta non è fra le alternative', () => {
+    const base = EXERCISE_BANK.find((ex) => ex.kind === 'choose-image')
+    expect(base).toBeDefined()
+    const broken = { ...base!, id: 'rotto', correct: ['concetto-inesistente'] }
+    const messages = validateExerciseSchema(broken).map((issue) => issue.message)
+    expect(messages.some((message) => message.includes('non presente fra le alternative'))).toBe(true)
+  })
+})
 
 describe('archivio lessicale', () => {
   it('contiene almeno 250 concetti illustrati', () => {

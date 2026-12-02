@@ -76,6 +76,15 @@ export interface Relation {
   note?: string
 }
 
+/** Revisione umana dichiarata di un contenuto. */
+export interface ContentReview {
+  /** Chi ha revisionato (nome o ruolo, non un dato del minore). */
+  by: string
+  /** Data ISO della revisione. */
+  at: string
+  note?: string
+}
+
 export interface Category {
   /** Traduzioni inglesi facoltative: presenti solo se già scritte e revisionate. */
   labelEn?: string
@@ -89,6 +98,7 @@ export interface Category {
   kind: 'taxonomic' | 'thematic'
   color: string
   parent?: string
+  review?: ContentReview
 }
 
 export interface Concept {
@@ -119,6 +129,7 @@ export interface Concept {
   image?: { pictogram?: number; alts?: number[] }
   audioRef?: string
   license?: string
+  review?: ContentReview
 }
 
 export interface StoryPanel {
@@ -154,6 +165,7 @@ export interface Story {
   /** Parole da riutilizzare in produzione dopo la storia. */
   reuse: string[]
   license?: string
+  review?: ContentReview
 }
 
 export interface SemanticMapNode {
@@ -168,6 +180,7 @@ export interface SemanticMap {
   title: string
   level: Level
   nodes: SemanticMapNode[]
+  review?: ContentReview
 }
 
 export interface PathStep {

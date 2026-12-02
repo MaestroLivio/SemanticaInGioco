@@ -1,4 +1,4 @@
-import type { Level } from './types'
+import type { ContentReview, Level } from './types'
 
 export type ExerciseKind =
   | 'choose-image' // ascolta/leggi la consegna e tocca l'immagine
@@ -79,6 +79,8 @@ export interface Exercise {
   alternatives?: number
   /** Provenienza: banca curata o generata dal motore. */
   origin: 'bank' | 'generated'
+  /** Revisione umana dichiarata; assente = da revisionare. */
+  review?: ContentReview
 }
 
 /** Numero di alternative visive consigliato per livello. */
