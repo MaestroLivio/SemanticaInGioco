@@ -31,6 +31,9 @@ export const PATHS: LearningPath[] = [
     title: 'B — Comprendere gli oggetti',
     goal: 'Conoscere categorie, proprietà e funzioni degli oggetti di uso quotidiano.',
     prerequisites: ['Riconoscimento di 10-15 parole concrete'],
+    requirements: [
+      { moduleId: 'm1', level: 2, reason: 'Serve aver già scelto una parola fra tre alternative simili.' },
+    ],
     steps: [
       { moduleId: 'm3', level: 1, note: 'Funzione unica e evidente.' },
       { moduleId: 'm4', level: 2, note: 'Proprietà percettive: morbido/duro, caldo/freddo.' },
@@ -54,6 +57,9 @@ export const PATHS: LearningPath[] = [
     title: 'C — Costruire relazioni',
     goal: 'Collegare concetti con relazioni tipizzate: parte-intero, funzione, luogo, uso.',
     prerequisites: ['Categorie di base consolidate'],
+    requirements: [
+      { moduleId: 'm2', level: 2, reason: 'Le relazioni si costruiscono dopo aver raggruppato per categoria di base.' },
+    ],
     steps: [
       { moduleId: 'm5', level: 2, note: 'Coppie oggetto-funzione.' },
       { moduleId: 'm5', level: 3, note: 'Animale-habitat, professione-strumento.' },
@@ -77,6 +83,9 @@ export const PATHS: LearningPath[] = [
     title: 'D — Verbi e azioni',
     goal: 'Comprendere e usare i verbi, riconoscere agente e oggetto nelle frasi.',
     prerequisites: ['Comprensione di frasi di due parole'],
+    requirements: [
+      { moduleId: 'm1', level: 2, reason: 'Prima di comporre frasi conviene riconoscere parole isolate con sicurezza.' },
+    ],
     steps: [
       { moduleId: 'm11', level: 1, note: 'Azioni molto diverse, con il corpo.' },
       { moduleId: 'm11', level: 3, note: 'Azioni simili: spingere/tirare.' },
@@ -100,6 +109,9 @@ export const PATHS: LearningPath[] = [
     title: 'E — Recuperare le parole',
     goal: 'Migliorare l\'accesso lessicale con indizi graduati e senza obbligo di risposta orale.',
     prerequisites: ['Comprensione recettiva stabile di almeno 20 parole'],
+    requirements: [
+      { moduleId: 'm1', level: 3, reason: 'Il recupero lessicale chiede un vocabolario recettivo già ampio.' },
+    ],
     steps: [
       { moduleId: 'm15', level: 2, note: 'Attesa e indizio di contesto.' },
       { moduleId: 'm13', level: 3, note: 'Indizi progressivi.' },
@@ -123,6 +135,9 @@ export const PATHS: LearningPath[] = [
     title: 'F — Descrivere e spiegare',
     goal: 'Costruire definizioni e confronti usando caratteristiche, funzioni e categorie.',
     prerequisites: ['Descrizione guidata con aiuto'],
+    requirements: [
+      { moduleId: 'm14', level: 2, reason: 'Definire e confrontare richiede prima una descrizione guidata.' },
+    ],
     steps: [
       { moduleId: 'm14', level: 3, note: 'Mappa semantica completa.' },
       { moduleId: 'm7', level: 4, note: 'Sinonimi in contesto.' },
@@ -146,6 +161,9 @@ export const PATHS: LearningPath[] = [
     title: 'G — Capire le storie',
     goal: 'Comprendere microstorie, seguire la sequenza e fare inferenze semplici.',
     prerequisites: ['Comprensione di frasi con tre elementi'],
+    requirements: [
+      { moduleId: 'm12', level: 3, reason: 'Seguire una storia chiede di tenere insieme agente, azione e oggetto.' },
+    ],
     steps: [
       { moduleId: 'm20', level: 2, note: 'Storie con due o tre pannelli.' },
       { moduleId: 'm10', level: 3, note: 'Ordinare le sequenze della storia.' },
@@ -169,6 +187,9 @@ export const PATHS: LearningPath[] = [
     title: 'H — Potenziamento con CAA',
     goal: 'Svolgere attività recettive ed espressive usando simboli, senza richiedere linguaggio verbale.',
     prerequisites: ['Accesso a un sistema di simboli', 'Uso di un supporto di selezione'],
+    requirements: [
+      { moduleId: 'm1', level: 1, reason: 'La risposta con simboli si appoggia al riconoscimento parola-immagine.' },
+    ],
     steps: [
       { moduleId: 'm1', level: 1, note: 'Risposta con tocco o selezione assistita.' },
       { moduleId: 'm5', level: 3, note: 'Associazioni con pittogrammi.' },
@@ -192,6 +213,9 @@ export const PATHS: LearningPath[] = [
     title: 'I — Linguaggio quotidiano',
     goal: 'Usare il lessico in contesti reali: casa, scuola, spesa, autonomie.',
     prerequisites: ['Vocabolario di base della vita quotidiana'],
+    requirements: [
+      { moduleId: 'm2', level: 2, reason: 'Il lessico quotidiano si organizza per categorie d\'uso.' },
+    ],
     steps: [
       { moduleId: 'm3', level: 2, note: 'Funzioni degli oggetti di casa.' },
       { moduleId: 'm2', level: 2, note: 'Categorie alimentari al supermercato.' },
@@ -216,6 +240,9 @@ export const PATHS: LearningPath[] = [
     title: 'L — Semantica avanzata',
     goal: 'Lavorare su polisemia, analogie, contrari, categorie astratte e inferenze complesse.',
     prerequisites: ['Buona comprensione di frasi e categorie'],
+    requirements: [
+      { moduleId: 'm8', level: 4, reason: 'La polisemia si affronta dopo aver lavorato su opposizioni non solo percettive.' },
+    ],
     steps: [
       { moduleId: 'm8', level: 5, note: 'Contrari non solo percettivi.' },
       { moduleId: 'm18', level: 4, note: 'Polisemia con contesti chiari.' },

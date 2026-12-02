@@ -57,4 +57,24 @@ test.describe('Semantica in Gioco', () => {
     await page.getByRole('tab', { name: 'Backup, qualità e sicurezza' }).click()
     await expect(page.getByText('Qualità dei contenuti')).toBeVisible()
   })
+
+  test('avvisa delle basi mancanti e lascia avviare lo stesso', async ({ page }) => {
+    await page.goto('/')
+    await page.getByLabel(/Pseudonimo/).fill('Civetta gialla')
+    await page.getByRole('button', { name: 'Crea e inizia' }).click()
+    await page.getByRole('button', { name: 'Area adulti' }).first().click()
+    await page.getByRole('tab', { name: 'Percorsi' }).click()
+
+    // Il percorso B richiede il modulo 1: un profilo nuovo non lo ha incontrato.
+    await page.getByRole('button', { name: /B — Comprendere gli oggetti/ }).click()
+    await expect(page.getByText('Basi consigliate, misurate sui tentativi')).toBeVisible()
+    await page.getByRole('button', { name: 'Avvia', exact: true }).first().click()
+
+    const dialog = page.getByRole('dialog', { name: 'Mancano alcune basi' })
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toContainText('Parole e immagini')
+    await dialog.getByRole('button', { name: 'Avvia comunque' }).click()
+
+    await expect(page.getByRole('progressbar', { name: 'Avanzamento della sessione' })).toBeVisible()
+  })
 })

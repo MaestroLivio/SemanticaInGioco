@@ -9,7 +9,15 @@ import { STORIES } from '../../data/stories'
 import { SEMANTIC_MAPS } from '../../data/maps'
 import { ENVIRONMENTS } from '../../data/environments'
 import { CORE_WORDS } from '../../data/caa'
+import type { Attempt } from '../../engine/adaptive'
 import type { Level } from '../../engine/types'
+import {
+  checkPathRequirements,
+  explainRequirement,
+  requirementSummary,
+  unmetRequirements,
+  type RequirementStatus,
+} from '../../engine/prerequisites'
 import type { SessionRequest } from '../../engine/session'
 import { Btn, Card, EmptyState, Modal, Range, Segmented, Toggle } from '../components'
 import { Dashboard } from './Dashboard'
@@ -679,8 +687,26 @@ function PathsTab({ onNavigate }: { onNavigate: Navigate }) {
   const store = useStore()
   const [open, setOpen] = useState<string | null>(PATHS[0]?.id ?? null)
   const path = PATHS.find((p) => p.id === open)
+  const [pending, setPending] = useState<{
+    moduleId: string
+    level: Level
+    title: string
+    missing: RequirementStatus[]
+  } | null>(null)
 
-  const start = (moduleId: string, level: Level, title: string) => {
+  // I prerequisiti si misurano sui tentativi del profilo attivo, non su tutti
+  // i profili del dispositivo: un fratello non deve "coprire" un buco.
+  const profileAttempts = useMemo(
+    () =>
+      store.activeProfile
+        ? store.attempts.filter(
+            (attempt) => (attempt as Attempt & { profileId?: string }).profileId === store.activeProfile?.id,
+          )
+        : [],
+    [store.attempts, store.activeProfile],
+  )
+
+  const go = (moduleId: string, level: Level, title: string) => {
     onNavigate({
       name: 'session',
       request: {
@@ -692,6 +718,18 @@ function PathsTab({ onNavigate }: { onNavigate: Navigate }) {
       label: title,
     })
   }
+
+  const start = (moduleId: string, level: Level, title: string) => {
+    // L'avviso non blocca: spiega il salto e lascia la decisione all'adulto.
+    const missing = path ? unmetRequirements(path, profileAttempts) : []
+    if (missing.length) {
+      setPending({ moduleId, level, title, missing })
+      return
+    }
+    go(moduleId, level, title)
+  }
+
+  const requirements = path ? checkPathRequirements(path, profileAttempts) : []
 
   return (
     <div className="teacher-grid">
@@ -724,6 +762,23 @@ function PathsTab({ onNavigate }: { onNavigate: Navigate }) {
               <li key={p}>{p}</li>
             ))}
           </ul>
+          {requirements.length > 0 && (
+            <>
+              <h3>Basi consigliate, misurate sui tentativi</h3>
+              <ul className="plain-list path-requirements">
+                {requirements.map((requirement) => (
+                  <li key={`${requirement.moduleId}-${requirement.level ?? 0}`}>
+                    <span aria-hidden="true">{requirement.met ? '✓' : '○'}</span>{' '}
+                    <span>{requirementSummary(requirement)}</span>
+                    {!requirement.met && <p className="muted">{explainRequirement(requirement)}</p>}
+                  </li>
+                ))}
+              </ul>
+              <p className="muted">
+                Non è un divieto: se conosci il bambino, puoi avviare lo stesso. L'avviso resta solo nell'area adulti.
+              </p>
+            </>
+          )}
           <h3>Sequenza consigliata</h3>
           <ol className="path-steps">
             {path.steps.map((step, i) => {
@@ -757,6 +812,38 @@ function PathsTab({ onNavigate }: { onNavigate: Navigate }) {
           </ul>
         </Card>
       )}
+
+      <Modal open={Boolean(pending)} onClose={() => setPending(null)} title="Mancano alcune basi">
+        {pending && (
+          <>
+            <p>
+              Prima di «{pending.title}» conviene aver incontrato questi moduli. Puoi procedere lo stesso: la scelta
+              resta tua.
+            </p>
+            <ul className="plain-list">
+              {pending.missing.map((requirement) => (
+                <li key={`${requirement.moduleId}-${requirement.level ?? 0}`}>
+                  {explainRequirement(requirement)}
+                </li>
+              ))}
+            </ul>
+            <div className="exercise__actions">
+              <Btn
+                onClick={() => {
+                  const next = pending
+                  setPending(null)
+                  go(next.moduleId, next.level, next.title)
+                }}
+              >
+                Avvia comunque
+              </Btn>
+              <Btn variant="ghost" onClick={() => setPending(null)}>
+                Torna ai percorsi
+              </Btn>
+            </div>
+          </>
+        )}
+      </Modal>
     </div>
   )
 }

@@ -176,11 +176,24 @@ export interface PathStep {
   note: string
 }
 
+/**
+ * Prerequisito verificabile: un modulo (e un livello minimo) che conviene aver
+ * già incontrato prima del percorso. Non è un divieto: serve a spiegare un
+ * eventuale salto, non a impedirlo.
+ */
+export interface PathRequirement {
+  moduleId: string
+  level?: Level
+  reason: string
+}
+
 export interface LearningPath {
   id: string
   title: string
   goal: string
   prerequisites: string[]
+  /** Prerequisiti come riferimenti a moduli, verificabili sui tentativi. */
+  requirements?: PathRequirement[]
   steps: PathStep[]
   observation: string[]
   generalization: string[]
