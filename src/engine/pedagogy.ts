@@ -12,7 +12,15 @@
 import type { Concept, Level } from './types'
 import { RELATION_LABELS } from './types'
 import type { Exercise } from './exercise'
-import { statusOf, accuracyOf, suggestLevel, DEFAULT_THRESHOLDS, type ConceptStats, type MasteryThresholds } from './adaptive'
+import {
+  statusOf,
+  accuracyOf,
+  suggestLevel,
+  DEFAULT_THRESHOLDS,
+  type ConceptStats,
+  type ErrorFamily,
+  type MasteryThresholds,
+} from './adaptive'
 import { hashString } from './generator'
 import { CATEGORY_BY_ID } from '../data/categories'
 import { CONCEPTS, CONCEPT_BY_ID } from '../data/lexicon'
@@ -400,6 +408,202 @@ export function analyseOrder(exercise: Exercise, order: string[]): ErrorAnalysis
 }
 
 // ————————————————————————————————————————————————————————————————
+// Scala degli aiuti (DID-002)
+// ————————————————————————————————————————————————————————————————
+//
+// Sette posizioni, da 0 (nessun aiuto) a 6 (guida completa). Ogni passo
+// aggiunge una funzione cognitiva diversa: prima si invita a pensare, poi si
+// dà un contenuto, poi una strategia, poi un caso simile. La soluzione compare
+// solo nell'ultimo passo: un aiuto che la mostra subito insegna a chiedere
+// aiuto, non a ragionare.
+
+export const HINT_MIN = 1
+export const HINT_MAX = 6
+
+export type HintKind =
+  | 'riflessione'
+  | 'indizio'
+  | 'supporto-visivo'
+  | 'strategia'
+  | 'esempio-analogo'
+  | 'guida'
+
+export interface HintStep {
+  level: number
+  kind: HintKind
+  /** Titolo breve: dice all'adulto che tipo di aiuto è. */
+  label: string
+  /** Contenuto da leggere o ascoltare, già in linguaggio per il bambino. */
+  text: string
+  /** Solo l'ultimo passo mostra la soluzione. */
+  revealsAnswer: boolean
+}
+
+export interface HintContext {
+  /** Tipo di errore già osservato: orienta il suggerimento strategico. */
+  errorKind?: ErrorKind
+  /** Parola scelta dal bambino, se nota: serve solo a contestualizzare. */
+  chosenLemma?: string
+}
+
+/** Famiglia di errore registrata nell'Attempt: guida l'adattamento, non il giudizio. */
+export function errorFamilyOf(kind: ErrorKind): ErrorFamily {
+  switch (kind) {
+    case 'categoria-affine':
+    case 'categoria-diversa':
+    case 'selezione-parziale':
+      return 'categoria'
+    case 'relazione-semantica':
+      return 'relazione'
+    case 'ordine':
+      return 'ordine'
+    case 'fuori-tema':
+      return 'percezione'
+    default:
+      return 'altro'
+  }
+}
+
+/**
+ * Primo passo della scala dopo un errore. Un errore di categoria chiede un
+ * confronto sull'indizio; uno di relazione chiede la strategia del legame; un
+ * errore di percezione chiede di rileggere la consegna. Non è una punizione:
+ * è il tipo di aiuto che serve per quel tipo di confusione.
+ */
+export function firstHintForError(kind?: ErrorKind): number {
+  switch (kind) {
+    case 'relazione-semantica':
+    case 'ordine':
+      return 4
+    case 'categoria-affine':
+    case 'categoria-diversa':
+    case 'selezione-parziale':
+      return 2
+    case 'fuori-tema':
+      return 3
+    default:
+      return 1
+  }
+}
+
+function analogousConcept(target: Concept | undefined): Concept | undefined {
+  if (!target) return undefined
+  return CONCEPTS.find(
+    (concept) =>
+      concept.id !== target.id &&
+      concept.category === target.category &&
+      Boolean(concept.image?.pictogram) &&
+      Boolean(concept.definition),
+  )
+}
+
+function strategyHint(kind?: ErrorKind): string {
+  switch (kind) {
+    case 'categoria-affine':
+      return 'Sono due cose dello stesso gruppo. Invece di scegliere quella che ti sembra più vicina, guarda che cosa ha in più o in meno rispetto alle altre.'
+    case 'categoria-diversa':
+      return 'Guarda il gruppo: che cosa hanno in comune le cose che ci sono già? La parola che cerchiamo deve avere quella stessa cosa.'
+    case 'relazione-semantica':
+      return 'Sono collegate, ma non sono la stessa cosa. Chiediti che rapporto c\'è: serve a, sta dentro, si usa con. Il legame non è la risposta.'
+    case 'ordine':
+      return 'Pensa alla successione: che cosa deve succedere prima perché il resto abbia senso? Parti sempre dal primo passo.'
+    case 'selezione-parziale':
+      return 'Rileggi il gruppo intero: quali elementi hai già trovato e quali mancano ancora? Non fermarti al primo che riconosci.'
+    case 'fuori-tema':
+      return 'Riascolta la consegna e guarda l\'immagine grande: che cosa chiede esattamente? Poi cerca solo quella cosa.'
+    default:
+      return 'Prima di toccare, prova a dirlo con parole tue: che cosa stai cercando? Se lo sai dire, sai anche riconoscerlo.'
+  }
+}
+
+/**
+ * Costruisce il passo richiesto. Restituisce `null` sotto il primo gradino:
+ * l'assenza di aiuto non è un passo della scala.
+ */
+export function hintStep(exercise: Exercise, level: number, context: HintContext = {}): HintStep | null {
+  if (!Number.isFinite(level) || level < HINT_MIN) return null
+  const step = Math.min(HINT_MAX, Math.floor(level))
+  const target = targetOf(exercise)
+
+  if (step === 1) {
+    return {
+      level: 1,
+      kind: 'riflessione',
+      label: 'Prima di toccare: pensiamo',
+      text: 'Che cosa ti viene in mente guardando questa cosa? Prova a dirlo con parole tue, oppure con un gesto.',
+      revealsAnswer: false,
+    }
+  }
+
+  if (step === 2) {
+    const cue = exercise.cue ?? (target ? cueOf(target) : undefined)
+    return {
+      level: 2,
+      kind: 'indizio',
+      label: 'Un indizio',
+      text: cue ?? 'Riascolta la consegna con calma: contiene già l\'informazione che ti serve.',
+      revealsAnswer: false,
+    }
+  }
+
+  if (step === 3) {
+    const feature = target?.features?.[0]
+    return {
+      level: 3,
+      kind: 'supporto-visivo',
+      label: 'Guardiamo il disegno',
+      text: feature
+        ? `Guarda il disegno: ${lowerFirst(feature)}. Quale immagine lo mostra davvero?`
+        : 'Guarda le immagini una per una e confrontale con la consegna: una sola corrisponde davvero.',
+      revealsAnswer: false,
+    }
+  }
+
+  if (step === 4) {
+    return {
+      level: 4,
+      kind: 'strategia',
+      label: 'Come si fa',
+      text: strategyHint(context.errorKind),
+      revealsAnswer: false,
+    }
+  }
+
+  if (step === 5) {
+    const analog = analogousConcept(target)
+    return {
+      level: 5,
+      kind: 'esempio-analogo',
+      label: 'Un caso simile',
+      text: analog
+        ? `Pensa a «${analog.lemma}»: ${lowerFirst(analog.definition)} Anche quello che cerchiamo è dello stesso gruppo: ha qualcosa in comune, ma non è la stessa cosa.`
+        : 'Pensa a una situazione simile che conosci bene: come l\'hai riconosciuta l\'altra volta? La stessa domanda vale qui.',
+      revealsAnswer: false,
+    }
+  }
+
+  const model = workedExample(exercise)
+  return {
+    level: 6,
+    kind: 'guida',
+    label: 'Facciamolo insieme',
+    text: `${model.title}. ${model.steps.join(' ')}`,
+    revealsAnswer: true,
+  }
+}
+
+/** Tutta la scala fino al limite scelto dall'adulto (1–6). */
+export function hintLadder(exercise: Exercise, max: number = HINT_MAX, context: HintContext = {}): HintStep[] {
+  const limit = Math.min(HINT_MAX, Math.max(HINT_MIN, Math.floor(max)))
+  const steps: HintStep[] = []
+  for (let level = HINT_MIN; level <= limit; level++) {
+    const step = hintStep(exercise, level, context)
+    if (step) steps.push(step)
+  }
+  return steps
+}
+
+// ————————————————————————————————————————————————————————————————
 // Esempio svolto
 // ————————————————————————————————————————————————————————————————
 
@@ -534,7 +738,7 @@ export function nextStepRecommendation(
       moduleIds: modules.length ? modules : ['m1', 'm2', 'm5'],
       // Non si abbassa il livello per principio: si riparte dal livello
       // suggerito dalle prestazioni reali del concetto in difficoltà.
-      level: struggling[0] ? suggestLevel(struggling[0], 2) : 2,
+      level: struggling[0] ? suggestLevel(struggling[0], 2, thresholds) : 2,
       mode: 'ripasso',
     }
   }
@@ -549,7 +753,7 @@ export function nextStepRecommendation(
       why: 'La competenza c\'è, ma non è ancora stabile: cambiare tipo di attività aiuta a generalizzare.',
       conceptIds: ids,
       moduleIds: modules.length ? modules : ['m1', 'm2', 'm14'],
-      level: growing[0] ? suggestLevel(growing[0], 2) : 2,
+      level: growing[0] ? suggestLevel(growing[0], 2, thresholds) : 2,
       mode: 'consolidamento',
     }
   }
@@ -558,7 +762,7 @@ export function nextStepRecommendation(
   if (strong.length) {
     const ids = strong.slice(0, 5).map((s) => s.conceptId)
     const modules = moduleIdsOf(strong)
-    const base = strong[0] ? suggestLevel(strong[0], 3) : 3
+    const base = strong[0] ? suggestLevel(strong[0], 3, thresholds) : 3
     return {
       action: 'estendere',
       title: 'Alziamo un po\' il livello',
@@ -581,7 +785,7 @@ export function nextStepRecommendation(
       why: `La comprensione è a ${Math.round(accuracyOf(first ?? learning[0]) * 100)}%: ancora una sessione sugli stessi concetti, poi si allarga.`,
       conceptIds: ids,
       moduleIds: modules.length ? modules : ['m1', 'm5'],
-      level: first ? suggestLevel(first, 2) : 2,
+      level: first ? suggestLevel(first, 2, thresholds) : 2,
       mode: 'consolidamento',
     }
   }

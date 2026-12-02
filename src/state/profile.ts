@@ -48,6 +48,8 @@ export interface ChildProfile {
   autoAudio: boolean
   autoAdaptive: boolean
   cues: 'nessuno' | 'leggeri' | 'completi'
+  /** Numero massimo di passi della scala di aiuti (1–6). */
+  hintMax: number
   masterySessions: number
   masteryKinds: number
   masteryAccuracy: number
@@ -97,6 +99,7 @@ export function createProfile(nickname: string, index = 0): ChildProfile {
     autoAudio: true,
     autoAdaptive: true,
     cues: 'leggeri',
+    hintMax: 6,
     masterySessions: 2,
     masteryKinds: 3,
     masteryAccuracy: 0.75,

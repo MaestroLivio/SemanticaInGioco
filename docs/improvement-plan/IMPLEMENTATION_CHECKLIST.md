@@ -1,8 +1,8 @@
 # Checklist di implementazione
 
-Aggiornata al **1 dicembre 2026**, release **1.5.0**. Stati: In attesa · Pianificato · In implementazione · Testing · Correzione · **Completato** · Bloccato · Non applicabile · Escluso.
+Aggiornata al **2 dicembre 2026**, dopo la release 1.5.0 (modifiche non ancora rilasciate). Stati: In attesa · Pianificato · In implementazione · Testing · Correzione · **Completato** · Bloccato · Non applicabile · Escluso.
 
-**17 interventi completati e verificati su 43. 26 restano in attesa e sono dichiarati nelle note di rilascio.**
+**20 interventi completati e verificati su 43. 23 restano in attesa e sono dichiarati nelle note di rilascio.**
 
 ## Completati e verificati
 
@@ -24,20 +24,20 @@ Aggiornata al **1 dicembre 2026**, release **1.5.0**. Stati: In attesa · Pianif
 | DOC-003 | Guida dei primi 15 minuti e FAQ | `docs/GUIDA_PRIMI_15_MINUTI.md` | revisione |
 | DIST-001 | Pacchetti Linux prodotti in CI | `.github/workflows/release.yml` | workflow scritto; prima esecuzione al tag |
 | DIST-002 | Release automatica con checksum | `.github/workflows/release.yml`, `RELEASE_NOTES.md` | workflow scritto; prima esecuzione al tag |
+| A11Y-001 | Audit WCAG 2.2 AA con axe su dieci schermate | `e2e/a11y.spec.ts`, `playwright.config.ts`, `Accessibilità` nei nomi, `styles.css`, `ACCESSIBILITA.md` | axe: 0 violazioni critical/serious; e2e verde in CI |
+| DID-002 | Scala di aiuti a sei passi con limite configurabile | `src/engine/pedagogy.ts`, `src/ui/SessionPlayer.tsx`, `src/state/profile.ts`, `Settings.tsx`, `styles.css` | 5 test unitari dedicati; e2e invariato |
+| ADP-001 | Adattamento per famiglia di errore e soglie del profilo | `src/engine/adaptive.ts`, `src/engine/pedagogy.ts`, `src/ui/SessionPlayer.tsx`, nuovo `adaptive.test.ts` | 5 test unitari (soglie, migrazione, famiglia) |
 
-## In attesa (26)
+## In attesa (23)
 
 | ID | Intervento | Dipendenze | Milestone |
 |---|---|---|---|
-| A11Y-001 | Audit WCAG 2.2 AA con axe | — | M1 |
 | A11Y-003 | Regione live unica | — | M1 |
 | BUG-006 | Inglese completo o ritiro dell'interruttore | UX-010 | M5 |
 | DID-001 | Report di copertura della banca | — | M2 |
-| DID-002 | Scala di aiuti a sette passi | — | M2 |
 | DID-004 | Grafo dei prerequisiti | — | M3 |
-| DID-005 | Attività aperte e a più strategie | DID-002 | M4 |
-| ADP-001 | Adattamento per tipo di errore | DID-002 | M2 |
-| ADP-002 | Coda per familiarità e parole mai viste | — | M4 |
+| DID-005 | Attività aperte e a più strategie | DID-002 (fatto) | M4 |
+| ADP-002 | Coda per familiarità e parole mai viste | ADP-001 (fatto) | M4 |
 | UX-002 | Conferma e ripresa dell'uscita | BUG-004 (fatto) | M5 |
 | UX-005 | Modalità «un solo pulsante» | — | M5 |
 | UX-006 | Sessione essenziale più leggera | — | M5 |
@@ -66,6 +66,10 @@ Aggiornata al **1 dicembre 2026**, release **1.5.0**. Stati: In attesa · Pianif
 | 2026-12-01 | `npm run e2e` | 3/3 |
 | 2026-12-01 | `npm audit --omit=dev` | 3 high, nessun fix; documentate in SECURITY.md |
 | 2026-12-01 | `npm version 1.5.0` | versione allineata in `package.json` e lockfile |
+| 2026-12-02 | `npx tsc -b --force` | pulito, dopo A11Y-001, DID-002 e ADP-001 |
+| 2026-12-02 | `npm test` | 123/123 (13 nuovi: 5 pedagogia, 5 adattamento, 3 profilo) |
+| 2026-12-02 | `npx playwright test` | 4/4: 3 e2e + audit axe su dieci schermate |
+| 2026-12-02 | axe (`e2e/a11y.spec.ts`) | 0 violazioni critical/serious su 10 schermate |
 
 ## Deviazioni dal piano
 
@@ -73,6 +77,9 @@ Aggiornata al **1 dicembre 2026**, release **1.5.0**. Stati: In attesa · Pianif
 - `DOC-001` è stato deciso dall'agente su mandato esplicito del titolare («non chiedere»): MIT per il codice, vincolo non commerciale invariato per i pittogrammi. La scelta è reversibile sostituendo `LICENSE`.
 - `DIST-001` e `DIST-002` sono scritti ma non ancora eseguiti: la prima esecuzione avviene con il tag `v1.5.0`.
 - `A11Y-002` è verificato solo per compilazione e test: nessuna ispezione visiva con strumenti.
+- `A11Y-001` ha richiesto correzioni non previste: nomi accessibili privi del testo visibile (WCAG 2.5.3) e due coppie di colori sotto 4,5:1. L'audit misura lo stato d'uso con `prefers-reduced-motion`, perché campionare un fotogramma dell'animazione d'ingresso produceva un falso positivo sul contrasto.
+- `A11Y-001` non include la prova con lettori di schermo reali (NVDA, VoiceOver, TalkBack): resta manuale ed è dichiarata in `ACCESSIBILITA.md`.
+- Il timeout di avvio del server Playwright è passato da 120 a 300 secondi: la copia degli asset della voce neurale su volume ExFAT richiede oltre due minuti.
 
 ## Non verificabile in questa sede
 

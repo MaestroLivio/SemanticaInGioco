@@ -1,5 +1,24 @@
 # Changelog
 
+## Non rilasciato — scala di aiuti, adattamento per errore e audit axe
+
+### Aggiunto
+
+- **Scala di aiuti a sei passi** (`DID-002`): riflessione, indizio semantico, supporto visivo, strategia, caso simile, guida completa. La soluzione compare solo nell'ultimo passo; ogni passo è ascoltabile e ha un'etichetta per l'adulto. Il limite (1–6) si sceglie nel profilo.
+- **Adattamento guidato dal tipo di errore** (`ADP-001`): il tentativo registra la famiglia dell'errore (categoria, relazione, ordine, percezione, altro) e il primo aiuto cambia di conseguenza. `suggestLevel` ora rispetta le soglie di padronanza del profilo.
+- **Audit WCAG 2.2 AA automatico** (`A11Y-001`): `e2e/a11y.spec.ts` esegue axe su dieci schermate e fallisce su violazioni `critical`/`serious`; gira in CI con gli altri test end-to-end.
+
+### Corretto
+
+- Nomi accessibili che non contenevano il testo visibile (WCAG 2.5.3): pulsanti lingua «IT»/«EN», pulsanti «Gioca» dei moduli, pulsante «Ascolta», immagini selezionabili con numero del tasto.
+- Contrasto dei testi su fondo soft: contatori dei gruppi e etichette delle relazioni passano da 3,7–4,3:1 a ≥ 5,6:1.
+- L'audit misura lo stato d'uso: le animazioni d'ingresso non vengono campionate a metà transizione.
+
+### Note
+
+- Verificato con `npx tsc -b --force`, **123 test unitari** e la suite Playwright (incluso il nuovo audit). Non sono state fatte prove con lettori di schermo reali, su tablet/LIM o a zoom 200%: i limiti sono elencati in `ACCESSIBILITA.md`.
+- 20 interventi su 43 completati; i 23 restanti sono elencati in `docs/improvement-plan/IMPLEMENTATION_CHECKLIST.md`.
+
 ## 1.5.0 — accessibilità, transfer osservabile e release automatizzata
 
 ### Corretto

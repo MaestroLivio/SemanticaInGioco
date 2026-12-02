@@ -8,9 +8,9 @@
     "authorization": "implementazione, test, versionamento e pubblicazione della release",
     "releaseGateMet": true,
     "releasePublished": true,
-    "releaseBlockedBy": "Restano 38 interventi su 43. Il release gate richiede che tutti gli interventi autorizzati siano completati e verificati.",
+    "releaseBlockedBy": "Restano 23 interventi su 43. Il release gate richiede che tutti gli interventi autorizzati siano completati e verificati.",
     "releaseVersion": "1.5.0",
-    "scope": "Release incrementale: 17 interventi verificati su 43. I restanti 26 sono dichiarati nel changelog e nella checklist, non nel perimetro di questa release."
+    "scope": "Release incrementale 1.5.0 (17 interventi) più A11Y-001, DID-002 e ADP-001 completati dopo la release: 20 su 43 verificati, 23 dichiarati aperti."
   },
   "statusLegend": {
     "done": "implementato e verificato",
@@ -56,8 +56,8 @@
     },
     {
       "id": "A11Y-001",
-      "status": "pending",
-      "note": "Prerequisito per verificare i correttivi appena introdotti."
+      "status": "done",
+      "note": "axe su 10 schermate: 0 violazioni critical/serious; corretti nomi accessibili e contrasti; prova con screen reader ancora manuale."
     },
     {
       "id": "A11Y-002",
@@ -76,8 +76,8 @@
     },
     {
       "id": "DID-002",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Sei passi oltre allo zero, limite 1-6 nel profilo, soluzione solo nell'ultimo passo."
     },
     {
       "id": "DID-003",
@@ -96,8 +96,8 @@
     },
     {
       "id": "ADP-001",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Famiglia dell'errore salvata nell'Attempt; primo aiuto per tipo; suggestLevel usa le soglie del profilo."
     },
     {
       "id": "ADP-002",
@@ -237,15 +237,15 @@
   ],
   "counts": {
     "total": 43,
-    "done": 17,
+    "done": 20,
     "partial": 0,
-    "pending": 26,
+    "pending": 23,
     "blocked": 0
   },
   "verification": {
-    "typecheck": "npx tsc -b --force → pulito",
-    "unit": "npm test → 110/110",
-    "e2e": "npm run e2e → 3/3 dopo le modifiche 1.5.0",
+    "typecheck": "npx tsc -b --force → pulito (2026-12-02)",
+    "unit": "npm test → 123/123 (2026-12-02)",
+    "e2e": "npx playwright test → 4/4, incluso axe su 10 schermate (2026-12-02)",
     "buildWeb": "eseguita dalla suite e2e (vite build) senza errori",
     "manual": "non eseguita: nessuna prova con screen reader, telefono o LIM"
   }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Attempt } from '../engine/adaptive'
+import type { Attempt, ErrorFamily } from '../engine/adaptive'
 import type { ExOption, Exercise } from '../engine/exercise'
 import {
   categorizeCorrect,
@@ -14,6 +14,10 @@ import {
   analyseOrder,
   analysePair,
   analyseSelection,
+  errorFamilyOf,
+  firstHintForError,
+  hintStep,
+  HINT_MAX,
   nextStepRecommendation,
   planSession,
   scaffoldsFor,
@@ -38,6 +42,8 @@ interface Resolved {
   usedHint: boolean
   hintLevel: number
   modality: Attempt['modality']
+  /** Famiglia dell'errore, presente solo quando la risposta non è corretta. */
+  errorFamily?: ErrorFamily | null
 }
 
 interface ExerciseViewProps {
@@ -81,6 +87,10 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
   const [showModel, setShowModel] = useState(phase === 'modellamento')
   const [analysis, setAnalysis] = useState<ErrorAnalysis | null>(null)
   const model = useMemo(() => workedExample(exercise), [exercise])
+  // La scala di aiuti ha un limite scelto dall'adulto: il passo è sempre uno
+  // solo, con un contenuto diverso, e non rivela la soluzione prima della guida.
+  const hintMax = Math.min(HINT_MAX, Math.max(1, profile.hintMax ?? HINT_MAX))
+  const hintContent = hint > 0 ? hintStep(exercise, hint, { errorKind: analysis?.kind }) : null
   const startedAt = useRef(Date.now())
   const recorded = useRef(false)
   const attemptsRef = useRef(0)
@@ -114,6 +124,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
         usedHint: result.usedHint,
         hintLevel: result.hintLevel,
         modality: result.modality,
+        errorFamily: result.errorFamily ?? null,
         ms: Date.now() - startedAt.current,
         at: Date.now(),
         origin: exercise.origin,
@@ -141,7 +152,13 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
     setAnalysis(next)
     setOutcome('retry')
     if (options.record !== false && !recorded.current) {
-      record({ correct: false, usedHint: attemptsRef.current > 1 || hint > 0, hintLevel: hint, modality: profile.scanMode ? 'keyboard' : 'tap' })
+      record({
+        correct: false,
+        usedHint: attemptsRef.current > 1 || hint > 0,
+        hintLevel: hint,
+        errorFamily: errorFamilyOf(next.kind),
+        modality: profile.scanMode ? 'keyboard' : 'tap',
+      })
     }
     if (profile.autoAudio) {
       speak(`${next.headline}. ${next.explanation}`, { rate: speechRate, volume: speechVolume })
@@ -150,18 +167,31 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
       const wrong = (exercise.options ?? []).filter((o) => !exercise.correct.includes(o.id) && !hidden.includes(o.id))
       if (wrong.length > 1) setHidden((prev) => [...prev, wrong[0].id])
     }
-    setHint((h) => Math.max(h, 1))
-    if (scaffolds.fullModelAfterRetry && attemptsRef.current >= 2) setShowModel(true)
+    // Il primo aiuto dipende dal tipo di errore: categoria, relazione e
+    // percezione non si correggono con la stessa domanda (ADP-001).
+    setHint((h) => Math.min(hintMax, Math.max(h, firstHintForError(next.kind))))
+    if (scaffolds.fullModelAfterRetry && attemptsRef.current >= 2) {
+      // La guida completa è l'ultimo passo: non compare prima del quinto.
+      setHint((h) => Math.max(h, Math.min(5, hintMax)))
+    }
   }
 
   const fail = (selectedIds: string[] = []) => failWith(analyseSelection(exercise, selectedIds))
 
   const showNextHint = () => {
-    const next = Math.min(hint + 1, 6)
+    const next = Math.min(hint + 1, hintMax)
     setHint(next)
-    if (next >= 3) setShowModel(true)
-    const cue = exercise.cue ?? target?.features?.[0]
-    if (cue && profile.autoAudio) speak(cue, { rate: speechRate, volume: speechVolume })
+    if (next >= 5) setShowModel(true)
+    const step = hintStep(exercise, next, { errorKind: analysis?.kind })
+    if (step && profile.autoAudio) {
+      speak(`${step.label}. ${step.text}`, { rate: speechRate, volume: speechVolume })
+    }
+    if (!step && next === hintMax) {
+      speak('Siamo all\'ultimo aiuto disponibile: facciamo insieme questo passo.', {
+        rate: speechRate,
+        volume: speechVolume,
+      })
+    }
   }
 
   // ---------------- Scelta semplice (immagine / parola / intruso) ----------------
@@ -225,7 +255,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
 
   // L'esempio svolto è visibile nella fase di dimostrazione, prima delle
   // alternative; dopo un errore ricompare come modello completo.
-  const modelPanel = showModel ? (
+  const modelPanel = showModel || hint >= 5 ? (
     <div className="worked-example">
       <h3>{model.title}</h3>
       <ol className="worked-example__steps">
@@ -250,14 +280,37 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
 
   const hintPanel = (
     <div className="exercise__hints">
-      {hint > 0 && exercise.cue && <p className="hint-text">Indizio: {exercise.cue}</p>}
-      {tries > 0 && <Btn variant="secondary" size="sm" onClick={showNextHint}>Mostrami un altro indizio</Btn>}
+      {hintContent && (
+        <div className="hint-step">
+          <p className="hint-step__label">
+            Aiuto {hintContent.level} di {hintMax}: {hintContent.label}
+          </p>
+          <p className="hint-text">{hintContent.text}</p>
+          <SpeakInline
+            text={`${hintContent.label}. ${hintContent.text}`}
+            rate={speechRate}
+            volume={speechVolume}
+            label="Ascolta l'aiuto"
+          />
+        </div>
+      )}
+      {tries > 0 && hint < hintMax && (
+        <Btn variant="secondary" size="sm" onClick={showNextHint}>
+          Mostrami un altro indizio
+        </Btn>
+      )}
+      {tries > 0 && hint >= hintMax && (
+        <p className="muted">Siamo all\'ultimo aiuto disponibile per questa attività.</p>
+      )}
       {phase !== 'modellamento' && modelPanel}
     </div>
   )
 
   const footer = (
     <div className="exercise__footer">
+      {/* Un aiuto chiesto prima di rispondere deve essere visibile subito, non
+          solo dopo un errore. */}
+      {!outcome && hint > 0 && hintPanel}
       {outcome === 'correct' && <Confetti />}
       {outcome === 'retry' && (
         <Feedback status="retry">
@@ -365,6 +418,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
                   }
                   scanned={scanIndex === i}
                   onClick={() => chooseSingle(option.id)}
+                  shortcut={i + 1}
                   badge={<span className="picture__key" aria-hidden="true">{i + 1}</span>}
                 />
                 <SpeakInline

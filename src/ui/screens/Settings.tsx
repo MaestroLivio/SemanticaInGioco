@@ -249,6 +249,19 @@ export function Settings({ onNavigate }: { onNavigate: Navigate }) {
             onChange={(v) => set('masteryAccuracy', v)}
             format={(v) => `${Math.round(v * 100)}%`}
           />
+          <Range
+            label="Numero massimo di aiuti"
+            min={1}
+            max={6}
+            value={activeProfile.hintMax ?? 6}
+            onChange={(v) => set('hintMax', v)}
+            format={(v) => `${v} passi`}
+          />
+          <p className="muted">
+            La scala degli aiuti ha sei passi: riflessione, indizio, supporto visivo, strategia, caso simile, guida
+            completa. La soluzione compare solo nell'ultimo. Riduci il limite per i bambini che si stancano con troppi
+            passaggi.
+          </p>
           <p className="muted">{t('settings.mastery.note')}</p>
         </Card>
 

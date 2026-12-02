@@ -153,7 +153,7 @@ export function App() {
                 key={entry.id}
                 variant={language === entry.id ? 'secondary' : 'ghost'}
                 size="sm"
-                ariaLabel={`${t('app.language.change')}: ${entry.label}`}
+                ariaLabel={`${entry.id.toUpperCase()} — ${t('app.language.change')}: ${entry.label}`}
                 title={entry.label}
                 onClick={() => setLanguage(entry.id)}
               >

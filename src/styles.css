@@ -14,6 +14,8 @@
   --amber-soft: #fdeed4;
   --blue: #2f6fc4;
   --blue-soft: #e3eefc;
+  /* Variante scurita per il testo sui fondi soft: 5.7:1, sopra la soglia AA. */
+  --blue-ink: #255a9e;
   --red: #bf4a44;
   --red-soft: #ffe7e3;
   /* Colori di gioco: servono solo a decorare, mai a trasmettere informazioni. */
@@ -1584,6 +1586,30 @@ img {
   margin: 0;
 }
 
+/* Scala degli aiuti: il passo è un blocco unico, con etichetta e contenuto. */
+.hint-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  background: var(--blue-soft);
+  border-left: 4px solid var(--blue);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+}
+
+.hint-step__label {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.hint-step .hint-text {
+  background: none;
+  border-left: 0;
+  padding: 0;
+}
+
 .model-text {
   background: var(--amber-soft);
   border-left: 4px solid var(--amber);
@@ -1928,7 +1954,7 @@ img {
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   background: var(--blue-soft);
-  color: var(--blue);
+  color: var(--blue-ink);
   font-size: 0.76rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -3701,27 +3727,32 @@ body::after {
 .menu-group {
   --group: var(--green);
   --group-soft: var(--green-soft);
+  --group-ink: #155c4a;
   border-color: color-mix(in srgb, var(--group) 18%, var(--line));
 }
 
 .menu-grid > .menu-group:nth-child(4n + 1) {
   --group: #1c8a6f;
   --group-soft: #dcf4ec;
+  --group-ink: #155c4a;
 }
 
 .menu-grid > .menu-group:nth-child(4n + 2) {
   --group: #2f6fc4;
   --group-soft: #e3eefc;
+  --group-ink: #255a9e;
 }
 
 .menu-grid > .menu-group:nth-child(4n + 3) {
   --group: #a8641a;
   --group-soft: #fdeed4;
+  --group-ink: #8a4f12;
 }
 
 .menu-grid > .menu-group:nth-child(4n + 4) {
   --group: #7555c0;
   --group-soft: #ece6fb;
+  --group-ink: #573a99;
 }
 
 .menu-group__head {
@@ -3755,7 +3786,7 @@ body::after {
 
 .menu-group__count {
   background: var(--group-soft);
-  color: var(--group);
+  color: var(--group-ink);
   border: 2px solid color-mix(in srgb, var(--group) 22%, transparent);
   transition: transform 200ms ease;
 }

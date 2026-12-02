@@ -14,6 +14,8 @@ interface PictureProps {
   disabled?: boolean
   scanned?: boolean
   badge?: ReactNode
+  /** Numero-mostra il tasto rapido: entra nel nome accessibile insieme all'etichetta visibile. */
+  shortcut?: number
   className?: string
 }
 
@@ -34,6 +36,7 @@ export function Picture({
   disabled,
   scanned,
   badge,
+  shortcut,
   className = '',
 }: PictureProps) {
   const classes = [
@@ -69,7 +72,14 @@ export function Picture({
         )}
         {badge}
       </span>
-      {showLabel && label && <span className="picture__label">{label}</span>}
+      {/* Lo spazio esplicito separa il numero del tasto dall'etichetta: senza,
+          il testo visibile risulta «1pompiere» e non si ritrova nel nome. */}
+      {showLabel && label && (
+        <>
+          {' '}
+          <span className="picture__label">{label}</span>
+        </>
+      )}
     </>
   )
 
@@ -87,7 +97,14 @@ export function Picture({
       className={classes}
       onClick={onClick}
       disabled={disabled}
-      aria-label={label ? `${label}. ${alt}` : alt}
+      // Il nome accessibile contiene l'etichetta visibile e il tasto rapido
+      // mostrato sul riquadro: senza il numero, chi usa la voce non ritrova
+      // ciò che vede (WCAG 2.5.3).
+      // L'ordine segue quello visivo (numero, etichetta, descrizione): il testo
+      // mostrato deve comparire per intero nel nome accessibile.
+      aria-label={`${shortcut ? `${shortcut} ` : ''}${label ? `${label}. ` : ''}${alt}${
+        shortcut ? ` (tasto ${shortcut})` : ''
+      }`}
       aria-pressed={selected}
     >
       {content}

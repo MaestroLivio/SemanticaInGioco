@@ -8,6 +8,7 @@ import { conceptLesson } from './generator'
 import { validateExercise } from './validate'
 import { CONCEPTS, requireConcept } from '../data/lexicon'
 import {
+  HINT_MAX,
   PHASES,
   analyseCategorize,
   analyseOrder,
@@ -15,6 +16,10 @@ import {
   analyseSelection,
   conceptOfTheDay,
   contrastSentence,
+  errorFamilyOf,
+  firstHintForError,
+  hintLadder,
+  hintStep,
   nextStepRecommendation,
   planSession,
   scaffoldsFor,
@@ -295,6 +300,54 @@ describe('mini-lezione dalla scheda parola', () => {
 
   it('non inventa una lezione per un concetto senza immagine', () => {
     expect(conceptLesson('concetto-inesistente')).toEqual([])
+  })
+})
+
+describe('scala degli aiuti', () => {
+  const exercise = choiceExercise('mela', ['mela', 'pera'])
+
+  it('offre sei passi distinti e solo la guida mostra la soluzione', () => {
+    const steps = hintLadder(exercise)
+    expect(steps.map((step) => step.level)).toEqual([1, 2, 3, 4, 5, 6])
+    expect(new Set(steps.map((step) => step.text)).size).toBe(steps.length)
+    expect(steps.filter((step) => step.revealsAnswer).map((step) => step.level)).toEqual([HINT_MAX])
+    expect(steps.at(-1)!.text).toContain('mela')
+    for (const step of steps) {
+      expect(step.text.length).toBeGreaterThan(20)
+      expect(step.label.length).toBeGreaterThan(3)
+    }
+  })
+
+  it('non rivela la parola prima dell’ultimo passo', () => {
+    for (const step of hintLadder(exercise, 5)) {
+      expect(step.revealsAnswer).toBe(false)
+      expect(step.text.toLowerCase()).not.toContain('la risposta è')
+    }
+  })
+
+  it('rispetta il limite scelto dall’adulto', () => {
+    expect(hintLadder(exercise, 3)).toHaveLength(3)
+    expect(hintLadder(exercise, 1)).toHaveLength(1)
+    expect(hintLadder(exercise, 99)).toHaveLength(HINT_MAX)
+    expect(hintStep(exercise, 0)).toBeNull()
+  })
+
+  it('cambia il suggerimento strategico con il tipo di errore', () => {
+    const category = hintStep(exercise, 4, { errorKind: 'categoria-affine' })!
+    const relation = hintStep(exercise, 4, { errorKind: 'relazione-semantica' })!
+    const order = hintStep(exercise, 4, { errorKind: 'ordine' })!
+    expect(category.text).not.toBe(relation.text)
+    expect(relation.text).not.toBe(order.text)
+  })
+
+  it('sceglie il primo aiuto dalla famiglia di errore', () => {
+    expect(firstHintForError('categoria-affine')).toBe(2)
+    expect(firstHintForError('relazione-semantica')).toBe(4)
+    expect(firstHintForError('fuori-tema')).toBe(3)
+    expect(firstHintForError()).toBe(1)
+    expect(errorFamilyOf('categoria-diversa')).toBe('categoria')
+    expect(errorFamilyOf('selezione-parziale')).toBe('categoria')
+    expect(errorFamilyOf('nessuna-risposta')).toBe('altro')
   })
 })
 

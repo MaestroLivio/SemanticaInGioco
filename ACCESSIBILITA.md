@@ -78,4 +78,24 @@ Obiettivo: WCAG 2.2 livello AA, ove applicabile, con attenzione specifica a bamb
 - Attesa delle rotte differite con segnaposto e annuncio `role="status"`.
 - Corretti: scansione assistita, focus nei dialoghi, radiogroup, nodi delle mappe, object URL delle registrazioni.
 
-Limiti dichiarati: l audit axe sistematico (A11Y-001) e la prova con lettori di schermo reali non sono stati eseguiti. Le regole forced-colors non sono state ispezionate su Windows.
+Limiti dichiarati a quella data: l'audit axe sistematico (A11Y-001) e la prova con lettori di schermo reali non erano stati eseguiti. Le regole forced-colors non sono state ispezionate su Windows.
+
+## Verifica automatica con axe (2 dicembre 2026)
+
+- **Strumento**: `@axe-core/playwright` su Chromium (Playwright), regole WCAG 2.0/2.1 A e AA; le animazioni d'ingresso sono disattivate con `prefers-reduced-motion` per misurare lo stato d'uso e non un fotogramma di transizione.
+- **Schermate**: home e scelta profilo, home del bambino, area adulti, impostazioni, informazioni, sessione di esercizio, atlante, ambienti, storie, mappe.
+- **Esito**: nessuna violazione `critical` o `serious` sulle dieci schermate. Il test è `e2e/a11y.spec.ts` e gira in CI con gli altri test end-to-end: una regressione blocca la build.
+- **Correzioni nate dall'audit**:
+  - il nome accessibile dei pulsanti lingua ora contiene «IT»/«EN» visibile (WCAG 2.5.3);
+  - i pulsanti che mostrano «Gioca» hanno un nome che inizia con quella parola;
+  - il pulsante «Ascolta» include il proprio testo visibile nel nome accessibile;
+  - le immagini selezionabili espongono numero del tasto ed etichetta nello stesso ordine del testo visibile;
+  - i testi su fondo colorato (contatori dei gruppi, etichette delle relazioni) usano varianti scurite con contrasto ≥ 5,6:1.
+
+### Cosa resta manuale
+
+- Prova con NVDA, VoiceOver e TalkBack, inclusi i flussi con un solo interruttore.
+- Verifica visiva a zoom 200%, con contrasto forzato di Windows e su tablet/LIM.
+- Revisione del testo degli annunci con un adulto che usa la sintesi vocale ogni giorno.
+
+Questi punti non sono dichiarati verificati: richiedono hardware, sistemi e persone diverse da quelle disponibili in questa sessione.

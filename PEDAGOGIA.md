@@ -70,9 +70,26 @@ relazione reale fra i due concetti. È il principio dell'**analisi contrastiva**
 la differenza fra due parole vicine insegna più della ripetizione della parola
 giusta.
 
-Dopo due tentativi l'app mostra il **modello completo** con i passaggi del
-ragionamento. Non è una resa: è un'altra occasione di apprendimento per
-imitazione, e resta registrata come risposta con aiuto.
+Dopo il primo errore l'aiuto non è sempre lo stesso: dipende dal **tipo di
+confusione**. Se il bambino ha scelto una parola dello stesso gruppo, il primo
+passo è un indizio che fa confrontare; se ha scelto una parola collegata ma
+diversa, il primo passo è la strategia del legame; se ha frainteso la consegna,
+si rilegge la richiesta.
+
+La scala degli aiuti ha **sei passi** oltre all'assenza di aiuto:
+
+1. **riflessione** («che cosa sai già di questa cosa?»);
+2. **indizio** semantico (funzione, caratteristica, contesto);
+3. **supporto visivo** (che cosa mostra il disegno);
+4. **strategia** (come si sceglie, senza dire quale);
+5. **caso simile** (un concetto dello stesso gruppo, per analogia);
+6. **guida completa** (il ragionamento e la soluzione).
+
+La soluzione compare solo nell'ultimo passo. L'adulto può limitare il numero di
+passi nel profilo (1–6): la scala non deve diventare essa stessa un carico.
+Ogni passo ha un testo ascoltabile e un'etichetta che dice all'adulto che tipo
+di aiuto è. Nella pratica autonoma gli aiuti restano disponibili su richiesta,
+ma non vengono imposti.
 
 Gli aiuti non vengono mai negati. Nella pratica autonoma, però, l'app **non
 toglie più automaticamente un distrattore**: togliere alternative è una

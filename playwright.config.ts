@@ -18,7 +18,9 @@ export default defineConfig({
     command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4377 --strictPort',
     url: 'http://127.0.0.1:4377',
     reuseExistingServer: false,
-    timeout: 120_000,
+    // La build copia anche gli asset della voce neurale (~45 MB): su volumi
+    // esterni ExFAT può superare i due minuti, quindi il margine è maggiore.
+    timeout: 300_000,
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

@@ -280,7 +280,7 @@ export function ChildHome({ onNavigate }: { onNavigate: Navigate }) {
                             setModuleForLevel(module.id)
                             setLevel(module.levels[0])
                           }}
-                          ariaLabel={t('child.module.startAria', { title })}
+                          ariaLabel={`${t('child.module.play')}: ${t('child.module.startAria', { title })}`}
                         >
                           {t('child.module.play')}
                         </Btn>
@@ -330,7 +330,7 @@ export function ChildHome({ onNavigate }: { onNavigate: Navigate }) {
                             setModuleForLevel(module.id)
                             setLevel(module.levels[0])
                           }}
-                          ariaLabel={t('child.module.startAria', { title })}
+                          ariaLabel={`${t('child.module.play')}: ${t('child.module.startAria', { title })}`}
                         >
                           {t('child.module.play')}
                         </Btn>

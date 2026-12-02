@@ -3,6 +3,12 @@ import type { ExerciseKind } from './exercise'
 
 export type ConceptStatus = 'nuovo' | 'in-apprendimento' | 'in-consolidamento' | 'consolidato' | 'da-ripassare'
 
+/**
+ * Famiglia dell'errore osservato. I tentativi salvati prima di questa versione
+ * non hanno il campo: `undefined` significa "non registrata", non un errore.
+ */
+export type ErrorFamily = 'categoria' | 'relazione' | 'ordine' | 'percezione' | 'altro'
+
 export interface Attempt {
   id: string
   conceptIds: string[]
@@ -16,6 +22,8 @@ export interface Attempt {
   usedHint: boolean
   /** Livello massimo di aiuto usato (0 = nessuno, fino a 6 = modello completo). */
   hintLevel: number
+  /** Famiglia dell'errore, quando il tentativo non è andato a buon fine. */
+  errorFamily?: ErrorFamily | null
   /** Modalità con cui il bambino ha risposto. */
   modality: 'tap' | 'drag' | 'keyboard' | 'symbol' | 'oral' | 'adult-confirmed'
   /** Tempo in ms: registrato ma non usato per penalizzare. */
@@ -191,8 +199,12 @@ export function adapt(
 }
 
 /** Livello suggerito per il prossimo esercizio sullo stesso concetto. */
-export function suggestLevel(stats: ConceptStats, current: Level): Level {
-  const status = statusOf(stats)
+export function suggestLevel(
+  stats: ConceptStats,
+  current: Level,
+  thresholds: MasteryThresholds = DEFAULT_THRESHOLDS,
+): Level {
+  const status = statusOf(stats, thresholds)
   if (status === 'da-ripassare') return Math.max(1, current - 1) as Level
   if (status === 'consolidato' && stats.streak >= 3) return Math.min(6, current + 1) as Level
   return current

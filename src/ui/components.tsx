@@ -105,18 +105,24 @@ export function SpeakButton({
   size?: 'sm' | 'md' | 'lg'
 }) {
   const { t } = useI18n()
-  const resolvedLabel = label ?? t('common.repeat')
+  const visible = t('common.listen')
+  const resolvedLabel = label ?? visible
+  // Il pulsante mostra sempre «Ascolta»: il nome accessibile deve contenere
+  // quel testo, altrimenti chi usa il riconoscimento vocale non lo ritrova.
+  const accessibleLabel = resolvedLabel.toLowerCase().startsWith(visible.toLowerCase())
+    ? resolvedLabel
+    : `${visible}: ${resolvedLabel}`
   return (
     <Btn
       variant="secondary"
       size={size}
-      ariaLabel={resolvedLabel}
+      ariaLabel={accessibleLabel}
       title={resolvedLabel}
       onClick={() => speak(text, { rate, volume, voiceURI })}
       className="speak-button"
       icon="listen"
     >
-      <span className="speak-button__text">{t('common.listen')}</span>
+      <span className="speak-button__text">{visible}</span>
     </Btn>
   )
 }
