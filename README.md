@@ -1,5 +1,8 @@
 # Semantica in Gioco
 
+> ⚠️ **Applicazione in sviluppo iniziale — scaricarla e usarla a proprio rischio.**
+> Il progetto è in una fase iniziale di sviluppo: funzionalità, contenuti e formato dei dati possono cambiare senza preavviso, e possono essere presenti errori anche gravi, compresa la perdita dei dati salvati sul dispositivo. Chi scarica l'applicazione lo fa a proprio rischio e per proprio conto, senza alcuna garanzia di funzionamento, come previsto dalla licenza MIT. Non usarla come unico archivio dei dati (esporta periodicamente il backup JSON) e non affidarle decisioni educative, diagnostiche o terapeutiche senza la verifica di un professionista.
+
 Ambiente educativo per lo sviluppo e il potenziamento delle competenze lessicali e semantiche, per bambini dai 3 agli 11 anni. Non è un quiz illustrato: è un atlante di parole in cui immagini, suoni, relazioni tipizzate e contesti costruiscono una rete di significati esplorabile.
 
 Ogni sessione segue un ciclo di insegnamento esplicito — **riscaldamento → dimostrazione → pratica guidata → pratica autonoma → transfer fuori dallo schermo** — e ogni errore produce una spiegazione contrastiva costruita sul lessico, non un giudizio. Il modello didattico è descritto in [PEDAGOGIA.md](PEDAGOGIA.md).
@@ -70,6 +73,8 @@ Documentazione: [PEDAGOGIA.md](PEDAGOGIA.md), [ARCHITETTURA.md](ARCHITETTURA.md)
 
 ## Dove si scarica
 
+> L'applicazione è in sviluppo iniziale: chi la scarica e la installa lo fa a proprio rischio. Leggi l'avviso in testa a questo README e la sezione «Limiti dichiarati».
+
 Repository: <https://github.com/MaestroLivio/SemanticaInGioco>. Le versioni installabili sono nelle **release** GitHub: <https://github.com/MaestroLivio/SemanticaInGioco/releases>. Ogni release contiene gli installer macOS (`.dmg` arm64 e x64), l'installer Windows x64 (`.exe` NSIS), l'archivio della build web e i checksum `SHA256SUMS.txt`.
 
 ## Aggiornamento automatico
@@ -116,6 +121,7 @@ I pittogrammi provengono da **ARASAAC** (Sergio Palao, Governo di Aragona), lice
 
 ## Limiti dichiarati
 
+- **Il progetto è in sviluppo iniziale.** Funzionalità, contenuti e formato dei dati possono cambiare senza preavviso; possono esserci errori, compresa la perdita dei dati locali. Il download e l'uso avvengono a proprio rischio, senza garanzie di funzionamento.
 - La sintesi vocale dipende dalle voci installate nel sistema: se manca una voce italiana l'app lo segnala e propone le registrazioni personalizzate.
 - Il riconoscimento vocale non viene usato per valutare la pronuncia; le risposte espressive si registrano su conferma dell'adulto o del bambino.
 - Gli esercizi generati automaticamente richiedono una revisione didattica dell'adulto prima dell'uso con un bambino.

@@ -1,5 +1,7 @@
 # Installazione — Semantica in Gioco 1.2.0
 
+> ⚠️ **Applicazione in sviluppo iniziale.** Funzionalità, contenuti e formato dei dati possono cambiare senza preavviso e possono essere presenti errori, compresa la perdita dei dati locali. Scaricare e usare l'applicazione è a proprio rischio e per proprio conto, senza garanzie di funzionamento (licenza MIT). Esporta con regolarità il backup JSON dall'area adulti.
+
 L'app nasce come PWA e viene distribuita anche come applicazione desktop autonoma (Electron), con la stessa interfaccia e gli stessi contenuti locali.
 
 **Download:** <https://github.com/MaestroLivio/SemanticaInGioco/releases>. La release 1.2.0 contiene gli installer macOS Apple Silicon (`arm64`) e Intel (`x64`), l'installer Windows x64 e l'archivio della build web. Linux si genera da sorgente con i comandi in fondo.
