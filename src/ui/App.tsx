@@ -1,9 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../state/store'
 import { Btn, Modal } from './components'
 import { CommunicationBar } from './CommunicationBar'
 import { UpdateNotice } from './UpdateNotice'
-import type { Navigate, Route } from './routes'
+import { routeFromHash, routeToHash, type Navigate, type Route } from './routes'
 import { Home } from './screens/Home'
 
 // Le schermate più pesanti arrivano solo quando servono: la home e il primo
@@ -19,12 +19,13 @@ const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default:
 const About = lazy(() => import('./screens/About').then((m) => ({ default: m.About })))
 import { setSpeechPreferences } from '../state/speech'
 import { setUpdatesBusy } from '../state/updates'
-import { LANGUAGES, useI18n } from '../i18n'
+import { useI18n } from '../i18n'
 
 export function App() {
   const { activeProfile, global, ready, storageError } = useStore()
-  const { t, language, setLanguage, htmlLang } = useI18n()
+  const { t, htmlLang } = useI18n()
   const [route, setRoute] = useState<Route>({ name: 'home' })
+  const restored = useRef(false)
   const [pinPrompt, setPinPrompt] = useState(false)
   const [pinValue, setPinValue] = useState('')
   const [pinError, setPinError] = useState<string | null>(null)
@@ -39,8 +40,48 @@ export function App() {
       return
     }
     setRoute(next)
+    // La cronologia segue la schermata: indietro e avanti funzionano come
+    // ci si aspetta, e ricaricare riapre la stessa vista.
+    const hash = routeToHash(next)
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash)
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [global.adultPin])
+
+  // Ripristino una sola volta, quando profilo e impostazioni sono pronti.
+  useEffect(() => {
+    if (!ready || restored.current) return
+    restored.current = true
+    const parsed = routeFromHash(window.location.hash)
+    if (!parsed || parsed.name === 'home') return
+    if (parsed.name === 'teacher' && global.adultPin) {
+      setPinPrompt(true)
+      return
+    }
+    if (parsed.name === 'child' && !activeProfile) return
+    setRoute(parsed)
+  }, [ready, activeProfile, global.adultPin])
+
+  // Tasto indietro/avanti del browser.
+  useEffect(() => {
+    const onPop = () => {
+      const parsed = routeFromHash(window.location.hash)
+      if (!parsed) {
+        setRoute(activeProfile ? { name: 'child' } : { name: 'home' })
+        return
+      }
+      if (parsed.name === 'teacher' && global.adultPin) {
+        setPinPrompt(true)
+        return
+      }
+      if (parsed.name === 'child' && !activeProfile) {
+        setRoute({ name: 'home' })
+        return
+      }
+      setRoute(parsed)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [activeProfile, global.adultPin])
 
   // La barra CAA è disponibile durante l'esercizio, come richiesto.
   useEffect(() => {
@@ -106,6 +147,7 @@ export function App() {
     // La sessione occupa esattamente lo schermo: niente scorrimento mentre il
     // bambino lavora, né su telefono né su tablet.
     if (route.name === 'session') classes.push('is-session')
+    if (route.name === 'session' && activeProfile?.essentialSession) classes.push('is-light-session')
     return classes.join(' ')
   }, [activeProfile, route.name])
 
@@ -122,6 +164,7 @@ export function App() {
     if (pinValue === global.adultPin) {
       setPinPrompt(false)
       setRoute({ name: 'teacher' })
+      window.history.pushState(null, '', routeToHash({ name: 'teacher' }))
     } else {
       setPinError(t('pin.error'))
     }
@@ -150,20 +193,6 @@ export function App() {
         </button>
 
         <nav className="app-nav" aria-label={t('app.nav.main')}>
-          <span className="lang-switch" role="group" aria-label={t('app.language')}>
-            {LANGUAGES.map((entry) => (
-              <Btn
-                key={entry.id}
-                variant={language === entry.id ? 'secondary' : 'ghost'}
-                size="sm"
-                ariaLabel={`${entry.id.toUpperCase()} — ${t('app.language.change')}: ${entry.label}`}
-                title={entry.label}
-                onClick={() => setLanguage(entry.id)}
-              >
-                {entry.id.toUpperCase()}
-              </Btn>
-            ))}
-          </span>
           {activeProfile && (
             <span className="profile-chip" style={{ borderColor: activeProfile.color }}>
               <span className="profile-chip__dot" style={{ background: activeProfile.color }} aria-hidden="true" />

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../../state/store'
 import { EXERCISE_BANK } from '../../data/bank'
 import { composeSession, interleaveByModule, type SessionRequest } from '../../engine/session'
@@ -10,6 +10,7 @@ import { Btn, Card, SpeakInline } from '../components'
 import { MODULE_BY_ID } from '../../data/modules'
 import { shuffle } from '../../engine/generator'
 import type { Navigate } from '../routes'
+import { clearResume, readResume, sameRequest, saveResume } from '../../state/resume'
 
 /** Esercizi costruiti dalle foto e dalle parole aggiunte dall'adulto. */
 function buildCustomExercises(custom: { id: string; lemma: string; image: string; definition: string }[]): Exercise[] {
@@ -62,6 +63,15 @@ export function SessionScreen({
   const { activeProfile, stats, customConcepts, saveSession } = useStore()
   const [result, setResult] = useState<PlaylistResult | null>(null)
   const startedAt = useMemo(() => Date.now(), [])
+  // Una sessione interrotta si riprende solo se è la stessa richiesta e lo
+  // stesso profilo: il record viene consumato subito, così non si ripete.
+  const [resume] = useState(() => {
+    const record = readResume(activeProfile?.id)
+    return record && sameRequest(record.request, request) ? record : null
+  })
+  useEffect(() => {
+    if (resume) clearResume()
+  }, [resume])
 
   const exercises = useMemo(() => {
     if (!activeProfile) return []
@@ -113,19 +123,23 @@ export function SessionScreen({
   }
 
   const finish = (playlist: PlaylistResult) => {
-    const attempts = playlist.completed
-    void attempts
-    saveSession({
-      id: `sess-${startedAt.toString(36)}`,
-      profileId: activeProfile.id,
-      startedAt,
-      endedAt: Date.now(),
-      moduleIds: request.moduleIds,
-      exercises: playlist.completed,
-      correct: playlist.correct,
-      aided: playlist.aided,
-      skipped: playlist.skipped,
-    })
+    // Un'uscita anticipata mostra il riepilogo ma non registra una sessione
+    // conclusa: i tentativi restano, il conteggio delle sessioni no.
+    const completed = playlist.completed >= exercises.length
+    if (completed) {
+      clearResume()
+      saveSession({
+        id: `sess-${startedAt.toString(36)}`,
+        profileId: activeProfile.id,
+        startedAt,
+        endedAt: Date.now(),
+        moduleIds: request.moduleIds,
+        exercises: playlist.completed,
+        correct: playlist.correct,
+        aided: playlist.aided,
+        skipped: playlist.skipped,
+      })
+    }
     setResult(playlist)
   }
 
@@ -190,9 +204,20 @@ export function SessionScreen({
       <ExercisePlayer
         exercises={exercises}
         startWithModel={Boolean(fixed?.length)}
+        startIndex={resume?.index ?? 0}
+        initialResult={resume?.result}
         onComplete={finish}
         onExit={onExit}
         onCurrentWord={onCurrentWord}
+        onSuspend={(partial, index) =>
+          saveResume({
+            profileId: activeProfile.id,
+            label,
+            request,
+            index,
+            result: partial,
+          })
+        }
       />
     </div>
   )

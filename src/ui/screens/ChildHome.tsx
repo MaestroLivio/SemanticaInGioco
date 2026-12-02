@@ -4,7 +4,7 @@ import { MODULES, moduleTitleIn } from '../../data/modules'
 import { ENVIRONMENTS } from '../../data/environments'
 import { STORIES } from '../../data/stories'
 import { SEMANTIC_MAPS } from '../../data/maps'
-import { CONCEPT_BY_ID, primaryImage } from '../../data/lexicon'
+import { CONCEPTS, CONCEPT_BY_ID, primaryImage } from '../../data/lexicon'
 import { buildReviewQueue } from '../../engine/srs'
 import { statusOf } from '../../engine/adaptive'
 import { conceptOfTheDay, nextStepRecommendation } from '../../engine/pedagogy'
@@ -17,20 +17,30 @@ import { Picture } from '../Picture'
 import { WordCard } from '../WordCard'
 import type { Navigate } from '../routes'
 import { useI18n } from '../../i18n'
+import { clearResume, readResume } from '../../state/resume'
+
+const REVIEW_REASONS = {
+  scaduto: 'child.reviewCard.reason.due',
+  difficoltà: 'child.reviewCard.reason.hard',
+  'mai-vista': 'child.reviewCard.reason.new',
+  familiare: 'child.reviewCard.reason.useful',
+} as const
 
 export function ChildHome({ onNavigate }: { onNavigate: Navigate }) {
   const { activeProfile, stats, sessions } = useStore()
   const { t, language } = useI18n()
+  const [resume, setResume] = useState(() => readResume(activeProfile?.id))
   const [moduleForLevel, setModuleForLevel] = useState<string | null>(null)
   const [level, setLevel] = useState<Level>(2)
   const [wordOfDayOpen, setWordOfDayOpen] = useState(false)
+  const [showAll, setShowAll] = useState(false)
   // Menu a gruppi: una sola area aperta per volta, così la home resta corta.
   const [openGroup, setOpenGroup] = useState<'words' | 'relations' | 'labs' | 'world'>('words')
 
   const dueList = useMemo(() => {
     if (!activeProfile) return []
     const items = reviewItemsFromStats(stats, activeProfile.reviewIntervals)
-    return buildReviewQueue(items, [...stats.values()], Date.now(), 10)
+    return buildReviewQueue(items, [...stats.values()], Date.now(), 10, CONCEPTS, activeProfile.focusVocabulary)
   }, [activeProfile, stats])
 
   // Il prossimo passo didattico: una sola proposta, con la ragione scritta.
@@ -118,6 +128,36 @@ export function ChildHome({ onNavigate }: { onNavigate: Navigate }) {
     })
   }
 
+  // Modalità «un solo pulsante»: due azioni in tutto, il resto dietro «Altro».
+  if (activeProfile.singleButton && !showAll) {
+    return (
+      <div className="page page--child page--single">
+        <section className="child-hero" aria-labelledby="child-title">
+          <div>
+            <p className="eyebrow">{t('child.greeting', { name: activeProfile.nickname })}</p>
+            <h1 id="child-title">{t('child.title')}</h1>
+            <p className="muted">
+              {t('child.stats', { words: discovered.length, sessions: sessions.length })}
+            </p>
+          </div>
+        </section>
+        <Card className="next-step-card">
+          <p className="eyebrow">Il prossimo passo</p>
+          <h2>{nextStep?.title ?? t('child.menu.words.title')}</h2>
+          <p>{nextStep?.why ?? t('child.menu.note')}</p>
+          <Btn variant="primary" size="lg" onClick={nextStep ? startNextStep : () => startModule('m1', 1)}>
+            {t('common.start')}
+          </Btn>
+        </Card>
+        <div className="actions-row">
+          <Btn variant="secondary" onClick={() => setShowAll(true)}>
+            Altro
+          </Btn>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="page page--child">
       <section className="child-hero" aria-labelledby="child-title">
@@ -162,7 +202,7 @@ export function ChildHome({ onNavigate }: { onNavigate: Navigate }) {
               <p>{nextStep.why}</p>
               <div className="actions-row">
                 <Btn variant="primary" size="lg" onClick={startNextStep}>
-                  Iniziamo da qui
+                  {t('common.start')}
                 </Btn>
                 <Btn variant="ghost" onClick={() => onNavigate({ name: 'atlas' })}>
                   Guarda l'atlante
@@ -202,6 +242,34 @@ export function ChildHome({ onNavigate }: { onNavigate: Navigate }) {
         </div>
       )}
 
+      {resume && (
+        <Card className="resume-card">
+          <h2>Riprendi la sessione</h2>
+          <p>
+            {resume.label ?? 'Sessione interrotta'} · {resume.result.completed} attività già svolte. La sessione resta
+            su questo dispositivo finché non la riprendi o la scarti.
+          </p>
+          <div className="actions-row">
+            <Btn
+              onClick={() =>
+                onNavigate({ name: 'session', request: resume.request, label: resume.label })
+              }
+            >
+              Riprendi
+            </Btn>
+            <Btn
+              variant="ghost"
+              onClick={() => {
+                clearResume()
+                setResume(null)
+              }}
+            >
+              Scarta
+            </Btn>
+          </div>
+        </Card>
+      )}
+
       {dueList.length > 0 && (
         <Card className="review-strip">
           <h2>{t('child.reviewCard.title')}</h2>
@@ -210,23 +278,25 @@ export function ChildHome({ onNavigate }: { onNavigate: Navigate }) {
               const concept = CONCEPT_BY_ID.get(item.conceptId)
               if (!concept) return null
               return (
-                <button
-                  key={item.conceptId}
-                  type="button"
-                  className="word-chip word-chip--button"
-                  onClick={() =>
-                    speak(`${concept.lemma}. ${concept.definition}`, {
-                      rate: activeProfile.ttsRate,
-                      volume: activeProfile.ttsVolume,
-                    })
-                  }
-                  aria-label={t('child.reviewCard.listen', {
-                    word: concept.lemma,
-                    definition: concept.definition,
-                  })}
-                >
-                  {concept.lemma}
-                </button>
+                <span key={item.conceptId} className="review-strip__item">
+                  <button
+                    type="button"
+                    className="word-chip word-chip--button"
+                    onClick={() =>
+                      speak(`${concept.lemma}. ${concept.definition}`, {
+                        rate: activeProfile.ttsRate,
+                        volume: activeProfile.ttsVolume,
+                      })
+                    }
+                    aria-label={t('child.reviewCard.listen', {
+                      word: concept.lemma,
+                      definition: concept.definition,
+                    })}
+                  >
+                    {concept.lemma}
+                  </button>
+                  <small className="review-strip__reason">{t(REVIEW_REASONS[item.reason])}</small>
+                </span>
               )
             })}
           </div>
@@ -280,7 +350,7 @@ export function ChildHome({ onNavigate }: { onNavigate: Navigate }) {
                             setModuleForLevel(module.id)
                             setLevel(module.levels[0])
                           }}
-                          ariaLabel={`${t('child.module.play')}: ${t('child.module.startAria', { title })}`}
+                          ariaLabel={t('child.module.startAria', { title })}
                         >
                           {t('child.module.play')}
                         </Btn>
@@ -330,7 +400,7 @@ export function ChildHome({ onNavigate }: { onNavigate: Navigate }) {
                             setModuleForLevel(module.id)
                             setLevel(module.levels[0])
                           }}
-                          ariaLabel={`${t('child.module.play')}: ${t('child.module.startAria', { title })}`}
+                          ariaLabel={t('child.module.startAria', { title })}
                         >
                           {t('child.module.play')}
                         </Btn>

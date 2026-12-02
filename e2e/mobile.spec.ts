@@ -13,8 +13,8 @@ async function startSession(page: Page) {
   await page.goto('/')
   await page.getByLabel(/Pseudonimo/).fill('Gufo mobile')
   await page.getByRole('button', { name: 'Crea e inizia' }).click()
-  await page.getByRole('button', { name: /Inizia il modulo Parole e immagini/ }).click()
-  await page.getByRole('button', { name: 'Inizia', exact: true }).click()
+  await page.getByRole('button', { name: /Avvia il modulo Parole e immagini/ }).click()
+  await page.getByRole('button', { name: 'Avvia la sessione', exact: true }).click()
   await expect(page.locator('.exercise__prompt')).toBeVisible()
   // La barra CAA entra con una breve animazione: si misura lo stato d'uso,
   // non un fotogramma in cui è ancora qualche pixel più in basso.

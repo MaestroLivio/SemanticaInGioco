@@ -89,3 +89,21 @@ Disattivazione: `prefers-reduced-motion`, `is-reduced-motion`, `is-essential`. L
 ## 11. Uso del documento
 
 Ogni nuova schermata deve: usare solo componenti esistenti o proporne uno con stati e regole; dichiarare il comportamento in modalità essenziale, alto contrasto, animazioni ridotte e tastiera; indicare i bersagli touch; verificare il contrasto con uno strumento, non a occhio.
+
+## Glossario delle azioni (UX-010)
+
+Le azioni equivalenti usano lo stesso verbo in tutta l'interfaccia:
+
+| Azione | Verbo | Esempi |
+|---|---|---|
+| Far partire una sessione o una missione | **Avvia** | «Avvia» su un modulo, «Avvia la sessione», «Avvia la missione», «Avvia» nel report |
+| Aprire una sezione o un contenuto | **Apri** | «Apri l’atlante», «Apri la storia», «Apri i simboli» |
+| Ascoltare audio o sintesi vocale | **Ascolta** | «Ascolta la consegna», «Ascolta {word}» |
+| Tornare indietro | **Torna** | «Torna al bambino», «Torna al menu» |
+| Interrompere | **Esci** | «Esci dalla sessione» |
+
+Regole:
+
+- un pulsante che avvia una sessione non si chiama «Gioca», «Inizia», «Prova» o «Leggi»;
+- «Inizia» resta solo dentro una frase («Crea e inizia») quando descrive l’onboarding, non un’azione di gioco;
+- le etichette accessibili contengono il testo visibile (WCAG 2.5.3) e usano lo stesso verbo.

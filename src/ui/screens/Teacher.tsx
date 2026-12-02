@@ -116,9 +116,11 @@ export function Teacher({ onNavigate }: { onNavigate: Navigate }) {
             questo dispositivo.
           </p>
         </div>
-        <Btn variant="ghost" onClick={() => onNavigate({ name: 'child' })}>
-          Vai alla modalità bambino
-        </Btn>
+        <div className="teacher-return">
+          <Btn variant="secondary" onClick={() => onNavigate({ name: 'child' })}>
+            Torna al bambino
+          </Btn>
+        </div>
       </header>
 
       <nav className="teacher-menu" aria-label="Sezioni dell'area adulti">

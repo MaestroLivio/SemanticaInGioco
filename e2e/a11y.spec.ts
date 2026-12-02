@@ -65,12 +65,16 @@ test('le dieci schermate principali non hanno violazioni axe gravi', async ({ pa
   await scan(page, 'informazioni')
 
   await brand.click()
-  await page.getByRole('button', { name: /Inizia il modulo Parole e immagini/ }).click()
-  await page.getByRole('button', { name: 'Inizia', exact: true }).click()
+  await page.getByRole('button', { name: /Avvia il modulo Parole e immagini/ }).click()
+  await page.getByRole('button', { name: 'Avvia la sessione', exact: true }).click()
   await expect(page.getByRole('progressbar', { name: 'Avanzamento della sessione' })).toBeVisible()
   await scan(page, 'sessione')
 
   await page.getByRole('button', { name: 'Esci dalla sessione' }).click()
+  const exitDialog = page.getByRole('dialog', { name: 'Vuoi uscire dalla sessione?' })
+  await expect(exitDialog).toBeVisible()
+  await exitDialog.getByRole('button', { name: 'Esci e salva il riepilogo' }).click()
+  await page.getByRole('button', { name: 'Torna al menu' }).click()
   await expect(page.getByRole('heading', { name: 'Che cosa esploriamo oggi?' })).toBeVisible()
 
   await page.getByRole('button', { name: /Esplora il mondo/ }).click()

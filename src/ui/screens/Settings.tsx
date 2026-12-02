@@ -6,11 +6,11 @@ import { SpeechPanel } from '../SpeechPanel'
 import { UpdatePanel } from '../UpdatePanel'
 import type { Navigate } from '../routes'
 import type { ChildProfile } from '../../state/profile'
-import { LANGUAGES, useI18n } from '../../i18n'
+import { useI18n } from '../../i18n'
 
 export function Settings({ onNavigate }: { onNavigate: Navigate }) {
   const { activeProfile, updateProfile } = useStore()
-  const { t, language, setLanguage } = useI18n()
+  const { t } = useI18n()
   const [voices, setVoices] = useState(listVoices())
 
   useEffect(() => {
@@ -45,12 +45,7 @@ export function Settings({ onNavigate }: { onNavigate: Navigate }) {
       <div className="settings-grid">
         <Card>
           <h2>{t('settings.section.language')}</h2>
-          <Segmented
-            label={t('app.language')}
-            value={language}
-            onChange={setLanguage}
-            options={LANGUAGES.map((entry) => ({ value: entry.id, label: entry.label }))}
-          />
+          <p>{t('settings.language.retired')}</p>
           <p className="muted">{t('settings.language.note')}</p>
         </Card>
 
@@ -121,6 +116,18 @@ export function Settings({ onNavigate }: { onNavigate: Navigate }) {
             ]}
           />
           <p className="muted">{t('settings.visual.note')}</p>
+          <Toggle
+            label={t('settings.singleButton')}
+            hint={t('settings.singleButton.hint')}
+            checked={activeProfile.singleButton}
+            onChange={(v) => set('singleButton', v)}
+          />
+          <Toggle
+            label={t('settings.essentialSession')}
+            hint={t('settings.essentialSession.hint')}
+            checked={activeProfile.essentialSession}
+            onChange={(v) => set('essentialSession', v)}
+          />
           <Toggle
             label={t('settings.highContrast')}
             checked={activeProfile.highContrast}

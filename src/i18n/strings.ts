@@ -56,7 +56,7 @@ export const STRINGS = {
   'common.back': { it: 'Indietro', en: 'Back' },
   'common.listen': { it: 'Ascolta', en: 'Listen' },
   'common.repeat': { it: 'Ripeti la consegna', en: 'Repeat the instruction' },
-  'common.start': { it: 'Inizia', en: 'Start' },
+  'common.start': { it: 'Avvia', en: 'Start' },
   'common.stop': { it: 'Ferma', en: 'Stop' },
   'common.next': { it: 'Avanti', en: 'Next' },
   'common.retry': { it: 'Riprova', en: 'Try again' },
@@ -171,6 +171,26 @@ export const STRINGS = {
   'settings.visual.essential': { it: 'Essenziale', en: 'Essential' },
   'settings.visual.standard': { it: 'Standard', en: 'Standard' },
   'settings.visual.exploration': { it: 'Esplorazione', en: 'Exploration' },
+  'settings.language.retired': {
+    it: 'L’interfaccia è in italiano. La traduzione inglese è incompleta: l’interruttore resta nascosto finché non copre tutte le schermate, invece di mostrare un’interfaccia mezza tradotta.',
+    en: 'The interface is in Italian. The English translation is incomplete: the switch stays hidden until it covers every screen, instead of showing a half-translated interface.',
+  },
+  'settings.singleButton': {
+    it: 'Un solo pulsante nella home del bambino',
+    en: 'A single button on the child home',
+  },
+  'settings.singleButton.hint': {
+    it: 'Mostra il prossimo passo e «Altro»; tutte le sezioni restano raggiungibili.',
+    en: 'Shows the next step and “More”; every section stays reachable.',
+  },
+  'settings.essentialSession': {
+    it: 'Sessione essenziale',
+    en: 'Essential session',
+  },
+  'settings.essentialSession.hint': {
+    it: 'Nasconde banner e guida adulta durante l’esercizio: resta solo l’attività.',
+    en: 'Hides the banner and adult guide during exercises: only the activity remains.',
+  },
   'settings.visual.note': {
     it: 'Essenziale: una o due immagini, pochi elementi, nessuna decorazione. Esplorazione: ambientazioni illustrate e attività contestualizzate.',
     en: 'Essential: one or two pictures, few elements, no decoration. Exploration: illustrated settings and activities in context.',
@@ -484,6 +504,10 @@ export const STRINGS = {
     en: 'Start again from these words',
   },
   'child.reviewCard.listen': { it: 'Ascolta {word}: {definition}', en: 'Listen to {word}: {definition}' },
+  'child.reviewCard.reason.due': { it: 'in scadenza', en: 'due now' },
+  'child.reviewCard.reason.hard': { it: 'da riprendere', en: 'to revisit' },
+  'child.reviewCard.reason.new': { it: 'parola nuova', en: 'new word' },
+  'child.reviewCard.reason.useful': { it: 'parola utile', en: 'useful word' },
   'child.activities.title': { it: 'Attività', en: 'Activities' },
   'child.activities.note': {
     it: '20 moduli con livelli modificabili. Tocca un modulo per scegliere il livello.',
@@ -524,8 +548,8 @@ export const STRINGS = {
     en: ' · {count} words consolidated',
   },
   'child.module.listen': { it: 'Ascolta il modulo {title}', en: 'Listen to the module {title}' },
-  'child.module.play': { it: 'Gioca', en: 'Play' },
-  'child.module.startAria': { it: 'Inizia il modulo {title}', en: 'Start the module {title}' },
+  'child.module.play': { it: 'Avvia', en: 'Start' },
+  'child.module.startAria': { it: 'Avvia il modulo {title}', en: 'Start the module {title}' },
   'child.env.title': { it: 'Ambienti', en: 'Environments' },
   'child.env.note': {
     it: 'Esplorazione libera senza valutazione e missioni con un obiettivo semantico.',
@@ -558,7 +582,7 @@ export const STRINGS = {
     it: 'Il livello indica la difficoltà dell’attività, non l’età. Puoi cambiarlo quando vuoi: la stessa competenza può essere affrontata con un’interfaccia più semplice.',
     en: 'The level shows how hard the activity is, not the child’s age. You can change it whenever you like: the same skill can be practised through a simpler interface.',
   },
-  'child.level.start': { it: 'Inizia', en: 'Start' },
+  'child.level.start': { it: 'Avvia la sessione', en: 'Start the session' },
   'child.level.1': { it: '1 · Scoperta dei significati', en: '1 · Discovering meanings' },
   'child.level.2': { it: '2 · Prime relazioni', en: '2 · First relations' },
   'child.level.3': { it: '3 · Organizzazione semantica', en: '3 · Semantic organisation' },

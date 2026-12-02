@@ -12,8 +12,8 @@ test.describe('Semantica in Gioco', () => {
     await expect(page.getByRole('heading', { name: 'Che cosa esploriamo oggi?' })).toBeVisible()
 
     // Apri il primo modulo e scegli il livello 1
-    await page.getByRole('button', { name: /Inizia il modulo Parole e immagini/ }).click()
-    await page.getByRole('button', { name: 'Inizia', exact: true }).click()
+    await page.getByRole('button', { name: /Avvia il modulo Parole e immagini/ }).click()
+    await page.getByRole('button', { name: 'Avvia la sessione', exact: true }).click()
 
     // La consegna è visibile e la sessione registra il progresso
     await expect(page.getByRole('progressbar', { name: 'Avanzamento della sessione' })).toBeVisible()
@@ -25,8 +25,13 @@ test.describe('Semantica in Gioco', () => {
     // Il feedback compare (corretto o da riprovare), mai un messaggio punitivo
     await expect(page.locator('.feedback')).toBeVisible()
 
-    // Esci dalla sessione e torna al menu
+    // Uscire chiede conferma e porta al riepilogo, non perde il lavoro.
     await page.getByRole('button', { name: 'Esci dalla sessione' }).click()
+    const exitDialog = page.getByRole('dialog', { name: 'Vuoi uscire dalla sessione?' })
+    await expect(exitDialog).toBeVisible()
+    await exitDialog.getByRole('button', { name: 'Esci e salva il riepilogo' }).click()
+    await expect(page.getByRole('heading', { name: 'Bene! Sessione conclusa' })).toBeVisible()
+    await page.getByRole('button', { name: 'Torna al menu' }).click()
     await expect(page.getByRole('heading', { name: 'Che cosa esploriamo oggi?' })).toBeVisible()
 
     // Il report operativo copre un periodo scelto e dichiara le numerosità.
@@ -43,8 +48,8 @@ test.describe('Semantica in Gioco', () => {
     await page.goto('/')
     await page.getByLabel(/Pseudonimo/).fill('Volpe verde')
     await page.getByRole('button', { name: 'Crea e inizia' }).click()
-    await page.getByRole('button', { name: /Inizia il modulo Parole e immagini/ }).click()
-    await page.getByRole('button', { name: 'Inizia', exact: true }).click()
+    await page.getByRole('button', { name: /Avvia il modulo Parole e immagini/ }).click()
+    await page.getByRole('button', { name: 'Avvia la sessione', exact: true }).click()
 
     await page.getByRole('button', { name: 'Apri la barra dei simboli' }).click()
     await expect(page.getByRole('group', { name: 'Parole per comunicare' })).toBeVisible()
@@ -58,6 +63,7 @@ test.describe('Semantica in Gioco', () => {
     await page.getByRole('button', { name: 'Crea e inizia' }).click()
     await page.getByRole('button', { name: 'Area adulti' }).first().click()
     await expect(page.getByRole('heading', { name: 'Insegnante, educatore, logopedista' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Torna al bambino' })).toBeVisible()
 
     await page.getByRole('tab', { name: 'Progressi e note' }).click()
     // Con un profilo nuovo ma nessun tentativo la dashboard mostra lo stato vuoto.
@@ -65,6 +71,59 @@ test.describe('Semantica in Gioco', () => {
 
     await page.getByRole('tab', { name: 'Backup, qualità e sicurezza' }).click()
     await expect(page.getByText('Qualità dei contenuti')).toBeVisible()
+  })
+
+  test('un solo pulsante e sessione essenziale riducono la schermata', async ({ page }) => {
+    await page.goto('/')
+    await page.getByLabel(/Pseudonimo/).fill('Ghiro lilla')
+    await page.getByRole('button', { name: 'Crea e inizia' }).click()
+    await page.getByRole('button', { name: 'Accessibilità' }).click()
+    await page.getByLabel('Un solo pulsante nella home del bambino').check()
+    await page.getByLabel('Sessione essenziale').check()
+    await page.getByRole('button', { name: /Semantica in Gioco/ }).first().click()
+
+    await expect(page.getByRole('button', { name: 'Altro' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Esplora il mondo/ })).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Altro' }).click()
+    await page.getByRole('button', { name: /Avvia il modulo Parole e immagini/ }).click()
+    await page.getByRole('button', { name: 'Avvia la sessione', exact: true }).click()
+    await expect(page.getByRole('progressbar', { name: 'Avanzamento della sessione' })).toBeVisible()
+    await expect(page.locator('.adult-guide')).toBeHidden()
+  })
+
+  test('ricarica mantiene la schermata e il tasto indietro torna', async ({ page }) => {
+    await page.goto('/')
+    await page.getByLabel(/Pseudonimo/).fill('Tasso blu')
+    await page.getByRole('button', { name: 'Crea e inizia' }).click()
+    await page.getByRole('button', { name: /Esplora il mondo/ }).click()
+    await page.locator('#menu-world .menu-link-card').first().click()
+    await expect(page.getByRole('heading', { name: 'Le parole che ho scoperto' })).toBeVisible()
+
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Le parole che ho scoperto' })).toBeVisible()
+
+    await page.goBack()
+    await expect(page.getByRole('heading', { name: 'Che cosa esploriamo oggi?' })).toBeVisible()
+  })
+
+  test('esce con conferma e riprende la sessione dal punto lasciato', async ({ page }) => {
+    await page.goto('/')
+    await page.getByLabel(/Pseudonimo/).fill('Riccio rosa')
+    await page.getByRole('button', { name: 'Crea e inizia' }).click()
+    await page.getByRole('button', { name: /Avvia il modulo Parole e immagini/ }).click()
+    await page.getByRole('button', { name: 'Avvia la sessione', exact: true }).click()
+    await expect(page.locator('.exercise__prompt')).toBeVisible()
+    await page.keyboard.press('1')
+    await expect(page.locator('.feedback')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Esci dalla sessione' }).click()
+    await page.getByRole('dialog', { name: 'Vuoi uscire dalla sessione?' }).getByRole('button', { name: 'Esci e salva il riepilogo' }).click()
+    await page.getByRole('button', { name: 'Torna al menu' }).click()
+
+    await expect(page.getByRole('heading', { name: 'Riprendi la sessione' })).toBeVisible()
+    await page.getByRole('button', { name: 'Riprendi', exact: true }).click()
+    await expect(page.getByRole('progressbar', { name: 'Avanzamento della sessione' })).toBeVisible()
   })
 
   test('avvisa delle basi mancanti e lascia avviare lo stesso', async ({ page }) => {

@@ -6,7 +6,7 @@ import { RELATION_LABELS } from '../engine/types'
 import { relationLabel } from '../engine/generator'
 import { planSession } from '../engine/pedagogy'
 import { useStore } from '../state/store'
-import { Btn } from './components'
+import { Btn, Modal } from './components'
 import { ExerciseView } from './session/ExerciseView'
 import type { PlaylistResult } from './session/types'
 
@@ -20,6 +20,9 @@ export function ExercisePlayer({
   onComplete,
   onExit,
   onCurrentWord,
+  onSuspend,
+  startIndex = 0,
+  initialResult,
 }: {
   exercises: Exercise[]
   /** Mini-lezione da scheda parola: si parte dalla dimostrazione. */
@@ -27,10 +30,17 @@ export function ExercisePlayer({
   onComplete: (result: PlaylistResult) => void
   onExit: () => void
   onCurrentWord?: (word?: string) => void
+  /** Salva il punto raggiunto prima di mostrare il riepilogo d'uscita. */
+  onSuspend?: (result: PlaylistResult, index: number) => void
+  startIndex?: number
+  initialResult?: PlaylistResult
 }) {
   const { activeProfile } = useStore()
-  const [index, setIndex] = useState(0)
-  const [result, setResult] = useState<PlaylistResult>({ completed: 0, correct: 0, aided: 0, skipped: 0, concepts: [] })
+  const [index, setIndex] = useState(startIndex)
+  const [result, setResult] = useState<PlaylistResult>(
+    initialResult ?? { completed: 0, correct: 0, aided: 0, skipped: 0, concepts: [] },
+  )
+  const [exitAsk, setExitAsk] = useState(false)
   const current = exercises[index]
   // L'impalcatura didattica è calcolata una volta: non cambia mentre il bambino
   // lavora, così la fase non "salta" dopo una risposta.
@@ -79,22 +89,46 @@ export function ExercisePlayer({
   }
 
   return (
-    <ExerciseView
-      key={`${current.id}-${index}`}
-      exercise={current}
-      profile={activeProfile}
-      index={index + 1}
-      total={exercises.length}
-      onResolved={(r) =>
-        next({
-          correct: result.correct + (r.correct ? 1 : 0),
-          aided: result.aided + (r.usedHint ? 1 : 0),
-        })
-      }
-      onSkip={() => next({ skipped: result.skipped + 1 })}
-      onExit={onExit}
-      phase={phase}
-    />
+    <>
+      <ExerciseView
+        key={`${current.id}-${index}`}
+        exercise={current}
+        profile={activeProfile}
+        index={index + 1}
+        total={exercises.length}
+        onResolved={(r) =>
+          next({
+            correct: result.correct + (r.correct ? 1 : 0),
+            aided: result.aided + (r.usedHint ? 1 : 0),
+          })
+        }
+        onSkip={() => next({ skipped: result.skipped + 1 })}
+        onExit={() => setExitAsk(true)}
+        phase={phase}
+      />
+      <Modal open={exitAsk} onClose={() => setExitAsk(false)} title="Vuoi uscire dalla sessione?">
+        <p>
+          Il lavoro fatto finora non va perso: puoi continuare oppure uscire e vedere il riepilogo. Uscendo, la
+          sessione resta disponibile per riprenderla dal punto in cui eri.
+        </p>
+        <div className="exercise__actions">
+          <Btn onClick={() => setExitAsk(false)}>Continua la sessione</Btn>
+          <Btn
+            variant="secondary"
+            onClick={() => {
+              setExitAsk(false)
+              onSuspend?.(result, index)
+              onComplete(result)
+            }}
+          >
+            Esci e salva il riepilogo
+          </Btn>
+        </div>
+        <Btn variant="ghost" size="sm" onClick={onExit}>
+          Chiudi senza salvare
+        </Btn>
+      </Modal>
+    </>
   )
 }
 

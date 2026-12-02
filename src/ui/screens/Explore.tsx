@@ -116,7 +116,7 @@ export function Explore({ envId, onNavigate }: { envId?: EnvironmentId; onNaviga
                 <p className="muted">Attività: {mission.tasks.join(' · ')}</p>
               </div>
               <Btn variant="primary" onClick={() => startMission(mission.moduleId, mission.level, mission.title)}>
-                Inizia la missione
+                Avvia la missione
               </Btn>
             </li>
           ))}

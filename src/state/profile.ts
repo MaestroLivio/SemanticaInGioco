@@ -27,6 +27,10 @@ export interface ChildProfile {
   highContrast: boolean
   reducedMotion: boolean
   scanMode: boolean
+  /** Home del bambino ridotta al prossimo passo e a «Altro». */
+  singleButton: boolean
+  /** Sessione senza banner e guida adulta a schermo. */
+  essentialSession: boolean
   motorMode: 'tap' | 'drag' | 'both'
   ttsRate: number
   ttsVolume: number
@@ -85,6 +89,8 @@ export function createProfile(nickname: string, index = 0): ChildProfile {
     highContrast: false,
     reducedMotion: false,
     scanMode: false,
+    singleButton: false,
+    essentialSession: false,
     motorMode: 'both',
     ttsRate: 0.9,
     ttsVolume: 1,
