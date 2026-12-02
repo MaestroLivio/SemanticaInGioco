@@ -8,9 +8,9 @@
     "authorization": "implementazione, test, versionamento e pubblicazione della release",
     "releaseGateMet": true,
     "releasePublished": true,
-    "releaseBlockedBy": "Restano 21 interventi su 43. Il release gate richiede che tutti gli interventi autorizzati siano completati e verificati.",
+    "releaseBlockedBy": "Restano 19 interventi su 43. Il release gate richiede che tutti gli interventi autorizzati siano completati e verificati.",
     "releaseVersion": "1.5.1",
-    "scope": "Release 1.5.1 preparata con A11Y-001, A11Y-003, DID-002 e ADP-001; DID-001 è successivo al tag e va nella release seguente: 22 su 43 verificati, 21 dichiarati aperti."
+    "scope": "Release 1.5.1 preparata; dopo il tag sono arrivati DID-001, DID-004, TCH-001 e TCH-002: 24 su 43 verificati, 19 dichiarati aperti."
   },
   "statusLegend": {
     "done": "implementato e verificato",
@@ -86,8 +86,8 @@
     },
     {
       "id": "DID-004",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "Prerequisiti come riferimenti a moduli e livelli in paths.ts, verificati sui tentativi del profilo attivo (engine/prerequisites.ts). L'area adulti mostra cosa manca e lascia avviare in un clic; 4 test unitari e e2e dedicato."
     },
     {
       "id": "DID-005",
@@ -146,13 +146,13 @@
     },
     {
       "id": "TCH-001",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "engine/report.ts aggrega un periodo scelto con dimensioni separate e 3-5 azioni avviabili; la dashboard ha selettore 7/14/30/tutto, pulsanti Avvia e stampa con nota «dati locali, non clinici». 8 test unitari complessivi con TCH-002."
     },
     {
       "id": "TCH-002",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "comparePeriods confronta l'intervallo scelto con il precedente della stessa durata, con n per cella, differenza in punti e avviso n < 5; nessun punteggio complessivo."
     },
     {
       "id": "TCH-003",
@@ -237,9 +237,9 @@
   ],
   "counts": {
     "total": 43,
-    "done": 20,
+    "done": 24,
     "partial": 0,
-    "pending": 23,
+    "pending": 19,
     "blocked": 0
   },
   "verification": {

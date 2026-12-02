@@ -10,13 +10,13 @@ Selezione: **tutti i 43** (1 dicembre 2026). Baseline `89b8228`, versione 1.4.0.
 | M0b — Presidio e2e | `BUG-003` (selettori, `testIgnore`, porta dedicata, CI) | **completata e verificata** |
 | M1 — Verifica e strumenti di qualità | `A11Y-001`, `A11Y-002`, `A11Y-003`, `BUG-007` fatti | **completata e verificata** |
 | M2 — Ciclo didattico | `DID-003`, `DID-002`, `DID-001`, `ADP-001` | **completata e verificata** |
-| M3 — Docente e dati | `UX-001` fatto; `TCH-001`, `TCH-002`, `DID-004` aperti | parziale |
+| M3 — Docente e dati | `UX-001`, `DID-004`, `TCH-001`, `TCH-002` | **completata e verificata** |
 | M4 — Contenuti e architettura | `DID-005`, `ARCH-001`, `ARCH-002`, `ADP-002` | da iniziare |
 | M5 — Piattaforma | `UX-008` fatto; `UX-009`, `UX-002`, `UX-005`–`UX-007`, `UX-010`, `BUG-006` aperti | parziale |
 | M6 — Distribuzione e privacy | `DIST-002`, `DIST-001`, `PRIV-001`, `SEC-001`, `DOC-001`, `DOC-003` | **completata** |
 | M7 — Estensioni | `TCH-003`, `TCH-004`, `GAM-001`, `GAM-002`, `GFX-002`, `PERF-001`, `AI-001`, `AI-002` | da iniziare |
 
-**22 interventi su 43 completati e verificati.** La **1.5.1** è preparata (tag `v1.5.1` in locale, in attesa di push) e porta in release `A11Y-001`, `A11Y-003`, `DID-002`, `ADP-001` e la correzione dei pacchetti desktop. `DID-001` è arrivato dopo il tag e sarà nella release successiva. I 21 restanti restano nel backlog.
+**24 interventi su 43 completati e verificati.** La **1.5.1** è preparata (tag `v1.5.1` in locale, in attesa di push) e porta in release `A11Y-001`, `A11Y-003`, `DID-002`, `ADP-001` e la correzione dei pacchetti desktop. `DID-001`, `DID-004`, `TCH-001` e `TCH-002` sono arrivati dopo il tag e saranno nella release successiva. I 19 restanti restano nel backlog.
 
 ## 2. Ordine e dipendenze
 
@@ -71,11 +71,16 @@ Superato per la **release incrementale 1.5.0**, su mandato esplicito del titolar
 
 I pacchetti sono prodotti dalla CI al tag `v1.5.0`; non sono firmati né notarizzati.
 
-## 6. Prossima sessione: primi tre passi
+## 6. Prossimi passi
 
-1. `DID-004`: grafo dei prerequisiti, a partire dai concetti scoperti elencati in `CONTENT_COVERAGE.md`.
-2. `TCH-001`: report operativo stampabile, che condivide i dati delle osservazioni con `DID-004`.
-3. `TCH-002` e `ARCH-001`: confronto tra periodi e schema runtime dei contenuti, ora che la copertura è misurata.
+M3 è chiusa. Restano, nell'ordine:
+
+1. `ARCH-001`: schema runtime e campo `review` per concetti, esercizi, storie e mappe.
+2. `ARCH-002`: renderer per tipo di esercizio e registro dei moduli, con `SessionPlayer` sotto 400 righe.
+3. `DID-005` e `ADP-002`: attività a più strategie e coda per familiarità e parole mai viste.
+4. `TCH-003` e `TCH-004`: gruppi classe ed editor di esercizi validato.
+5. `UX-002`, `UX-005`–`UX-007`, `UX-009`, `UX-010`, `BUG-006`: uscita con ripresa, modalità a un pulsante, rotte con URL, glossario e inglese.
+6. `GAM-001`, `GAM-002`, `GFX-002`, `PERF-001`, `AI-001`, `AI-002`: estensioni, misure e laboratorio locale.
 
 ## 7. Come riprendere
 

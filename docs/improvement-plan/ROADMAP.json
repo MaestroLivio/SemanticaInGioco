@@ -96,15 +96,19 @@
         "TCH-002",
         "DID-004"
       ],
-      "status": "partial",
+      "status": "done",
       "exitCriteria": [
         "report con periodo e azioni avviabili",
         "confronto con numerosità",
         "avviso prerequisiti non bloccante"
       ],
       "completedItems": [
-        "UX-001"
-      ]
+        "UX-001",
+        "DID-004",
+        "TCH-001",
+        "TCH-002"
+      ],
+      "completedAt": "2026-12-02"
     },
     {
       "id": "M4",

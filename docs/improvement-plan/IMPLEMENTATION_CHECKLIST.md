@@ -1,8 +1,8 @@
 # Checklist di implementazione
 
-Aggiornata al **2 dicembre 2026**, dopo `DID-001`. Stati: In attesa · Pianificato · In implementazione · Testing · Correzione · **Completato** · Bloccato · Non applicabile · Escluso.
+Aggiornata al **2 dicembre 2026**, dopo `TCH-002`. Stati: In attesa · Pianificato · In implementazione · Testing · Correzione · **Completato** · Bloccato · Non applicabile · Escluso.
 
-**22 interventi completati e verificati su 43. 21 restano in attesa e sono dichiarati nelle note di rilascio.**
+**24 interventi completati e verificati su 43. 19 restano in attesa e sono dichiarati nelle note di rilascio.**
 
 ## Completati e verificati
 
@@ -28,14 +28,16 @@ Aggiornata al **2 dicembre 2026**, dopo `DID-001`. Stati: In attesa · Pianifica
 | DID-002 | Scala di aiuti a sei passi con limite configurabile | `src/engine/pedagogy.ts`, `src/ui/SessionPlayer.tsx`, `src/state/profile.ts`, `Settings.tsx`, `styles.css` | 5 test unitari dedicati; e2e invariato |
 | ADP-001 | Adattamento per famiglia di errore e soglie del profilo | `src/engine/adaptive.ts`, `src/engine/pedagogy.ts`, `src/ui/SessionPlayer.tsx`, nuovo `adaptive.test.ts` | 5 test unitari (soglie, migrazione, famiglia) |
 | A11Y-003 | Una sola regione live con throttle | nuovo `src/ui/announcer.tsx`, `main.tsx`, `components.tsx`, `Stories.tsx`, `SessionPlayer.tsx`, `SpeechPanel.tsx`, `UpdatePanel.tsx`, `e2e/a11y.spec.ts` | 123 unit; 9 e2e, di cui uno dedicato («una sola regione live annuncia la risposta nella storia»); axe 0 critical/serious |
+| DID-004 | Grafo dei prerequisiti verificabile | nuovo `src/engine/prerequisites.ts`, nuovo `prerequisites.test.ts`, `types.ts`, `paths.ts`, `Teacher.tsx` | 4 test unitari; e2e «avvisa delle basi mancanti e lascia avviare lo stesso» |
+| TCH-001 | Report operativo con periodo e azioni avviabili | nuovo `src/engine/report.ts`, nuovo `report.test.ts`, `Dashboard.tsx`, `styles.css` | 8 test unitari complessivi con TCH-002; e2e su periodo, confronto e avviso n < 5 |
+| TCH-002 | Confronto tra periodi con numerosità | `src/engine/report.ts`, `Dashboard.tsx`, `styles.css` | `comparePeriods` con n per cella, avviso n < 5, nessun punteggio complessivo |
 | DID-001 | Report di copertura e riequilibrio della banca | nuovo `src/data/coverage.ts`, nuovo `scripts/content-report.ts`, nuovo `src/data/bank-coverage.ts`, `src/data/bank.ts`, nuovo `src/data/coverage.test.ts`, `docs/improvement-plan/CONTENT_COVERAGE.md`, `package.json` | `npm run content:report`: 432 item, 0 celle sotto soglia, 53 concetti non esercitati; 4 test di copertura; 127 unit; 9 e2e |
 
-## In attesa (21)
+## In attesa (19)
 
 | ID | Intervento | Dipendenze | Milestone |
 |---|---|---|---|
 | BUG-006 | Inglese completo o ritiro dell'interruttore | UX-010 | M5 |
-| DID-004 | Grafo dei prerequisiti | — | M3 |
 | DID-005 | Attività aperte e a più strategie | DID-002 (fatto) | M4 |
 | ADP-002 | Coda per familiarità e parole mai viste | ADP-001 (fatto) | M4 |
 | UX-002 | Conferma e ripresa dell'uscita | BUG-004 (fatto) | M5 |
@@ -44,9 +46,7 @@ Aggiornata al **2 dicembre 2026**, dopo `DID-001`. Stati: In attesa · Pianifica
 | UX-007 | Indicatore di ritorno nell'area adulti | — | M5 |
 | UX-009 | Rotte con URL e tasto indietro | — | M5 |
 | UX-010 | Glossario delle azioni | — | M5 |
-| TCH-001 | Report operativo stampabile | DID-003 (fatto) | M3 |
-| TCH-002 | Confronto tra periodi | TCH-001 | M3 |
-| TCH-003 | Gruppi classe | TCH-001 | M7 |
+| TCH-003 | Gruppi classe | TCH-001 (fatto) | M7 |
 | TCH-004 | Editor di esercizi validato | DID-005 | M7 |
 | ARCH-001 | Schema runtime e revisione dei contenuti | DID-001 | M4 |
 | ARCH-002 | Renderer per tipo e registro dei moduli | BUG-003 (fatto) | M4 |
@@ -74,6 +74,10 @@ Aggiornata al **2 dicembre 2026**, dopo `DID-001`. Stati: In attesa · Pianifica
 | 2026-12-02 | `npx tsc -b --force` | pulito, dopo `DID-001` |
 | 2026-12-02 | `npm test` | 127/127 (4 nuovi sulla copertura) |
 | 2026-12-02 | `npx playwright test` | 9/9 |
+| 2026-12-02 | `npx tsc -b --force` + `prerequisites.test.ts` | pulito; 4/4 |
+| 2026-12-02 | `npx playwright test` | 10/10, incluso l'avviso dei prerequisiti |
+| 2026-12-02 | `npx tsc -b --force` + `report.test.ts` | pulito; 8/8 |
+| 2026-12-02 | `npx playwright test` | 10/10, incluso periodo e confronto nella dashboard |
 
 ## Deviazioni dal piano
 
@@ -86,6 +90,9 @@ Aggiornata al **2 dicembre 2026**, dopo `DID-001`. Stati: In attesa · Pianifica
 - `A11Y-001` ha richiesto correzioni non previste: nomi accessibili privi del testo visibile (WCAG 2.5.3) e due coppie di colori sotto 4,5:1. L'audit misura lo stato d'uso con `prefers-reduced-motion`, perché campionare un fotogramma dell'animazione d'ingresso produceva un falso positivo sul contrasto.
 - `A11Y-001` non include la prova con lettori di schermo reali (NVDA, VoiceOver, TalkBack): resta manuale ed è dichiarata in `ACCESSIBILITA.md`.
 - Il timeout di avvio del server Playwright è passato da 120 a 300 secondi: la copia degli asset della voce neurale su volume ExFAT richiede oltre due minuti.
+- `DID-004` ha aggiunto i prerequisiti come dati (`requirements`) accanto ai prerequisiti testuali, senza rimuoverli: la verifica è sui tentativi del profilo attivo e serve 3 tentativi al livello richiesto. L'avviso vive solo nell'area adulti.
+- `TCH-001` e `TCH-002` hanno corretto un difetto preesistente della dashboard: tentativi, sessioni e note erano letti da tutti i profili, mentre le statistiche erano del profilo attivo. Ora il report è per profilo.
+- La stampa nasconde i pulsanti (già prima) e ripete l'intestazione delle tabelle a ogni pagina; non è stata provata una stampa PDF reale, solo la regola CSS e il testo del report.
 
 ## Non verificabile in questa sede
 

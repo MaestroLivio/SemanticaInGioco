@@ -28,6 +28,15 @@ test.describe('Semantica in Gioco', () => {
     // Esci dalla sessione e torna al menu
     await page.getByRole('button', { name: 'Esci dalla sessione' }).click()
     await expect(page.getByRole('heading', { name: 'Che cosa esploriamo oggi?' })).toBeVisible()
+
+    // Il report operativo copre un periodo scelto e dichiara le numerosità.
+    await page.getByRole('button', { name: 'Area adulti' }).first().click()
+    await page.getByRole('tab', { name: 'Progressi e note' }).click()
+    await expect(page.getByRole('heading', { name: 'Report operativo del periodo' })).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Periodo del report' })).toBeVisible()
+    await page.getByRole('radio', { name: '7 giorni' }).click()
+    await expect(page.getByRole('heading', { name: 'Confronto tra periodi' })).toBeVisible()
+    await expect(page.getByText('n < 5').first()).toBeVisible()
   })
 
   test('la barra CAA è disponibile durante la sessione', async ({ page }) => {

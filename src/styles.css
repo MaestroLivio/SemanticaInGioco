@@ -2249,6 +2249,36 @@ img {
   flex-wrap: wrap;
 }
 
+.dashboard__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.report-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding-left: 1.4rem;
+}
+
+.report-actions li {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.report-actions p {
+  margin: 0.2rem 0 0;
+}
+
+.sample-warning {
+  color: var(--amber);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -2731,6 +2761,28 @@ img {
 
   .print-note {
     display: block;
+  }
+
+  /* Il report stampato non deve tagliare righe o intestazioni. */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .data-table thead {
+    display: table-header-group;
+  }
+
+  .data-table tr {
+    break-inside: avoid;
+  }
+
+  .report-actions li {
+    break-inside: avoid;
+  }
+
+  @page {
+    margin: 14mm;
   }
 }
 

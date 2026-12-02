@@ -1,10 +1,18 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '../../state/store'
 import { CONCEPT_BY_ID } from '../../data/lexicon'
 import { moduleTitle } from '../../data/modules'
 import { statusOf, summarize, type ConceptStatus } from '../../engine/adaptive'
 import { nextStepRecommendation } from '../../engine/pedagogy'
-import { Btn, Card, EmptyState, Progress } from '../components'
+import {
+  buildPeriodReport,
+  comparePeriods,
+  periodSummaryLines,
+  previousRange,
+  rangeForDays,
+  type ReportAction,
+} from '../../engine/report'
+import { Btn, Card, EmptyState, Progress, Segmented } from '../components'
 import type { Navigate } from '../routes'
 
 const TRANSFER_LABELS: Record<'fatto' | 'da-riprovare' | 'non-fatto', string> = {
@@ -51,6 +59,51 @@ function toCsv(rows: (string | number)[][]): string {
  */
 export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
   const { activeProfile, attempts, stats, sessions, notes } = useStore()
+  const [periodDays, setPeriodDays] = useState<7 | 14 | 30 | 0>(14)
+  // Un solo istante di riferimento per tutta la schermata: il periodo non
+  // cambia mentre l'adulto legge il report.
+  const [now] = useState(() => Date.now())
+
+  // Il report è del profilo attivo: i tentativi degli altri profili non
+  // entrano né nelle dimensioni né nelle azioni.
+  const profileAttempts = useMemo(
+    () =>
+      activeProfile
+        ? attempts.filter(
+            (attempt) => (attempt as typeof attempt & { profileId?: string }).profileId === activeProfile.id,
+          )
+        : [],
+    [attempts, activeProfile],
+  )
+  const profileSessions = useMemo(
+    () => (activeProfile ? sessions.filter((session) => session.profileId === activeProfile.id) : []),
+    [sessions, activeProfile],
+  )
+  const range = useMemo(() => rangeForDays(periodDays, now), [periodDays, now])
+  const report = useMemo(
+    () => buildPeriodReport(profileAttempts, profileSessions, range, [...stats.values()]),
+    [profileAttempts, profileSessions, range, stats],
+  )
+  const comparison = useMemo(
+    () => (periodDays > 0 ? comparePeriods(profileAttempts, range, previousRange(range)) : []),
+    [profileAttempts, range, periodDays],
+  )
+  const summaryLines = useMemo(() => periodSummaryLines(report, [...stats.values()]), [report, stats])
+
+  const startAction = (action: ReportAction) => {
+    if (!onNavigate || !activeProfile) return
+    onNavigate({
+      name: 'session',
+      label: action.title,
+      request: {
+        moduleIds: action.moduleIds,
+        level: action.level,
+        count: activeProfile.sessionLength,
+        mode: action.mode,
+        targetConceptIds: action.conceptIds,
+      },
+    })
+  }
 
   const summary = useMemo(() => summarize([...stats.values()]), [stats])
   const nextStep = useMemo(
@@ -67,15 +120,15 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
   )
 
   const dimensions = useMemo(() => {
-    const receptive = attempts.filter((a) =>
+    const receptive = profileAttempts.filter((a) =>
       ['choose-image', 'choose-label', 'multi-select', 'odd-one-out', 'spatial-place', 'ordering', 'categorize', 'pair-match', 'sentence-build'].includes(a.kind),
     )
-    const expressive = attempts.filter((a) => a.kind === 'open-recall' || a.kind === 'open-describe')
-    const depth = attempts.filter((a) =>
+    const expressive = profileAttempts.filter((a) => a.kind === 'open-recall' || a.kind === 'open-describe')
+    const depth = profileAttempts.filter((a) =>
       ['m2', 'm4', 'm5', 'm14', 'm19', 'm6', 'm18'].includes(a.moduleId),
     )
-    const ratio = (list: typeof attempts) => (list.length ? list.filter((a) => a.correct).length / list.length : 0)
-    const aided = attempts.length ? attempts.filter((a) => a.usedHint).length / attempts.length : 0
+    const ratio = (list: typeof profileAttempts) => (list.length ? list.filter((a) => a.correct).length / list.length : 0)
+    const aided = profileAttempts.length ? profileAttempts.filter((a) => a.usedHint).length / profileAttempts.length : 0
     return {
       receptive: ratio(receptive),
       expressive: ratio(expressive),
@@ -84,13 +137,13 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
       receptiveCount: receptive.length,
       expressiveCount: expressive.length,
       depthCount: depth.length,
-      attempts: attempts.length,
+      attempts: profileAttempts.length,
     }
-  }, [attempts])
+  }, [profileAttempts])
 
   const byModule = useMemo(() => {
     const map = new Map<string, { total: number; correct: number; aided: number }>()
-    for (const a of attempts) {
+    for (const a of profileAttempts) {
       const entry = map.get(a.moduleId) ?? { total: 0, correct: 0, aided: 0 }
       entry.total++
       if (a.correct) entry.correct++
@@ -98,17 +151,20 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
       map.set(a.moduleId, entry)
     }
     return [...map.entries()].sort((a, b) => b[1].total - a[1].total)
-  }, [attempts])
+  }, [profileAttempts])
 
   // Le rilevazioni di transfer restano osservazioni dell'adulto: non entrano
   // nelle statistiche di competenza e non producono punteggi.
-  const transferNotes = useMemo(() => notes.filter((note) => note.kind === 'transfer'), [notes])
+  const transferNotes = useMemo(
+    () => notes.filter((note) => note.kind === 'transfer' && (!activeProfile || note.profileId === activeProfile.id)),
+    [notes, activeProfile],
+  )
 
   if (!activeProfile) {
     return <EmptyState title="Nessun profilo attivo">Seleziona un profilo nella scheda Profili.</EmptyState>
   }
 
-  if (!attempts.length) {
+  if (!profileAttempts.length) {
     return (
       <EmptyState title="Nessun dato ancora">
         <p>Avvia una sessione per {activeProfile.nickname}: qui compariranno i progressi, senza punteggi unici.</p>
@@ -140,7 +196,7 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
   const exportSessions = () => {
     const rows: (string | number)[][] = [
       ['data', 'attivita', 'corrette', 'con_aiuto', 'saltate'],
-      ...sessions.map((s) => [
+      ...profileSessions.map((s) => [
         new Date(s.startedAt).toLocaleString('it-IT'),
         s.exercises,
         s.correct,
@@ -156,7 +212,20 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
   return (
     <div className="dashboard">
       <div className="dashboard__head">
-        <h2>Progressi di {activeProfile.nickname}</h2>
+        <div className="dashboard__heading">
+          <h2>Progressi di {activeProfile.nickname}</h2>
+          <Segmented
+            label="Periodo del report"
+            value={periodDays}
+            onChange={setPeriodDays}
+            options={[
+              { value: 7, label: '7 giorni' },
+              { value: 14, label: '14 giorni' },
+              { value: 30, label: '30 giorni' },
+              { value: 0, label: 'Tutto' },
+            ]}
+          />
+        </div>
         <div className="actions-row">
           <Btn variant="secondary" size="sm" onClick={exportConcepts}>
             Esporta concetti (CSV)
@@ -169,6 +238,110 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
           </Btn>
         </div>
       </div>
+
+      <Card className="operational-report">
+        <h3>Report operativo del periodo</h3>
+        <p className="muted">
+          {report.range.from > 0
+            ? `Dal ${new Date(report.range.from).toLocaleDateString('it-IT')} al ${new Date(report.range.to).toLocaleDateString('it-IT')}`
+            : 'Dall’inizio del percorso a oggi'}{' '}
+          · dati locali, non clinici.
+        </p>
+        {summaryLines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+        <table className="data-table">
+          <caption className="muted">Dimensioni separate, ciascuna con la propria numerosità.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Dimensione</th>
+              <th scope="col">Corrette</th>
+              <th scope="col">n</th>
+            </tr>
+          </thead>
+          <tbody>
+            {report.dimensions.map((cell) => (
+              <tr key={cell.id}>
+                <td>{cell.label}</td>
+                <td>{cell.total ? `${pct(cell.correct / cell.total)} (${cell.correct}/${cell.total})` : 'nessun dato'}</td>
+                <td>{cell.total}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <h4>Azioni consigliate per il periodo</h4>
+        {report.actions.length === 0 ? (
+          <p className="muted">Nel periodo scelto non ci sono risposte registrate: il report non inventa azioni.</p>
+        ) : (
+          <ol className="report-actions">
+            {report.actions.map((action) => (
+              <li key={action.id}>
+                <div>
+                  <strong>{action.title}</strong>
+                  <p>{action.why}</p>
+                  <p className="muted">
+                    Moduli: {action.moduleIds.map((id) => moduleTitle(id)).join(', ')} · livello {action.level}
+                  </p>
+                </div>
+                {onNavigate && (
+                  <Btn variant="secondary" size="sm" onClick={() => startAction(action)}>
+                    Avvia
+                  </Btn>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+        <p className="muted">
+          Le proposte sono didattiche, non prescrizioni: l’adulto può sceglierne una o lavorare su altro.
+        </p>
+      </Card>
+
+      <Card className="period-comparison">
+        <h3>Confronto tra periodi</h3>
+        <p className="muted">
+          Periodo scelto confrontato con quello precedente della stessa durata. Ogni cella riporta la propria n;
+          nessun punteggio complessivo.
+        </p>
+        {periodDays === 0 ? (
+          <p>Scegli 7, 14 o 30 giorni per attivare il confronto: «Tutto» non ha un periodo precedente equivalente.</p>
+        ) : (
+          <>
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Dimensione</th>
+                  <th scope="col">Periodo scelto</th>
+                  <th scope="col">Periodo precedente</th>
+                  <th scope="col">Differenza</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparison.map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.label}</td>
+                    <td>
+                      {row.current.total ? `${pct(row.current.correct / row.current.total)} (${row.current.correct}/${row.current.total})` : 'nessun dato'}
+                    </td>
+                    <td>
+                      {row.previous.total ? `${pct(row.previous.correct / row.previous.total)} (${row.previous.correct}/${row.previous.total})` : 'nessun dato'}
+                    </td>
+                    <td>
+                      {row.deltaPoints === null ? '—' : `${row.deltaPoints > 0 ? '+' : ''}${row.deltaPoints} punti`}
+                      {row.lowSample && <span className="sample-warning"> · n &lt; 5</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {comparison.some((row) => row.lowSample) && (
+              <p className="muted" role="note">
+                Le righe con «n &lt; 5» descrivono pochi episodi: la differenza va letta come indizio, non come tendenza.
+              </p>
+            )}
+          </>
+        )}
+      </Card>
 
       <div className="stat-grid">
         <Card className="stat">
@@ -264,7 +437,7 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
       <Card className="sessions-chart">
         <h3>Ultime sessioni</h3>
         <div className="bars">
-          {sessions.slice(0, 8).reverse().map((s) => (
+          {profileSessions.slice(0, 8).reverse().map((s) => (
             <div key={s.id} className="bar">
               <div className="bar__stack" style={{ height: `${Math.min(100, s.exercises * 8)}%` }}>
                 <span className="bar__correct" style={{ height: `${s.exercises ? (s.correct / s.exercises) * 100 : 0}%` }} />
@@ -353,7 +526,8 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
       )}
 
       <p className="muted print-note">
-        Report generato da Semantica in Gioco il {new Date().toLocaleDateString('it-IT')} — dati locali, non clinici.
+        Report generato da Semantica in Gioco il {new Date(now).toLocaleDateString('it-IT')} — periodo:{' '}
+        {periodDays === 0 ? 'dall’inizio' : `ultimi ${periodDays} giorni`} — dati locali, non clinici.
       </p>
     </div>
   )
