@@ -1,5 +1,17 @@
 # Changelog
 
+## Non rilasciato
+
+### Aggiunto
+
+- **Report di copertura della banca** (`DID-001`): `npm run content:report` misura modulo × livello × tipo e scrive `docs/improvement-plan/CONTENT_COVERAGE.md` con matrice, buchi sotto la soglia di 3 item e concetti del lessico non ancora esercitati. Il report si rigenera dai dati: nessun numero resta scritto a mano. `src/data/coverage.test.ts` fallisce se un modulo attivo scende sotto soglia in un livello dichiarato.
+- **72 item curati** in `src/data/bank-coverage.ts`: la banca passa da 360 a **432 item validati**, con copertura piena dei livelli 5–6 dei moduli che li dichiarano (associazioni, sinonimi, contrari, polisemia) e delle celle che erano vuote. Restano 10 combinazioni modulo × tipo dichiarate senza item, elencate nel report.
+
+### Note
+
+- Verificato con `npx tsc -b --force`, **127 test unitari** e **9 test end-to-end**. Gli item nuovi sono validati a runtime da `engine/validate.ts`; la revisione didattica umana degli item aggiunti resta da fare prima dell'uso in classe.
+- Questa sezione è successiva al tag `v1.5.1` e arriverà nella release seguente.
+
 ## 1.5.1 — pacchetti desktop riparati, regione live unica e schermi piccoli
 
 ### Aggiunto

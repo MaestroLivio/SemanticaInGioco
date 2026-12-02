@@ -27,7 +27,7 @@
 ```
 
 ### 2.1 Unit (già buono)
-Da aggiungere: equivalenza delle statistiche dopo `PERF-001`; `composeSession` con pool insufficiente (`shortfall`); `coverage` di `DID-001`; `scheduleNext` con intervalli personalizzati; `validateExercise` su casi limite (bins sovrapposti, coppie duplicate).
+Da aggiungere: equivalenza delle statistiche dopo `PERF-001`; `composeSession` con pool insufficiente (`shortfall`); `scheduleNext` con intervalli personalizzati; `validateExercise` su casi limite (bins sovrapposti, coppie duplicate). La copertura della banca è coperta da `src/data/coverage.test.ts` (`DID-001`).
 
 ### 2.2 Componenti e accessibilità
 Introdurre `@testing-library/react` + `jsdom` (devDependencies) e `axe-core`:

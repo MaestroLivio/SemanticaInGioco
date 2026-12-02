@@ -1,8 +1,8 @@
 # Checklist di implementazione
 
-Aggiornata al **2 dicembre 2026**, dopo la release 1.5.1. Stati: In attesa · Pianificato · In implementazione · Testing · Correzione · **Completato** · Bloccato · Non applicabile · Escluso.
+Aggiornata al **2 dicembre 2026**, dopo `DID-001`. Stati: In attesa · Pianificato · In implementazione · Testing · Correzione · **Completato** · Bloccato · Non applicabile · Escluso.
 
-**21 interventi completati e verificati su 43. 22 restano in attesa e sono dichiarati nelle note di rilascio.**
+**22 interventi completati e verificati su 43. 21 restano in attesa e sono dichiarati nelle note di rilascio.**
 
 ## Completati e verificati
 
@@ -28,13 +28,13 @@ Aggiornata al **2 dicembre 2026**, dopo la release 1.5.1. Stati: In attesa · Pi
 | DID-002 | Scala di aiuti a sei passi con limite configurabile | `src/engine/pedagogy.ts`, `src/ui/SessionPlayer.tsx`, `src/state/profile.ts`, `Settings.tsx`, `styles.css` | 5 test unitari dedicati; e2e invariato |
 | ADP-001 | Adattamento per famiglia di errore e soglie del profilo | `src/engine/adaptive.ts`, `src/engine/pedagogy.ts`, `src/ui/SessionPlayer.tsx`, nuovo `adaptive.test.ts` | 5 test unitari (soglie, migrazione, famiglia) |
 | A11Y-003 | Una sola regione live con throttle | nuovo `src/ui/announcer.tsx`, `main.tsx`, `components.tsx`, `Stories.tsx`, `SessionPlayer.tsx`, `SpeechPanel.tsx`, `UpdatePanel.tsx`, `e2e/a11y.spec.ts` | 123 unit; 9 e2e, di cui uno dedicato («una sola regione live annuncia la risposta nella storia»); axe 0 critical/serious |
+| DID-001 | Report di copertura e riequilibrio della banca | nuovo `src/data/coverage.ts`, nuovo `scripts/content-report.ts`, nuovo `src/data/bank-coverage.ts`, `src/data/bank.ts`, nuovo `src/data/coverage.test.ts`, `docs/improvement-plan/CONTENT_COVERAGE.md`, `package.json` | `npm run content:report`: 432 item, 0 celle sotto soglia, 53 concetti non esercitati; 4 test di copertura; 127 unit; 9 e2e |
 
-## In attesa (22)
+## In attesa (21)
 
 | ID | Intervento | Dipendenze | Milestone |
 |---|---|---|---|
 | BUG-006 | Inglese completo o ritiro dell'interruttore | UX-010 | M5 |
-| DID-001 | Report di copertura della banca | — | M2 |
 | DID-004 | Grafo dei prerequisiti | — | M3 |
 | DID-005 | Attività aperte e a più strategie | DID-002 (fatto) | M4 |
 | ADP-002 | Coda per familiarità e parole mai viste | ADP-001 (fatto) | M4 |
@@ -70,6 +70,10 @@ Aggiornata al **2 dicembre 2026**, dopo la release 1.5.1. Stati: In attesa · Pi
 | 2026-12-02 | `npm test` | 123/123 (13 nuovi: 5 pedagogia, 5 adattamento, 3 profilo) |
 | 2026-12-02 | `npx playwright test` | 4/4: 3 e2e + audit axe su dieci schermate |
 | 2026-12-02 | axe (`e2e/a11y.spec.ts`) | 0 violazioni critical/serious su 10 schermate |
+| 2026-12-02 | `npm run content:report` | 432 item; 0 celle sotto la soglia di 3; 53 concetti non esercitati; report versionato |
+| 2026-12-02 | `npx tsc -b --force` | pulito, dopo `DID-001` |
+| 2026-12-02 | `npm test` | 127/127 (4 nuovi sulla copertura) |
+| 2026-12-02 | `npx playwright test` | 9/9 |
 
 ## Deviazioni dal piano
 
@@ -77,6 +81,8 @@ Aggiornata al **2 dicembre 2026**, dopo la release 1.5.1. Stati: In attesa · Pi
 - `DOC-001` è stato deciso dall'agente su mandato esplicito del titolare («non chiedere»): MIT per il codice, vincolo non commerciale invariato per i pittogrammi. La scelta è reversibile sostituendo `LICENSE`.
 - `DIST-001` e `DIST-002` sono scritti ma non ancora eseguiti: la prima esecuzione avviene con il tag `v1.5.0`.
 - `A11Y-002` è verificato solo per compilazione e test: nessuna ispezione visiva con strumenti.
+- `DID-001` ha richiesto 72 item nuovi (`src/data/bank-coverage.ts`) per portare ogni modulo attivo a 3 item per livello dichiarato. Restano 10 combinazioni modulo × tipo dichiarate ma senza item (elencate nel report): sono lavoro di contenuti per la sessione successiva, non un requisito della soglia.
+- `DID-001` arriva dopo il tag `v1.5.1`: entra nella release seguente e non nei pacchetti 1.5.1 già preparati.
 - `A11Y-001` ha richiesto correzioni non previste: nomi accessibili privi del testo visibile (WCAG 2.5.3) e due coppie di colori sotto 4,5:1. L'audit misura lo stato d'uso con `prefers-reduced-motion`, perché campionare un fotogramma dell'animazione d'ingresso produceva un falso positivo sul contrasto.
 - `A11Y-001` non include la prova con lettori di schermo reali (NVDA, VoiceOver, TalkBack): resta manuale ed è dichiarata in `ACCESSIBILITA.md`.
 - Il timeout di avvio del server Playwright è passato da 120 a 300 secondi: la copia degli asset della voce neurale su volume ExFAT richiede oltre due minuti.

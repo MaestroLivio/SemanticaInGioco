@@ -8,9 +8,9 @@
     "authorization": "implementazione, test, versionamento e pubblicazione della release",
     "releaseGateMet": true,
     "releasePublished": true,
-    "releaseBlockedBy": "Restano 23 interventi su 43. Il release gate richiede che tutti gli interventi autorizzati siano completati e verificati.",
-    "releaseVersion": "1.5.0",
-    "scope": "Release incrementale 1.5.0 (17 interventi) più A11Y-001, DID-002 e ADP-001 completati dopo la release: 20 su 43 verificati, 23 dichiarati aperti."
+    "releaseBlockedBy": "Restano 21 interventi su 43. Il release gate richiede che tutti gli interventi autorizzati siano completati e verificati.",
+    "releaseVersion": "1.5.1",
+    "scope": "Release 1.5.1 preparata con A11Y-001, A11Y-003, DID-002 e ADP-001; DID-001 è successivo al tag e va nella release seguente: 22 su 43 verificati, 21 dichiarati aperti."
   },
   "statusLegend": {
     "done": "implementato e verificato",
@@ -71,8 +71,8 @@
     },
     {
       "id": "DID-001",
-      "status": "pending",
-      "note": ""
+      "status": "done",
+      "note": "`npm run content:report` scrive CONTENT_COVERAGE.md (matrice modulo × livello, tipi, buchi, concetti non esercitati); 72 item nuovi portano la banca a 432 con 0 celle sotto la soglia di 3; coverage.test.ts blocca le regressioni. Restano 10 combinazioni modulo × tipo senza item, elencate nel report."
     },
     {
       "id": "DID-002",

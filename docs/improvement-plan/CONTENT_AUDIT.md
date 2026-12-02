@@ -24,16 +24,19 @@
 - La fascia d'età è dichiarata per profilo ma le storie riportano `ageBand` testuale: se un adulto cambia la fascia, il filtro storie non si adegua automaticamente.
 - Le etichette di stato (`in-apprendimento`, `in-consolidamento`) sono corrette ma gergali per un genitore: la dashboard le usa senza glossario in linea.
 
-## 3. Copertura della banca (analisi statica)
+## 3. Copertura della banca (misurata)
 
-**[S]** La banca è distribuita su `bank-core` (moduli 1–10 + extra) e `bank-advanced` (11–18). I moduli 19 (mappe) e 20 (storie) non hanno item di banca per scelta progettuale: si svolgono nelle sezioni dedicate. Ne segue che:
+La banca è distribuita su `bank-core` (moduli 1–10 + extra), `bank-advanced` (11–18) e `bank-coverage` (riempimento dei buchi). I moduli 19 (mappe) e 20 (storie) non hanno item di banca per scelta progettuale: si svolgono nelle sezioni dedicate.
 
-- il numero medio di item per modulo attivo è ~20, ma la distribuzione non è uniforme;
-- i livelli 5–6 sono rappresentati meno dei livelli 2–4;
-- i tipi `open-describe`, `sentence-build`, `spatial-place` hanno meno occorrenze dei tipi a scelta;
-- i concetti con `difficulty: 5` e `familiarity: 1` compaiono raramente, quindi la coda difficile del lessico è poco esercitata.
+Il conteggio non è più stimato: `npm run content:report` genera `docs/improvement-plan/CONTENT_COVERAGE.md` con la matrice modulo × livello, i tipi, i buchi e i concetti scoperti. Stato al 2 dicembre 2026:
 
-Questa è una **stima da verificare con un conteggio automatico** (proposta `DID-001`, che include lo script di copertura come criterio di accettazione). Non va presentata come dato finché lo script non esiste.
+- **432 item** validati, 0 scartati;
+- **0 celle** sotto la soglia di 3 item per modulo attivo × livello dichiarato;
+- **53 concetti** del lessico mai esercitati e 76 con un solo item;
+- **nessun concetto della coda difficile** (difficoltà ≥ 5, familiarità ≤ 2) resta senza item;
+- **10 combinazioni modulo × tipo** dichiarate nei moduli ma ancora senza item (`content:report`, sezione «Tipi dichiarati e assenti»): `m1` multi-select, `m7` choose-image, `m8` choose-image/multi-select, `m9` choose-image/choose-label, `m10` choose-image, `m12` choose-image, `m13` choose-label/open-recall, `m16` choose-image, `m17` choose-label, `m18` choose-image.
+
+La gradualità ora è verificabile: il test `src/data/coverage.test.ts` fallisce se un modulo attivo scende sotto la soglia in un livello dichiarato, e la sezione su cui non c'è ancora copertura piena è quella dei tipi, non dei livelli.
 
 ## 4. Qualità pedagogica degli item
 

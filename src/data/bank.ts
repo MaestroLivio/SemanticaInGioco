@@ -2,6 +2,7 @@ import type { Exercise } from '../engine/exercise'
 import { validateExercise, type ExerciseIssue } from '../engine/validate'
 import { buildBankPart1 } from './bank-core'
 import { buildBankPart2 } from './bank-advanced'
+import { buildBankCoveragePart } from './bank-coverage'
 
 /**
  * Banca curata: item definiti a mano, con distrattori selezionati da regole
@@ -9,7 +10,7 @@ import { buildBankPart2 } from './bank-advanced'
  * esclusi e segnalati (mai mostrati al bambino).
  */
 function assemble(): { valid: Exercise[]; rejected: ExerciseIssue[] } {
-  const all = [...buildBankPart1(), ...buildBankPart2()]
+  const all = [...buildBankPart1(), ...buildBankPart2(), ...buildBankCoveragePart()]
   const valid: Exercise[] = []
   const rejected: ExerciseIssue[] = []
   const seen = new Set<string>()

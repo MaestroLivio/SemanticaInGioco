@@ -72,7 +72,7 @@
         "DID-001",
         "ADP-001"
       ],
-      "status": "partial",
+      "status": "done",
       "exitCriteria": [
         "transfer registrato e visibile",
         "scala di aiuti a 7 posizioni (0-6) configurabile",
@@ -82,8 +82,10 @@
       "completedItems": [
         "DID-003",
         "DID-002",
+        "DID-001",
         "ADP-001"
-      ]
+      ],
+      "completedAt": "2026-12-02"
     },
     {
       "id": "M3",

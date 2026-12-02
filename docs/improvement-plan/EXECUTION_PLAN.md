@@ -9,14 +9,14 @@ Selezione: **tutti i 43** (1 dicembre 2026). Baseline `89b8228`, versione 1.4.0.
 | M0 — Fondamenta di accessibilità | `BUG-001`, `BUG-002`, `BUG-004`, `BUG-005` | **completata e verificata** |
 | M0b — Presidio e2e | `BUG-003` (selettori, `testIgnore`, porta dedicata, CI) | **completata e verificata** |
 | M1 — Verifica e strumenti di qualità | `A11Y-001`, `A11Y-002`, `A11Y-003`, `BUG-007` fatti | **completata e verificata** |
-| M2 — Ciclo didattico | `DID-003`, `DID-002`, `ADP-001` fatti; `DID-001` aperto | quasi completa |
+| M2 — Ciclo didattico | `DID-003`, `DID-002`, `DID-001`, `ADP-001` | **completata e verificata** |
 | M3 — Docente e dati | `UX-001` fatto; `TCH-001`, `TCH-002`, `DID-004` aperti | parziale |
 | M4 — Contenuti e architettura | `DID-005`, `ARCH-001`, `ARCH-002`, `ADP-002` | da iniziare |
 | M5 — Piattaforma | `UX-008` fatto; `UX-009`, `UX-002`, `UX-005`–`UX-007`, `UX-010`, `BUG-006` aperti | parziale |
 | M6 — Distribuzione e privacy | `DIST-002`, `DIST-001`, `PRIV-001`, `SEC-001`, `DOC-001`, `DOC-003` | **completata** |
 | M7 — Estensioni | `TCH-003`, `TCH-004`, `GAM-001`, `GAM-002`, `GFX-002`, `PERF-001`, `AI-001`, `AI-002` | da iniziare |
 
-**21 interventi su 43 completati e verificati.** La **1.5.1** è preparata (tag `v1.5.1` in locale, in attesa di push) e porta in release `A11Y-001`, `A11Y-003`, `DID-002`, `ADP-001` e la correzione dei pacchetti desktop. I 22 restanti restano nel backlog.
+**22 interventi su 43 completati e verificati.** La **1.5.1** è preparata (tag `v1.5.1` in locale, in attesa di push) e porta in release `A11Y-001`, `A11Y-003`, `DID-002`, `ADP-001` e la correzione dei pacchetti desktop. `DID-001` è arrivato dopo il tag e sarà nella release successiva. I 21 restanti restano nel backlog.
 
 ## 2. Ordine e dipendenze
 
@@ -73,9 +73,9 @@ I pacchetti sono prodotti dalla CI al tag `v1.5.0`; non sono firmati né notariz
 
 ## 6. Prossima sessione: primi tre passi
 
-1. `A11Y-003`: una sola regione live per schermata, con annuncio sintetico e throttling.
-2. `DID-001`: report ripetibile di copertura della banca (concetto × tipo × livello) prima di ampliare i contenuti.
-3. `DID-004` e `TCH-001`: grafo dei prerequisiti e report operativo stampabile, che condividono i dati delle osservazioni.
+1. `DID-004`: grafo dei prerequisiti, a partire dai concetti scoperti elencati in `CONTENT_COVERAGE.md`.
+2. `TCH-001`: report operativo stampabile, che condivide i dati delle osservazioni con `DID-004`.
+3. `TCH-002` e `ARCH-001`: confronto tra periodi e schema runtime dei contenuti, ora che la copertura è misurata.
 
 ## 7. Come riprendere
 
