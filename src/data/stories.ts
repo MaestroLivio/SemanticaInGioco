@@ -1,5 +1,6 @@
 import type { Level, Story } from '../engine/types'
 import { conceptsForOption } from './story-images'
+import { shuffle } from '../engine/generator'
 
 // 20 microstorie illustrate. Ogni storia ha pannelli con parole chiave,
 // domande esplicite e inferenziali e parole da riutilizzare.
@@ -24,10 +25,12 @@ function s(
     ageBand,
     panels: panels.map(([text, conceptIds]) => ({ text, conceptIds })),
     keyWords: [...new Set(panels.flatMap(([, ids]) => ids))],
-    questions: questions.map((q) => ({
+    questions: questions.map((q, index) => ({
       text: q.text,
       kind: q.kind,
-      options: q.options.map(([label, correct]) => ({ label, correct, conceptIds: conceptsForOption(label) })),
+      options: shuffle(q.options, `${id}:${index}`).map(([label, correct]) => ({
+        label, correct, conceptIds: conceptsForOption(label),
+      })),
       explanation: q.explanation,
     })),
     reuse,

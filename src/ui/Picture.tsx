@@ -55,9 +55,9 @@ export function Picture({
     <>
       <span className="picture__frame">
         {src ? <img src={src} alt={alt} loading="lazy" draggable={false} /> : <span className="picture__missing">Immagine non disponibile</span>}
-        {selected && (
+        {selected && state === 'neutral' && (
           <span className="picture__marker" aria-hidden="true">
-            ✓
+            •
           </span>
         )}
         {state === 'correct' && (

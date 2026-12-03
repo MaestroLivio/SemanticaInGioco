@@ -92,7 +92,7 @@ export function Maps({ mapId, onNavigate }: { mapId?: string; onNavigate: Naviga
                     key={node.conceptId}
                     type="button"
                     className={`map-node ${focusNode === node.conceptId ? 'is-active' : ''}`}
-                    style={{ left: `${x}%`, top: `${y}%` }}
+                    style={{ '--node-x': `${x}%`, '--node-y': `${y}%` } as React.CSSProperties}
                     onClick={() => {
                       speak(`${concept.lemma}: ${RELATION_LABELS[node.relation]} ${center.lemma}`, {
                         rate: activeProfile?.ttsRate,

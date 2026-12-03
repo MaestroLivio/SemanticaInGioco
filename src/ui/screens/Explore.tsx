@@ -83,7 +83,7 @@ export function Explore({ envId, onNavigate }: { envId?: EnvironmentId; onNaviga
               key={hotspot.conceptId}
               type="button"
               className="hotspot"
-              style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%` }}
+              style={{ '--hotspot-x': `${hotspot.x}%`, '--hotspot-y': `${hotspot.y}%` } as React.CSSProperties}
               onClick={() => {
                 speak(`${item.lemma}. ${item.definition}`, {
                   rate: activeProfile?.ttsRate,

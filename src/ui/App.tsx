@@ -25,27 +25,37 @@ export function App() {
   const { activeProfile, global, ready, storageError } = useStore()
   const { t, htmlLang } = useI18n()
   const [route, setRoute] = useState<Route>({ name: 'home' })
+  const [sessionRun, setSessionRun] = useState(0)
   const restored = useRef(false)
   const [pinPrompt, setPinPrompt] = useState(false)
   const [pinValue, setPinValue] = useState('')
   const [pinError, setPinError] = useState<string | null>(null)
-  const [showCaa, setShowCaa] = useState(false)
-  const [caaWord, setCaaWord] = useState<string | undefined>(undefined)
+  const showCaa = route.name === 'session' || route.name === 'stories' || route.name === 'explore'
+  const mainRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, behavior: 'instant' })
+  }, [route, sessionRun])
+
+  const askForPin = useCallback(() => {
+    setPinValue('')
+    setPinError(null)
+    setPinPrompt(true)
+  }, [])
 
   const navigate = useCallback<Navigate>((next) => {
     if (next.name === 'teacher' && global.adultPin) {
-      setPinPrompt(true)
-      setPinError(null)
-      setPinValue('')
+      askForPin()
       return
     }
+    if (next.name === 'session') setSessionRun((run) => run + 1)
     setRoute(next)
     // La cronologia segue la schermata: indietro e avanti funzionano come
     // ci si aspetta, e ricaricare riapre la stessa vista.
     const hash = routeToHash(next)
     if (window.location.hash !== hash) window.history.pushState(null, '', hash)
     window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [global.adultPin])
+  }, [askForPin, global.adultPin])
 
   // Ripristino una sola volta, quando profilo e impostazioni sono pronti.
   useEffect(() => {
@@ -54,12 +64,12 @@ export function App() {
     const parsed = routeFromHash(window.location.hash)
     if (!parsed || parsed.name === 'home') return
     if (parsed.name === 'teacher' && global.adultPin) {
-      setPinPrompt(true)
+      askForPin()
       return
     }
     if (parsed.name === 'child' && !activeProfile) return
     setRoute(parsed)
-  }, [ready, activeProfile, global.adultPin])
+  }, [ready, activeProfile, askForPin, global.adultPin])
 
   // Tasto indietro/avanti del browser.
   useEffect(() => {
@@ -70,7 +80,7 @@ export function App() {
         return
       }
       if (parsed.name === 'teacher' && global.adultPin) {
-        setPinPrompt(true)
+        askForPin()
         return
       }
       if (parsed.name === 'child' && !activeProfile) {
@@ -81,12 +91,7 @@ export function App() {
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
-  }, [activeProfile, global.adultPin])
-
-  // La barra CAA è disponibile durante l'esercizio, come richiesto.
-  useEffect(() => {
-    setShowCaa(route.name === 'session' || route.name === 'stories' || route.name === 'explore')
-  }, [route.name])
+  }, [activeProfile, askForPin, global.adultPin])
 
   // Un aggiornamento pronto non deve chiudere l'app a metà di una sessione.
   useEffect(() => {
@@ -144,12 +149,12 @@ export function App() {
     if (activeProfile?.reducedMotion) classes.push('is-reduced-motion')
     if (activeProfile?.visualMode === 'essenziale') classes.push('is-essential')
     if (activeProfile?.scanMode) classes.push('is-scan')
-    // La sessione occupa esattamente lo schermo: niente scorrimento mentre il
-    // bambino lavora, né su telefono né su tablet.
+    // La sessione usa una cornice compatta con scorrimento per contenuti lunghi.
     if (route.name === 'session') classes.push('is-session')
+    if (showCaa) classes.push('has-caa')
     if (route.name === 'session' && activeProfile?.essentialSession) classes.push('is-light-session')
     return classes.join(' ')
-  }, [activeProfile, route.name])
+  }, [activeProfile, route.name, showCaa])
 
   if (!ready) {
     return (
@@ -172,7 +177,10 @@ export function App() {
 
   return (
     <div className={rootClass}>
-      <a className="skip-link" href="#main">
+      <a className="skip-link" href="#main" onClick={(event) => {
+        event.preventDefault()
+        mainRef.current?.focus()
+      }}>
         {t('app.skipLink')}
       </a>
       <header className="app-header">
@@ -226,7 +234,7 @@ export function App() {
         </div>
       )}
 
-      <main id="main" className="app-main">
+      <main id="main" className="app-main" ref={mainRef} tabIndex={-1}>
         <Suspense
           fallback={
             <div className="page page--loading" role="status" aria-live="polite">
@@ -240,20 +248,20 @@ export function App() {
           {route.name === 'child' && <ChildHome onNavigate={navigate} />}
           {route.name === 'session' && (
             <SessionScreen
+              key={sessionRun}
               request={route.request}
               label={route.label}
               fixed={route.exercises}
               onExit={() => navigate({ name: 'child' })}
-              onRestart={() => navigate({ name: 'session', request: route.request, label: route.label })}
+              onRestart={() => navigate(route)}
               onNavigate={navigate}
-              onCurrentWord={setCaaWord}
             />
           )}
           {route.name === 'teacher' && <Teacher onNavigate={navigate} />}
-          {route.name === 'explore' && <Explore envId={route.envId} onNavigate={navigate} />}
+          {route.name === 'explore' && <Explore key={route.envId} envId={route.envId} onNavigate={navigate} />}
           {route.name === 'atlas' && <Atlas onNavigate={navigate} />}
-          {route.name === 'stories' && <Stories storyId={route.storyId} onNavigate={navigate} />}
-          {route.name === 'maps' && <Maps mapId={route.mapId} onNavigate={navigate} />}
+          {route.name === 'stories' && <Stories key={route.storyId} storyId={route.storyId} onNavigate={navigate} />}
+          {route.name === 'maps' && <Maps key={route.mapId} mapId={route.mapId} onNavigate={navigate} />}
           {route.name === 'settings' && <Settings onNavigate={navigate} />}
           {route.name === 'about' && <About onNavigate={navigate} />}
         </Suspense>
@@ -261,7 +269,7 @@ export function App() {
 
       {showCaa && (
         <CommunicationBar
-          currentWord={caaWord}
+          key={route.name === 'session' ? `session-${sessionRun}` : routeToHash(route)}
           rate={activeProfile?.ttsRate}
           volume={activeProfile?.ttsVolume}
           showLabels={activeProfile ? activeProfile.showText : true}

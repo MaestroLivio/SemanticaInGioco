@@ -368,13 +368,23 @@ export function Modal({
     if (!open) return
     restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const node = ref.current
+    const backdrop = node?.parentElement
+    const viewport = window.visualViewport
+    const fitViewport = () => {
+      if (!backdrop || !viewport) return
+      backdrop.style.setProperty('--dialog-top', `${viewport.offsetTop}px`)
+      backdrop.style.setProperty('--dialog-height', `${viewport.height}px`)
+    }
+    fitViewport()
+    viewport?.addEventListener('resize', fitViewport)
+    viewport?.addEventListener('scroll', fitViewport)
     const focusables = () =>
       Array.from(
         node?.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ) ?? [],
       ).filter((element) => element.offsetParent !== null)
-    ;(focusables()[0] ?? node)?.focus()
+    if (!node?.contains(document.activeElement)) (focusables()[0] ?? node)?.focus()
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation()
@@ -399,6 +409,8 @@ export function Modal({
     }
     document.addEventListener('keydown', onKey)
     return () => {
+      viewport?.removeEventListener('resize', fitViewport)
+      viewport?.removeEventListener('scroll', fitViewport)
       document.removeEventListener('keydown', onKey)
       restoreRef.current?.focus?.()
       restoreRef.current = null
@@ -445,6 +457,8 @@ export function useScan(enabled: boolean, count: number, onActivate: (index: num
       setIndex((prev) => (prev + 1) % count)
     }, intervalMs)
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat || document.querySelector('[aria-modal="true"]')) return
+      if (e.target instanceof HTMLElement && e.target.closest('button, input, select, textarea, a, summary')) return
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault()
         activateRef.current(indexRef.current)

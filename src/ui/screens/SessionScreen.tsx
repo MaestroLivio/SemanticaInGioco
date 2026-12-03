@@ -49,7 +49,6 @@ export function SessionScreen({
   onExit,
   onRestart,
   onNavigate,
-  onCurrentWord,
 }: {
   request: SessionRequest
   label?: string
@@ -58,7 +57,6 @@ export function SessionScreen({
   onExit: () => void
   onRestart: () => void
   onNavigate: Navigate
-  onCurrentWord?: (word?: string) => void
 }) {
   const { activeProfile, stats, customConcepts, customExercises, saveSession } = useStore()
   const [result, setResult] = useState<PlaylistResult | null>(null)
@@ -169,7 +167,7 @@ export function SessionScreen({
   return (
     <div className="page page--session">
       <div className="session-banner">
-        <span className="session-banner__label">{label ?? 'Sessione'}</span>
+        <span className="session-banner__label">{fixed?.length && request.mode === 'nuovi' ? 'Mini-lezione' : label ?? 'Sessione'}</span>
         <span className="muted">
           {exercises.length} attività · livello {request.level} · modalità {request.mode}
         </span>
@@ -180,8 +178,8 @@ export function SessionScreen({
         <div className="adult-guide__body">
           <p>
             La sessione segue quattro momenti: <strong>riscaldamento</strong> con una parola nota,{' '}
-            <strong>dimostrazione</strong> in cui il ragionamento è esplicito, <strong>pratica guidata</strong> con aiuti
-            disponibili e <strong>pratica autonoma</strong> senza riduzione automatica delle alternative. Chiude un
+            <strong>dimostrazione</strong> disponibile con «Mostra l’esempio», <strong>pratica guidata</strong> con aiuti
+            su richiesta e <strong>pratica autonoma</strong>. Chiude un
             compito da svolgere senza dispositivo.
           </p>
           {guidedModules.map((module) => (
@@ -216,7 +214,6 @@ export function SessionScreen({
         initialResult={resume?.result}
         onComplete={finish}
         onExit={onExit}
-        onCurrentWord={onCurrentWord}
         onSuspend={(partial, index) =>
           saveResume({
             profileId: activeProfile.id,

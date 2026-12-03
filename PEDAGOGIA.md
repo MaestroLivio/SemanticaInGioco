@@ -37,8 +37,8 @@ ragione didattica.
 | Fase | Che cosa vede il bambino | Che cosa fa l'adulto | Perché |
 |---|---|---|---|
 | **Riscaldamento** | «Cominciamo con una parola che conosci già» | Osserva come entra nel compito | Attivazione e successo iniziale: riduce l'ansia da prestazione e riporta l'attenzione sul compito |
-| **Guardiamo insieme** | La risposta è visibile, il ragionamento è scritto e ascoltabile | Verbalizza i passaggi, non anticipa la risposta | Esempio svolto: prima si mostra la procedura, poi si chiede di eseguirla |
-| **Proviamo insieme** | Indizi disponibili, un distrattore può essere tolto | Dà tempo, ripete la consegna, non corregge la pronuncia | Pratica guidata: si costruisce la procedura con l'aiuto |
+| **Guardiamo insieme** | «Mostra l’esempio» apre il ragionamento scritto e ascoltabile con la soluzione | Apre il modello quando vuole dimostrare la procedura | L’esempio svolto è distinto dal nuovo tentativo |
+| **Proviamo insieme** | Indizi disponibili su richiesta | Dà tempo, ripete la consegna, non corregge la pronuncia | Pratica guidata: si costruisce la procedura con l'aiuto |
 | **Provi tu** | Nessuna riduzione automatica delle alternative, nessun timer | Osserva e registra l'autonomia | Pratica autonoma: è qui che si vede che cosa il bambino sa fare da solo |
 | **Chiusura** | Parole incontrate e un compito da fare senza dispositivo | Sceglie il compito adatto alla giornata | Transfer: la parola serve se serve nella vita |
 
@@ -70,11 +70,9 @@ relazione reale fra i due concetti. È il principio dell'**analisi contrastiva**
 la differenza fra due parole vicine insegna più della ripetizione della parola
 giusta.
 
-Dopo il primo errore l'aiuto non è sempre lo stesso: dipende dal **tipo di
-confusione**. Se il bambino ha scelto una parola dello stesso gruppo, il primo
-passo è un indizio che fa confrontare; se ha scelto una parola collegata ma
-diversa, il primo passo è la strategia del legame; se ha frainteso la consegna,
-si rilegge la richiesta.
+Dopo una risposta inviata, il feedback spiega il confronto. Gli aiuti
+successivi si aprono con «Aiuto» o «Mostrami un altro indizio»; la strategia
+può tener conto del tipo di confusione osservato.
 
 La scala degli aiuti ha **sei passi** oltre all'assenza di aiuto:
 
@@ -85,16 +83,14 @@ La scala degli aiuti ha **sei passi** oltre all'assenza di aiuto:
 5. **caso simile** (un concetto dello stesso gruppo, per analogia);
 6. **guida completa** (il ragionamento e la soluzione).
 
-La soluzione compare solo nell'ultimo passo. L'adulto può limitare il numero di
+Nella scala la soluzione compare nell'ultimo passo. L'adulto può limitare il numero di
 passi nel profilo (1–6): la scala non deve diventare essa stessa un carico.
 Ogni passo ha un testo ascoltabile e un'etichetta che dice all'adulto che tipo
 di aiuto è. Nella pratica autonoma gli aiuti restano disponibili su richiesta,
 ma non vengono imposti.
 
-Gli aiuti non vengono mai negati. Nella pratica autonoma, però, l'app **non
-toglie più automaticamente un distrattore**: togliere alternative è una
-scaffolding che va scomparso, altrimenti il bambino non affronta mai la scelta
-completa.
+L’app non toglie distrattori in seguito a un errore: al nuovo tentativo il
+bambino ritrova le stesse alternative.
 
 ---
 

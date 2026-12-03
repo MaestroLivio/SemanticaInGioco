@@ -1213,7 +1213,8 @@ function ExerciseEditorTab({ onNavigate }: { onNavigate: Navigate }) {
                           mode: 'misto',
                           targetConceptIds: record.exercise.conceptIds,
                         },
-                        label: record.exercise.prompt,
+                        label: 'Anteprima esercizio',
+                        exercises: [record.exercise],
                       })
                     }
                   >

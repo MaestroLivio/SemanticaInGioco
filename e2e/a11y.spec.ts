@@ -118,6 +118,7 @@ test('una sola regione live annuncia la risposta nella storia', async ({ page })
 
   await page.locator('.story-option').first().click()
 
+  await page.locator('.question').first().getByRole('button', { name: 'Conferma la risposta' }).click()
   const announcements = page.locator('[aria-live]:not(:empty)')
   await expect(announcements).toHaveCount(1)
   await expect(announcements).toContainText('Risposte date: 1 su')

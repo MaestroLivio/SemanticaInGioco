@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ExOption, Exercise } from '../../engine/exercise'
 import {
   categorizeCorrect,
@@ -6,7 +6,7 @@ import {
   matchingPairsCorrect,
   orderedCorrect,
 } from '../../engine/exercise'
-import { phonologicalCue, recallCueLadder, describeSlots } from '../../engine/generator'
+import { describeSlots, shuffle } from '../../engine/generator'
 import {
   PHASES,
   analyseCategorize,
@@ -14,10 +14,8 @@ import {
   analysePair,
   analyseSelection,
   errorFamilyOf,
-  firstHintForError,
   hintStep,
   HINT_MAX,
-  scaffoldsFor,
   workedExample,
   type ErrorAnalysis,
   type SessionPhase,
@@ -27,7 +25,7 @@ import type { ChildProfile } from '../../state/profile'
 import { useStore } from '../../state/store'
 import { speak, stopSpeaking } from '../../state/speech'
 import { Btn, Feedback, Progress, SpeakButton, SpeakInline, useAutoSpeak, useScan } from '../components'
-import { useAnnounce } from '../announcer'
+import { useAnnounce, useClearAnnouncement } from '../announcer'
 import { Picture } from '../Picture'
 import { Confetti } from '../Confetti'
 import type { Resolved } from './types'
@@ -44,20 +42,26 @@ interface ExerciseViewProps {
   phase?: SessionPhase
 }
 
-function visibleOptions(exercise: Exercise, hidden: string[], max: number): ExOption[] {
+const spatialDescriptions: Record<string, string> = {
+  dentro: 'L’oggetto è racchiuso nel contorno del riferimento',
+  sopra: 'L’oggetto è più in alto del riferimento',
+  sotto: 'L’oggetto è più in basso del riferimento',
+  davanti: 'L’oggetto copre in parte il riferimento',
+  dietro: 'Il riferimento copre in parte l’oggetto',
+  accanto: 'L’oggetto è di lato, alla stessa altezza del riferimento',
+}
+
+function visibleOptions(exercise: Exercise, max: number): ExOption[] {
   const options = exercise.options ?? []
-  const filtered = options.filter((o) => !hidden.includes(o.id))
-  const correct = new Set(exercise.correct)
-  const kept: ExOption[] = []
-  for (const option of filtered) {
-    if (correct.has(option.id) || kept.length < max) kept.push(option)
-  }
-  return kept
+  if (options.length <= max) return options
+  const correct = options.filter((option) => exercise.correct.includes(option.id))
+  const others = options.filter((option) => !exercise.correct.includes(option.id))
+  return shuffle([...correct, ...others.slice(0, max - correct.length)], `${exercise.id}:reduced`)
 }
 
 export function ExerciseView({ exercise, profile, index, total, onResolved, onSkip, onExit, phase }: ExerciseViewProps) {
-  const scaffolds = scaffoldsFor(phase ?? 'pratica-guidata')
   const { recordAttempt } = useStore()
+  const promptId = useId()
   const [selected, setSelected] = useState<string[]>([])
   const [mapping, setMapping] = useState<Record<string, string>>({})
   const [pendingLeft, setPendingLeft] = useState<string | null>(null)
@@ -66,11 +70,10 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
   const [activeItem, setActiveItem] = useState<string | null>(null)
   const [slots, setSlots] = useState<Record<number, { choice: string; accepted?: boolean }>>({})
   const [placedZone, setPlacedZone] = useState<string | null>(null)
-  const [hint, setHint] = useState(phase === 'modellamento' ? 1 : 0)
-  const [hidden, setHidden] = useState<string[]>([])
+  const [hint, setHint] = useState(0)
   const [outcome, setOutcome] = useState<'correct' | 'retry' | null>(null)
   const [tries, setTries] = useState(0)
-  const [showModel, setShowModel] = useState(phase === 'modellamento')
+  const [showModel, setShowModel] = useState(false)
   const [analysis, setAnalysis] = useState<ErrorAnalysis | null>(null)
   const model = useMemo(() => workedExample(exercise), [exercise])
   // La scala di aiuti ha un limite scelto dall'adulto: il passo è sempre uno
@@ -82,10 +85,11 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
   const attemptsRef = useRef(0)
 
   const target = exercise.targetConceptId ? getConcept(exercise.targetConceptId) : undefined
-  const promptText = `${exercise.prompt}${exercise.criterion ? ` Criterio: ${exercise.criterion}.` : ''}`
+  const promptText = exercise.prompt
   const speechRate = profile.ttsRate
   const speechVolume = profile.ttsVolume
   const announce = useAnnounce()
+  const clearAnnouncement = useClearAnnouncement()
 
   useAutoSpeak(promptText, {
     enabled: profile.autoAudio,
@@ -94,7 +98,10 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
     voiceURI: null,
   })
 
-  useEffect(() => () => stopSpeaking(), [])
+  useEffect(() => () => {
+    stopSpeaking()
+    clearAnnouncement()
+  }, [clearAnnouncement])
 
   // Un solo annuncio per esito: feedback, aiuto e analisi non si sovrappongono (A11Y-003).
   useEffect(() => {
@@ -141,18 +148,12 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
     if (profile.autoAudio) speak('Bravo!', { rate: speechRate, volume: speechVolume })
   }
 
-  /**
-   * L'errore produce sempre un'informazione didattica: che cosa hanno in comune
-   * le due cose, in che cosa differiscono, quale indizio riprovare. Mai un
-   * giudizio. Nella pratica autonoma non si tolgono alternative: si toglie
-   * solo la difficoltà di troppo, e solo nella pratica guidata.
-   */
-  const failWith = (next: ErrorAnalysis, options: { record?: boolean } = {}) => {
+  const failWith = (next: ErrorAnalysis) => {
     attemptsRef.current += 1
     setTries((t) => t + 1)
     setAnalysis(next)
     setOutcome('retry')
-    if (options.record !== false && !recorded.current) {
+    if (!recorded.current) {
       record({
         correct: false,
         usedHint: attemptsRef.current > 1 || hint > 0,
@@ -164,17 +165,6 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
     if (profile.autoAudio) {
       speak(`${next.headline}. ${next.explanation}`, { rate: speechRate, volume: speechVolume })
     }
-    if (scaffolds.eliminateDistractors && !hidden.length && (exercise.options?.length ?? 0) > 2) {
-      const wrong = (exercise.options ?? []).filter((o) => !exercise.correct.includes(o.id) && !hidden.includes(o.id))
-      if (wrong.length > 1) setHidden((prev) => [...prev, wrong[0].id])
-    }
-    // Il primo aiuto dipende dal tipo di errore: categoria, relazione e
-    // percezione non si correggono con la stessa domanda (ADP-001).
-    setHint((h) => Math.min(hintMax, Math.max(h, firstHintForError(next.kind))))
-    if (scaffolds.fullModelAfterRetry && attemptsRef.current >= 2) {
-      // La guida completa è l'ultimo passo: non compare prima del quinto.
-      setHint((h) => Math.max(h, Math.min(5, hintMax)))
-    }
   }
 
   const fail = (selectedIds: string[] = []) => failWith(analyseSelection(exercise, selectedIds))
@@ -182,7 +172,6 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
   const showNextHint = () => {
     const next = Math.min(hint + 1, hintMax)
     setHint(next)
-    if (next >= 5) setShowModel(true)
     const step = hintStep(exercise, next, { errorKind: analysis?.kind })
     if (step && profile.autoAudio) {
       speak(`${step.label}. ${step.text}`, { rate: speechRate, volume: speechVolume })
@@ -197,12 +186,13 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
 
   // ---------------- Scelta semplice (immagine / parola / intruso) ----------------
   const options = useMemo(
-    () => visibleOptions(exercise, hidden, Math.max(profile.alternatives, exercise.correct.length)),
-    [exercise, hidden, profile.alternatives],
+    () => visibleOptions(exercise, Math.max(profile.alternatives, exercise.correct.length)),
+    [exercise, profile.alternatives],
   )
+  const singleChoice = ['choose-image', 'choose-label', 'odd-one-out'].includes(exercise.kind)
 
   const scanIndex = useScan(
-    profile.scanMode && (exercise.kind === 'choose-image' || exercise.kind === 'choose-label' || exercise.kind === 'odd-one-out'),
+    profile.scanMode && singleChoice && !outcome,
     options.length,
     (i) => {
       const option = options[i]
@@ -211,7 +201,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
   )
 
   function chooseSingle(optionId: string) {
-    if (outcome === 'correct') return
+    if (outcome) return
     setSelected([optionId])
     if (exercise.correct.includes(optionId)) {
       succeed()
@@ -223,7 +213,9 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
   // ---------------- Rendering per tipo ----------------
   const promptConcept = exercise.conceptIds[0] ? getConcept(exercise.conceptIds[0]) : undefined
   const showLabels = profile.showText && profile.symbolLabels
+  const imageRecognition = exercise.kind === 'choose-image' && exercise.moduleId === 'm1'
   const phaseInfo = phase ? PHASES[phase] : undefined
+  const phaseCue = phase === 'modellamento' ? 'Se vuoi, puoi guardare un esempio prima di provare.' : phaseInfo?.childCue
 
   // Intestazione didattica comune a tutti i tipi: dice in quale fase siamo e
   // perché, prima della consegna. La stessa frase è ascoltabile.
@@ -231,10 +223,10 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
     <div className={`phase-banner phase-banner--${phaseInfo.id}`}>
       <div className="phase-banner__text">
         <span className="phase-banner__label">{phaseInfo.label}</span>
-        <p>{phaseInfo.childCue}</p>
+        <p>{phaseCue}</p>
       </div>
       <SpeakInline
-        text={`${phaseInfo.label}. ${phaseInfo.childCue}`}
+        text={`${phaseInfo.label}. ${phaseCue}`}
         rate={speechRate}
         volume={speechVolume}
         label="Ascolta che cosa facciamo adesso"
@@ -254,9 +246,8 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
     </div>
   )
 
-  // L'esempio svolto è visibile nella fase di dimostrazione, prima delle
-  // alternative; dopo un errore ricompare come modello completo.
-  const modelPanel = showModel || hint >= 5 ? (
+  // Anche nella fase di modellamento la soluzione si apre su richiesta.
+  const modelPanel = showModel ? (
     <div className="worked-example">
       <h3>{model.title}</h3>
       <ol className="worked-example__steps">
@@ -303,7 +294,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
       {tries > 0 && hint >= hintMax && (
         <p className="muted">Siamo all\'ultimo aiuto disponibile per questa attività.</p>
       )}
-      {phase !== 'modellamento' && modelPanel}
+      {modelPanel}
     </div>
   )
 
@@ -311,7 +302,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
     <div className="exercise__footer">
       {/* Un aiuto chiesto prima di rispondere deve essere visibile subito, non
           solo dopo un errore. */}
-      {!outcome && hint > 0 && hintPanel}
+      {!outcome && (hint > 0 || showModel) && hintPanel}
       {outcome === 'correct' && <Confetti />}
       {outcome === 'retry' && (
         <Feedback status="retry">
@@ -345,6 +336,11 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
             <Btn variant="secondary" onClick={showNextHint}>
               Aiuto
             </Btn>
+            {phase === 'modellamento' && !showModel && (
+              <Btn variant="secondary" onClick={() => { setShowModel(true); setHint(Math.max(1, hint)) }}>
+                Mostra l’esempio
+              </Btn>
+            )}
             <Btn variant="ghost" onClick={onSkip}>
               Passa
             </Btn>
@@ -360,7 +356,14 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
           />
         )}
         {outcome === 'retry' && (
-          <Btn variant="secondary" size="lg" onClick={() => setOutcome(null)}>
+          <Btn variant="secondary" size="lg" onClick={() => {
+            setSelected([])
+            setPlacedZone(null)
+            setAnalysis(null)
+            setOutcome(null)
+            stopSpeaking()
+            clearAnnouncement()
+          }}>
             Riprova
           </Btn>
         )}
@@ -371,11 +374,12 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
   // keyboard shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('[aria-modal="true"]')) return
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable], .caa-bar')) return
       if (e.key === 'r' || e.key === 'R') speak(promptText, { rate: speechRate, volume: speechVolume })
       if (e.key === 'h' || e.key === 'H') showNextHint()
       const n = Number(e.key)
-      if (Number.isFinite(n) && n >= 1 && n <= 9) {
+      if (singleChoice && Number.isFinite(n) && n >= 1 && n <= 9) {
         const option = options[n - 1]
         if (option) {
           e.preventDefault()
@@ -389,14 +393,12 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
 
   if (exercise.kind === 'choose-image' || exercise.kind === 'odd-one-out') {
     return (
-      <section className="exercise" aria-labelledby={`ex-${exercise.id}`}>
+      <section className="exercise" aria-labelledby={promptId}>
         {header}
         {phaseBanner}
-        <h2 className="exercise__prompt" id={`ex-${exercise.id}`}>
+        <h2 className="exercise__prompt" id={promptId}>
           {exercise.prompt}
         </h2>
-        {phase === 'modellamento' && modelPanel}
-        {exercise.criterion && <p className="exercise__criterion">Criterio: {exercise.criterion}</p>}
         <div className={`picture-grid picture-grid--${Math.min(options.length, 6)}`}>
           {options.map((option, i) => {
             const concept = option.conceptId ? getConcept(option.conceptId) : undefined
@@ -407,11 +409,11 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
                   src={option.image}
                   alt={concept?.definition ?? option.label ?? 'Immagine'}
                   label={option.label ?? concept?.lemma}
-                  showLabel={showLabels}
+                  showLabel={showLabels && !imageRecognition}
                   size={options.length <= 3 ? 'lg' : 'md'}
                   selected={selected.includes(option.id)}
                   state={
-                    (outcome === 'correct' && isCorrect) || (phase === 'modellamento' && isCorrect)
+                    outcome === 'correct' && isCorrect
                       ? 'correct'
                       : outcome === 'retry' && selected.includes(option.id)
                         ? 'wrong'
@@ -424,10 +426,10 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
                 />
                 <SpeakInline
                   className="picture-item__speak"
-                  text={`${option.label ?? concept?.lemma ?? 'Immagine'}. ${concept?.definition ?? ''}`.trim()}
+                  text={option.label ?? concept?.lemma ?? 'Immagine'}
                   rate={speechRate}
                   volume={speechVolume}
-                  label={`Ascolta ${option.label ?? concept?.lemma ?? 'l\'immagine'}`}
+                  label={`Ascolta l’immagine ${i + 1}`}
                 />
               </div>
             )
@@ -439,67 +441,26 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
   }
 
   if (exercise.kind === 'choose-label') {
-    const labelOptions = exercise.options ?? []
-    const asImages = !profile.showText && labelOptions.every((o) => o.image)
+    const showPromptImage = promptConcept && exercise.moduleId === 'm1'
     return (
-      <section className="exercise" aria-labelledby={`ex-${exercise.id}`}>
+      <section className="exercise" aria-labelledby={promptId}>
         {header}
         {phaseBanner}
-        <h2 className="exercise__prompt" id={`ex-${exercise.id}`}>
+        <h2 className="exercise__prompt" id={promptId}>
           {exercise.prompt}
         </h2>
-        {phase === 'modellamento' && modelPanel}
-        {promptConcept && exercise.moduleId !== 'm7' && exercise.moduleId !== 'm8' && (
+        {showPromptImage && (
           <div className="exercise__prompt-image">
             <Picture
               src={primaryImage(promptConcept)}
-              alt={promptConcept.definition}
-              label={promptConcept.lemma}
-              showLabel={false}
+              alt="Figura da denominare"
               size="hero"
             />
           </div>
         )}
-        {asImages ? (
-          <div className="picture-grid picture-grid--3">
-            {labelOptions
-              .filter((o) => !hidden.includes(o.id))
-              .map((option, i) => {
-                const optionConcept = option.conceptId ? getConcept(option.conceptId) : undefined
-                return (
-                  <div className="picture-item" key={option.id}>
-                    <Picture
-                      src={option.image}
-                      alt={option.label ?? ''}
-                      label={option.label}
-                      showLabel={false}
-                      selected={selected.includes(option.id)}
-                      state={
-                        (outcome === 'correct' || phase === 'modellamento') && exercise.correct.includes(option.id)
-                          ? 'correct'
-                          : outcome === 'retry' && selected.includes(option.id)
-                            ? 'wrong'
-                            : 'neutral'
-                      }
-                      scanned={scanIndex === i}
-                      onClick={() => chooseSingle(option.id)}
-                    />
-                    <SpeakInline
-                      className="picture-item__speak"
-                      text={`${option.label ?? ''}. ${optionConcept?.definition ?? ''}`.trim()}
-                      rate={speechRate}
-                      volume={speechVolume}
-                      label={`Ascolta ${option.label ?? 'la risposta'}`}
-                    />
-                  </div>
-                )
-              })}
-          </div>
-        ) : (
-          <>
           <div className="actions-row">
             <SpeakButton
-              text={labelOptions.map((o) => o.label).filter(Boolean).join('. ')}
+              text={options.map((option, i) => `${i + 1}. ${option.label}`).join('. ')}
               rate={speechRate}
               volume={speechVolume}
               label="Ascolta le risposte possibili"
@@ -507,34 +468,32 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
             />
           </div>
           <div className="label-grid">
-            {labelOptions
-              .filter((o) => !hidden.includes(o.id))
-              .map((option) => {
+            {options.map((option, i) => {
                 const isCorrect = exercise.correct.includes(option.id)
                 return (
+                  <div className="label-choice" key={option.id}>
                   <button
-                    key={option.id}
                     type="button"
-                    className={`label-option ${selected.includes(option.id) ? 'is-selected' : ''} ${
-                      (outcome === 'correct' || phase === 'modellamento') && isCorrect
+                    className={`label-option ${scanIndex === i ? 'is-scanned' : ''} ${selected.includes(option.id) ? 'is-selected' : ''} ${
+                      outcome === 'correct' && isCorrect
                         ? 'is-correct'
                         : outcome === 'retry' && selected.includes(option.id)
                           ? 'is-wrong'
                           : ''
                     }`}
-                    onClick={() => {
-                      chooseSingle(option.id)
-                      if (option.label) speak(option.label, { rate: speechRate, volume: speechVolume })
-                    }}
-                    aria-label={`Risposta: ${option.label}`}
+                    onClick={() => chooseSingle(option.id)}
+                    aria-label={`Risposta ${i + 1}: ${option.label}`}
+                    aria-pressed={selected.includes(option.id)}
                   >
-                    <span className="label-option__text">{option.label}</span>
+                    <span className="label-option__text">{profile.showText ? option.label : i + 1}</span>
                   </button>
+                  {!profile.showText && (
+                    <SpeakInline text={option.label ?? ''} label={`Ascolta la risposta ${i + 1}`} rate={speechRate} volume={speechVolume} />
+                  )}
+                  </div>
                 )
               })}
           </div>
-          </>
-        )}
         {footer}
       </section>
     )
@@ -546,17 +505,15 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
       setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
     }
     return (
-      <section className="exercise" aria-labelledby={`ex-${exercise.id}`}>
+      <section className="exercise" aria-labelledby={promptId}>
         {header}
         {phaseBanner}
-        <h2 className="exercise__prompt" id={`ex-${exercise.id}`}>
+        <h2 className="exercise__prompt" id={promptId}>
           {exercise.prompt}
         </h2>
-        {phase === 'modellamento' && modelPanel}
         <p className="exercise__hint-line">Puoi scegliere più di una risposta, poi tocca “Conferma”.</p>
         <div className="picture-grid picture-grid--4">
           {(exercise.options ?? [])
-            .filter((o) => !hidden.includes(o.id))
             .map((option) => {
               const concept = option.conceptId ? getConcept(option.conceptId) : undefined
               return (
@@ -601,28 +558,24 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
 
   if (exercise.kind === 'pair-match') {
     const pairs = exercise.pairs ?? []
-    const right = pairs.map((p) => p.right)
+    const right = shuffle(pairs.map((pair) => pair.right), `${exercise.id}:right`)
+    if (right.length > 1 && right.every((option, i) => option.id === pairs[i].right.id)) {
+      right.push(right.shift()!)
+    }
     const chooseLeft = (id: string) => setPendingLeft(id)
     const chooseRight = (rightId: string) => {
       if (!pendingLeft) return
       setMapping((prev) => ({ ...prev, [pendingLeft]: rightId }))
       setPendingLeft(null)
-      const expected = pairs.find((p) => p.left.id === pendingLeft)?.right.id
-      if (expected !== rightId) {
-        // L'abbinamento esplorativo non è ancora un tentativo concluso:
-        // mostriamo il feedback subito, ma registriamo l'errore solo alla conferma.
-        failWith(analysePair(exercise, pendingLeft, rightId), { record: false })
-      }
     }
     const all = pairs.length > 0 && pairs.every((p) => mapping[p.left.id])
     return (
-      <section className="exercise" aria-labelledby={`ex-${exercise.id}`}>
+      <section className="exercise" aria-labelledby={promptId}>
         {header}
         {phaseBanner}
-        <h2 className="exercise__prompt" id={`ex-${exercise.id}`}>
+        <h2 className="exercise__prompt" id={promptId}>
           {exercise.prompt}
         </h2>
-        {phase === 'modellamento' && modelPanel}
         <p className="exercise__hint-line">Tocca un'immagine a sinistra, poi la sua compagna a destra.</p>
         <div className="pair-columns">
           <div className="pair-column" role="group" aria-label="Prima colonna">
@@ -658,7 +611,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
           <Btn
             variant="primary"
             size="lg"
-            disabled={!all}
+            disabled={!all || Boolean(outcome)}
             onClick={() => {
               if (matchingPairsCorrect(exercise, mapping)) {
                 succeed()
@@ -681,16 +634,18 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
 
   if (exercise.kind === 'ordering' || exercise.kind === 'sentence-build') {
     const tokens = exercise.kind === 'sentence-build' ? exercise.sentence?.tokens ?? [] : exercise.options ?? []
-    const remaining = tokens.filter((t) => !order.includes(t.id))
     const sequence = exercise.sequence ?? exercise.sentence?.correctOrder ?? []
+    const displayed = tokens.length > 1 && orderedCorrect(exercise, tokens.map((token) => token.id))
+      ? [...tokens.slice(1), tokens[0]]
+      : tokens
+    const remaining = displayed.filter((token) => !order.includes(token.id))
     return (
-      <section className="exercise" aria-labelledby={`ex-${exercise.id}`}>
+      <section className="exercise" aria-labelledby={promptId}>
         {header}
         {phaseBanner}
-        <h2 className="exercise__prompt" id={`ex-${exercise.id}`}>
+        <h2 className="exercise__prompt" id={promptId}>
           {exercise.prompt}
         </h2>
-        {phase === 'modellamento' && modelPanel}
         <div className="sequence" aria-label="Sequenza scelta">
           {order.length === 0 && <span className="sequence__placeholder">Tocca i simboli per metterli in ordine.</span>}
           {order.map((id) => {
@@ -738,7 +693,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
           <Btn
             variant="primary"
             size="lg"
-            disabled={order.length !== sequence.length}
+            disabled={order.length !== sequence.length || Boolean(outcome)}
             onClick={() => {
               if (orderedCorrect(exercise, order)) succeed()
               else failWith(analyseOrder(exercise, order))
@@ -771,13 +726,12 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
       setActiveItem(null)
     }
     return (
-      <section className="exercise" aria-labelledby={`ex-${exercise.id}`}>
+      <section className="exercise" aria-labelledby={promptId}>
         {header}
         {phaseBanner}
-        <h2 className="exercise__prompt" id={`ex-${exercise.id}`}>
+        <h2 className="exercise__prompt" id={promptId}>
           {exercise.prompt}
         </h2>
-        {phase === 'modellamento' && modelPanel}
         <div className="categorize">
           <div className="categorize__items" role="group" aria-label="Elementi da collocare">
             {unplaced.map((item) => (
@@ -810,12 +764,11 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
               >
                 <span className="bin__label">{bin.label}</span>
                 <span className="bin__contents">
-                  {bin.accepts
-                    .filter((id) => placement[id] === bin.id)
-                    .map((id) => {
-                      const option = items.find((i) => i.id === id)
+                  {items
+                    .filter((item) => placement[item.id] === bin.id)
+                    .map((option) => {
                       return (
-                        <span key={id} className="bin__chip">
+                        <span key={option.id} className="bin__chip">
                           {option?.image && <img src={option.image} alt="" />}
                           <span>{option?.label}</span>
                         </span>
@@ -830,7 +783,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
           <Btn
             variant="primary"
             size="lg"
-            disabled={Object.keys(placement).length !== items.length}
+            disabled={Object.keys(placement).length !== items.length || Boolean(outcome)}
             onClick={() => {
               if (categorizeCorrect(exercise, placement)) succeed()
               else failWith(analyseCategorize(exercise, placement, items))
@@ -852,24 +805,19 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
     const ref = scene ? requireConcept(scene.referenceConceptId) : undefined
     const obj = scene ? requireConcept(scene.objectConceptId) : undefined
     return (
-      <section className="exercise" aria-labelledby={`ex-${exercise.id}`}>
+      <section className="exercise" aria-labelledby={promptId}>
         {header}
         {phaseBanner}
-        <h2 className="exercise__prompt" id={`ex-${exercise.id}`}>
+        <h2 className="exercise__prompt" id={promptId}>
           {exercise.prompt}
         </h2>
-        {phase === 'modellamento' && modelPanel}
-        <div className="spatial-scene" role="group" aria-label="Scena da completare">
-          <div className="spatial-scene__reference">
-            {ref && <img src={primaryImage(ref)} alt={ref.definition} />}
-            <span>{ref?.lemma}</span>
-          </div>
-          {scene?.zones.map((zone) => (
+        <div className="spatial-options" role="group" aria-label="Scegli una disposizione">
+          {scene?.zones.map((zone, i) => (
             <button
               key={zone.id}
               type="button"
               className={`spatial-zone ${placedZone === zone.id ? 'is-placed' : ''}`}
-              style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
+              disabled={Boolean(outcome)}
               onClick={() => {
                 setPlacedZone(zone.id)
                 if (zone.id === scene.correctZone) {
@@ -884,11 +832,14 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
                   })
                 }
               }}
-              aria-label={`Posizione ${zone.label}`}
+              aria-label={`Zona ${i + 1}${spatialDescriptions[zone.id] ? `: ${spatialDescriptions[zone.id]}` : ''}`}
               aria-pressed={placedZone === zone.id}
             >
-              {placedZone === zone.id && obj && <img src={primaryImage(obj)} alt={obj.lemma} />}
-              <span className="spatial-zone__label">{zone.label}</span>
+              <span className={`spatial-preview spatial-preview--${zone.id}`} aria-hidden="true">
+                {ref && <img className="spatial-preview__ref" src={primaryImage(ref)} alt="" />}
+                {obj && <img className="spatial-preview__obj" src={primaryImage(obj)} alt="" />}
+              </span>
+              <span className="spatial-zone__label">{i + 1}</span>
             </button>
           ))}
         </div>
@@ -899,35 +850,21 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
 
   if (exercise.kind === 'open-recall') {
     const concept = target ?? (exercise.conceptIds[0] ? requireConcept(exercise.conceptIds[0]) : undefined)
-    const cues = concept ? recallCueLadder(concept) : []
-    const showAlternatives = hint >= 4
+    const showAlternatives = exercise.options?.length && hint >= 4
     return (
-      <section className="exercise" aria-labelledby={`ex-${exercise.id}`}>
+      <section className="exercise" aria-labelledby={promptId}>
         {header}
         {phaseBanner}
-        <h2 className="exercise__prompt" id={`ex-${exercise.id}`}>
+        <h2 className="exercise__prompt" id={promptId}>
           {exercise.prompt}
         </h2>
         {concept && (
           <div className="recall">
-            <Picture src={primaryImage(concept)} alt={concept.definition} label={concept.lemma} size="hero" />
+            <Picture src={primaryImage(concept)} alt="Figura dell’attività" size="hero" />
             <div className="recall__cues">
-              <SpeakButton
-                text={[`${concept.lemma}. ${concept.definition}`, ...cues].join(' ')}
-                rate={speechRate}
-                volume={speechVolume}
-                label="Ascolta la parola e gli indizi"
-              />
-              {hint > 0 && cues.slice(0, Math.min(hint, cues.length)).map((cue, i) => (
-                <p key={i} className="hint-text">
-                  {cue}
-                </p>
-              ))}
-              {hint >= 5 && concept && <p className="hint-text">La parola inizia con: {phonologicalCue(concept)}</p>}
-              {hint >= 6 && <p className="model-text"><strong>Modello:</strong> {concept.lemma}. {concept.definition}</p>}
-              {showAlternatives && concept && (
+              {Boolean(showAlternatives) && (
                 <div className="picture-grid picture-grid--3">
-                  {(exercise.options ?? []).map((option) => (
+                  {shuffle(exercise.options ?? [], `${exercise.id}:recall`).map((option) => (
                     <Picture
                       key={option.id}
                       src={option.image}
@@ -937,8 +874,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
                       size="sm"
                       onClick={() => {
                         if (option.conceptId === concept.id) {
-                          setHint((h) => Math.max(6, h))
-                          succeed(Math.max(5, hint))
+                          succeed()
                         } else {
                           fail([option.id])
                         }
@@ -954,13 +890,13 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
           <p className="exercise__hint-line">
             Hai trovato la parola? Puoi rispondere parlando, con un gesto o con i simboli. L'adulto o il bambino scelgono:
           </p>
-          <Btn variant="primary" size="lg" onClick={() => succeed(hint)}>
-            L'ho detto da solo
+          <Btn variant="primary" size="lg" disabled={Boolean(outcome)} onClick={() => succeed(hint)}>
+            Risposta autonoma
           </Btn>
-          <Btn variant="secondary" size="lg" onClick={() => { setHint((h) => Math.max(2, h)); succeed(2) }}>
+          <Btn variant="secondary" size="lg" disabled={Boolean(outcome)} onClick={() => { setHint((h) => Math.max(2, h)); succeed(Math.max(2, hint)) }}>
             Con un aiuto
           </Btn>
-          <Btn variant="ghost" size="lg" onClick={() => { showNextHint(); setOutcome('retry') }}>
+          <Btn variant="ghost" size="lg" disabled={Boolean(outcome)} onClick={() => setOutcome('retry')}>
             Non ancora
           </Btn>
         </div>
@@ -971,24 +907,24 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
 
   // ---------------- open-describe ----------------
   const slotsData = exercise.describe?.length ? exercise.describe : target ? describeSlots(target) : []
-  const acceptedCount = Object.values(slots).filter((s) => s.accepted).length
+  const accepted = (index: number) => slots[index]?.accepted || slotsData[index].correct.includes(slots[index]?.choice ?? '')
+  const acceptedCount = slotsData.filter((_, index) => accepted(index)).length
   return (
-    <section className="exercise" aria-labelledby={`ex-${exercise.id}`}>
+    <section className="exercise" aria-labelledby={promptId}>
       {header}
       {phaseBanner}
-      <h2 className="exercise__prompt" id={`ex-${exercise.id}`}>
+      <h2 className="exercise__prompt" id={promptId}>
         {exercise.prompt}
       </h2>
       <div className="describe">
         {target && (
           <div className="describe__object">
-            <Picture src={primaryImage(target)} alt={target.definition} label={target.lemma} size="hero" showLabel={profile.showText} />
-            <p>{target.definition}</p>
+            <Picture src={primaryImage(target)} alt={target.lemma} label={target.lemma} size="hero" showLabel={profile.showText} />
             <SpeakButton
-              text={`${target.lemma}. ${target.definition}. ${slotsData.map((slot) => slot.question).join(' ')}`}
+              text={slotsData.map((slot) => slot.question).join(' ')}
               rate={speechRate}
               volume={speechVolume}
-              label="Ascolta la descrizione e le domande"
+              label="Ascolta le domande"
               size="sm"
             />
           </div>
@@ -997,23 +933,22 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
           {slotsData.map((slot, slotIndex) => {
             const state = slots[slotIndex]
             return (
-              <div key={slot.question} className={`describe__slot ${state?.accepted ? 'is-accepted' : ''}`}>
+              <div key={slot.question} className={`describe__slot ${outcome && accepted(slotIndex) ? 'is-accepted' : ''}`}>
                 <h3>{slot.question}</h3>
-                <p className="describe__help">{slot.help}</p>
+                <p className="describe__help">{slot.options.length ? 'Scegli una risposta.' : slot.help}</p>
                 {slot.options.length > 0 ? (
                   <div className="describe__options">
                     {slot.options.map((option) => {
                       const chosen = state?.choice === option.id
-                      const isMatch = slot.correct.includes(option.id)
                       return (
                         <button
                           key={option.id}
                           type="button"
-                          className={`describe__option ${chosen ? 'is-chosen' : ''} ${chosen && isMatch ? 'is-correct' : ''} ${chosen && !isMatch ? 'is-manual' : ''}`}
+                          className={`describe__option ${chosen ? 'is-chosen' : ''}`}
                           onClick={() =>
                             setSlots((prev) => ({
                               ...prev,
-                              [slotIndex]: { choice: option.id, accepted: isMatch },
+                              [slotIndex]: { choice: option.id },
                             }))
                           }
                           aria-pressed={chosen}
@@ -1029,7 +964,7 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
                 )}
                 <div className="describe__slot-actions">
                   <Btn
-                    variant={state?.accepted ? 'primary' : 'ghost'}
+                    variant="ghost"
                     size="sm"
                     onClick={() => setSlots((prev) => ({ ...prev, [slotIndex]: { choice: state?.choice ?? 'adult', accepted: true } }))}
                   >
@@ -1045,11 +980,11 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
         <Btn
           variant="primary"
           size="lg"
+          disabled={Boolean(outcome)}
           onClick={() => {
             const totalSlots = Math.max(1, slotsData.length)
             const ok = acceptedCount / totalSlots >= 0.5
             setOutcome(ok ? 'correct' : 'retry')
-            setHint(2)
             record({ correct: ok, usedHint: true, hintLevel: 2, modality: 'adult-confirmed' })
             if (!ok) setTries((t) => t + 1)
           }}
@@ -1064,4 +999,3 @@ export function ExerciseView({ exercise, profile, index, total, onResolved, onSk
     </section>
   )
 }
-

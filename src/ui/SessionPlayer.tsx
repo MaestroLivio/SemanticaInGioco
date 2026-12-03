@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { Exercise } from '../engine/exercise'
 import { CONCEPT_BY_ID, getConcept } from '../data/lexicon'
 import { CATEGORY_BY_ID } from '../data/categories'
@@ -19,7 +19,6 @@ export function ExercisePlayer({
   startWithModel,
   onComplete,
   onExit,
-  onCurrentWord,
   onSuspend,
   startIndex = 0,
   initialResult,
@@ -29,7 +28,6 @@ export function ExercisePlayer({
   startWithModel?: boolean
   onComplete: (result: PlaylistResult) => void
   onExit: () => void
-  onCurrentWord?: (word?: string) => void
   /** Salva il punto raggiunto prima di mostrare il riepilogo d'uscita. */
   onSuspend?: (result: PlaylistResult, index: number) => void
   startIndex?: number
@@ -46,13 +44,6 @@ export function ExercisePlayer({
   // lavora, così la fase non "salta" dopo una risposta.
   const plan = useMemo(() => planSession(exercises, { startWithModel }), [exercises, startWithModel])
   const phase = plan[index]?.phase
-
-  // La barra CAA può pronunciare e inserire nella frase la parola in gioco.
-  useEffect(() => {
-    const concept = current?.targetConceptId ? CONCEPT_BY_ID.get(current.targetConceptId) : undefined
-    onCurrentWord?.(concept?.lemma)
-    return () => onCurrentWord?.(undefined)
-  }, [current?.id, current?.targetConceptId, onCurrentWord])
 
   if (!activeProfile) {
     return (

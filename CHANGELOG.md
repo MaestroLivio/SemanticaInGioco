@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1 — 3 dicembre 2026
+
+- Esercizi e storie partono senza indizi automatici: gli esempi si aprono su richiesta, le scelte composte si valutano alla conferma e la barra CAA non mostra il bersaglio. Corretti l’ordine delle coppie, delle frasi e delle alternative nei racconti.
+- Consegna, feedback e stato dei dialoghi vengono ripristinati quando si cambia attività o si riavvia una sessione. L’editor apre in anteprima l’esercizio selezionato.
+- Layout responsive corretto per esercizi, barra CAA, dialoghi, ambienti, mappe e report adulti. Le tabelle ampie scorrono nel proprio contenitore.
+- Verifiche e limiti in [AUDIT_INTERFACCIA.md](AUDIT_INTERFACCIA.md): sei viewport su Chromium e WebKit, 154 test unitari e 25 end-to-end.
+
 ## 1.6.0 — 2 dicembre 2026
 
 Release che chiude tutti i 43 interventi del piano.

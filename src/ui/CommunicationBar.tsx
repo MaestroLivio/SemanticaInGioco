@@ -5,9 +5,6 @@ import { Btn } from './components'
 import { useI18n } from '../i18n'
 
 interface CommunicationBarProps {
-  /** Parola corrente utile da aggiungere alla frase (es. il concetto dell'esercizio). */
-  currentWord?: string
-  onCommunicate?: (phrase: string) => void
   rate?: number
   volume?: number
   voiceURI?: string | null
@@ -19,8 +16,6 @@ interface CommunicationBarProps {
  * ogni simbolo ha audio e la frase composta può essere pronunciata dal sistema.
  */
 export function CommunicationBar({
-  currentWord,
-  onCommunicate,
   rate,
   volume,
   voiceURI,
@@ -43,7 +38,7 @@ export function CommunicationBar({
     speak(speech, { rate, volume, voiceURI })
   }
 
-  const spoken = buildPhrase(phrase, currentWord, language)
+  const spoken = buildPhrase(phrase, undefined, language)
 
   return (
     <div className={`caa-bar ${open ? 'is-open' : ''}`}>
@@ -56,16 +51,6 @@ export function CommunicationBar({
         >
           {open ? t('caa.hide') : t('caa.show')}
         </Btn>
-        {!open && currentWord && (
-          <Btn
-            variant="ghost"
-            size="sm"
-            ariaLabel={t('caa.repeatWord', { word: currentWord })}
-            onClick={() => speak(currentWord, { rate, volume, voiceURI })}
-          >
-            {currentWord}
-          </Btn>
-        )}
       </div>
 
       {open && (
@@ -89,23 +74,6 @@ export function CommunicationBar({
                 {showLabels && <span className="caa-word__label">{coreWordLabel(word, language)}</span>}
               </button>
             ))}
-            {currentWord && (
-              <button
-                type="button"
-                className="caa-word caa-word--concept"
-                onClick={() => {
-                  setPressed('concept')
-                  setPhrase((prev) => (prev.length >= 8 ? [...prev.slice(1), currentWord] : [...prev, currentWord]))
-                  speak(currentWord, { rate, volume, voiceURI })
-                }}
-                aria-label={`${currentWord}. ${t('caa.add')}.`}
-              >
-                <span className="caa-word__symbol caa-word__fallback" aria-hidden="true">
-                  {currentWord.slice(0, 1).toUpperCase()}
-                </span>
-                {showLabels && <span className="caa-word__label">{currentWord}</span>}
-              </button>
-            )}
           </div>
 
           <div className="caa-bar__phrase" aria-live="polite">
@@ -114,11 +82,8 @@ export function CommunicationBar({
             <Btn
               variant="primary"
               size="sm"
-              disabled={!phrase.length && !currentWord}
-              onClick={() => {
-                speak(spoken, { rate, volume, voiceURI })
-                onCommunicate?.(spoken)
-              }}
+              disabled={!phrase.length}
+              onClick={() => speak(spoken, { rate, volume, voiceURI })}
               ariaLabel={t('caa.speakAria')}
             >
               {t('caa.speak')}

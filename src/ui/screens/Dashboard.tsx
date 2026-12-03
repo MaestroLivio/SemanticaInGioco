@@ -250,6 +250,7 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
         {summaryLines.map((line) => (
           <p key={line}>{line}</p>
         ))}
+        <div className="table-scroll" role="region" aria-label="Dimensioni del periodo" tabIndex={0}>
         <table className="data-table">
           <caption className="muted">Dimensioni separate, ciascuna con la propria numerosità.</caption>
           <thead>
@@ -269,6 +270,7 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
             ))}
           </tbody>
         </table>
+        </div>
         <h4>Azioni consigliate per il periodo</h4>
         {report.actions.length === 0 ? (
           <p className="muted">Nel periodo scelto non ci sono risposte registrate: il report non inventa azioni.</p>
@@ -307,6 +309,7 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
           <p>Scegli 7, 14 o 30 giorni per attivare il confronto: «Tutto» non ha un periodo precedente equivalente.</p>
         ) : (
           <>
+            <div className="table-scroll" role="region" aria-label="Confronto tra periodi" tabIndex={0}>
             <table className="data-table">
               <thead>
                 <tr>
@@ -334,6 +337,7 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
                 ))}
               </tbody>
             </table>
+            </div>
             {comparison.some((row) => row.lowSample) && (
               <p className="muted" role="note">
                 Le righe con «n &lt; 5» descrivono pochi episodi: la differenza va letta come indizio, non come tendenza.
@@ -454,6 +458,7 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
 
       <Card>
         <h3>Prestazioni per area</h3>
+        <div className="table-scroll" role="region" aria-label="Prestazioni per area" tabIndex={0}>
         <table className="data-table">
           <thead>
             <tr>
@@ -474,10 +479,12 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
             ))}
           </tbody>
         </table>
+        </div>
       </Card>
 
       <Card>
         <h3>Concetti</h3>
+        <div className="table-scroll" role="region" aria-label="Progressi per concetto" tabIndex={0}>
         <table className="data-table data-table--concepts">
           <thead>
             <tr>
@@ -506,6 +513,7 @@ export function Dashboard({ onNavigate }: { onNavigate?: Navigate } = {}) {
             ))}
           </tbody>
         </table>
+        </div>
       </Card>
 
       {transferNotes.length > 0 && (

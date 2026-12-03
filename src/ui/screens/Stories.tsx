@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { STORIES, STORY_BY_ID } from '../../data/stories'
 import { CONCEPT_BY_ID, primaryImage } from '../../data/lexicon'
 import { useStore } from '../../state/store'
 import { Btn, Card, Feedback, SpeakButton, SpeakInline, useAutoSpeak } from '../components'
-import { useAnnounce } from '../announcer'
+import { useAnnounce, useClearAnnouncement } from '../announcer'
 import { Picture } from '../Picture'
-import { speak } from '../../state/speech'
+import { speak, stopSpeaking } from '../../state/speech'
 import type { Navigate } from '../routes'
 import type { Concept, Level } from '../../engine/types'
 
@@ -39,6 +39,7 @@ export function Stories({ storyId, onNavigate }: { storyId?: string; onNavigate:
   if (story) {
     return (
       <StoryReader
+        key={story.id}
         storyId={story.id}
         onBack={() => setSelected(null)}
         rate={activeProfile?.ttsRate}
@@ -137,11 +138,17 @@ function StoryReader({
   const story = STORY_BY_ID.get(storyId)
   const [panel, setPanel] = useState(0)
   const [answers, setAnswers] = useState<Record<number, number>>({})
+  const [choices, setChoices] = useState<Record<number, number>>({})
   const [showQuestions, setShowQuestions] = useState(false)
   const announce = useAnnounce()
+  const clearAnnouncement = useClearAnnouncement()
+  useEffect(() => () => {
+    stopSpeaking()
+    clearAnnouncement()
+  }, [clearAnnouncement])
 
   const current = story?.panels[panel]
-  useAutoSpeak(current?.text, { enabled: Boolean(autoAudio), rate, volume })
+  useAutoSpeak(current?.text, { enabled: Boolean(autoAudio) && !showQuestions, rate, volume })
 
   if (!story || !current) return null
 
@@ -155,11 +162,11 @@ function StoryReader({
         <Btn variant="ghost" onClick={onBack}>
           ← Tutte le storie
         </Btn>
-        <h1>{story.title}</h1>
-        <SpeakButton text={`${story.title}. ${current.text}`} rate={rate} volume={volume} label="Ascolta la scena" />
+        <h1>{showQuestions ? 'Domande sulla storia' : story.title}</h1>
+        {!showQuestions && <SpeakButton text={`${story.title}. ${current.text}`} rate={rate} volume={volume} label="Ascolta la scena" />}
       </div>
 
-      <div className="story-panels">
+      {!showQuestions && <div className="story-panels">
         {story.panels.map((_, i) => (
           <button
             key={i}
@@ -172,9 +179,9 @@ function StoryReader({
             {i + 1}
           </button>
         ))}
-      </div>
+      </div>}
 
-      <Card className="story-panel">
+      {!showQuestions && <Card className="story-panel">
         <p className="story-panel__text">{current.text}</p>
         <div className="story-panel__pictures">
           {current.conceptIds.map((id, i) => {
@@ -199,14 +206,15 @@ function StoryReader({
           {!isLast ? (
             <Btn onClick={() => setPanel((p) => Math.min(story.panels.length - 1, p + 1))}>Scena successiva</Btn>
           ) : (
-            <Btn onClick={() => setShowQuestions(true)}>Domande sulla storia</Btn>
+            <Btn onClick={() => { stopSpeaking(); setShowQuestions(true) }}>Domande sulla storia</Btn>
           )}
         </div>
-      </Card>
+      </Card>}
 
       {showQuestions && (
         <>
-          <Card className="story-recap">
+          <details className="card story-recap">
+            <summary>Rivedi la storia</summary>
             <div className="story-recap__head">
               <h2>Rivediamo la storia</h2>
               <SpeakButton
@@ -241,7 +249,7 @@ function StoryReader({
                 </button>
               ))}
             </div>
-          </Card>
+          </details>
 
           <Card className="story-questions">
             <h2>Capiamo insieme</h2>
@@ -251,6 +259,7 @@ function StoryReader({
             </p>
             {story.questions.map((q, qi) => {
               const chosen = answers[qi]
+              const draft = choices[qi]
               const chosenOption = chosen !== undefined ? q.options[chosen] : undefined
               const feedbackText = chosenOption?.correct
                 ? q.explanation ?? 'Sì, è così.'
@@ -270,33 +279,21 @@ function StoryReader({
                   <div className="question__options">
                     {q.options.map((opt, oi) => {
                       const isChosen = chosen === oi
-                      const concepts = (opt.conceptIds ?? [])
+                      const concepts = (q.options.every((option) => option.conceptIds?.length) ? opt.conceptIds ?? [] : [])
                         .map((id) => CONCEPT_BY_ID.get(id))
                         .filter((c): c is Concept => Boolean(c))
-                        .slice(0, 3)
+                        .slice(0, 1)
                       return (
                         <button
                           key={opt.label}
                           type="button"
-                          className={`story-option ${isChosen ? (opt.correct ? 'is-correct' : 'is-wrong') : ''}`}
+                          className={`story-option ${isChosen && draft === undefined ? (opt.correct ? 'is-correct' : 'is-wrong') : ''}`}
                           onClick={() => {
-                            const nextAnswers = { ...answers, [qi]: oi }
-                            setAnswers(nextAnswers)
+                            setChoices((previous) => ({ ...previous, [qi]: oi }))
                             speak(opt.label, { rate, volume })
-                            // Un solo annuncio per risposta: esito, spiegazione e
-                            // conteggio insieme (A11Y-003).
-                            const given = Object.keys(nextAnswers).length
-                            const right = story.questions.filter(
-                              (item, i) => nextAnswers[i] !== undefined && item.options[nextAnswers[i]]?.correct,
-                            ).length
-                            const total = story.questions.length
-                            announce(
-                              `${opt.correct ? 'Corretto.' : 'Da riprovare.'} ${feedbackText} Risposte date: ${given} su ${total}${
-                                given === total ? `, ${right} corrette` : ''
-                              }.`,
-                            )
+                            clearAnnouncement()
                           }}
-                          aria-pressed={isChosen}
+                          aria-pressed={(draft ?? chosen) === oi}
                         >
                           {concepts.length > 0 && (
                             <span className="story-option__pictures" aria-hidden="true">
@@ -310,7 +307,27 @@ function StoryReader({
                       )
                     })}
                   </div>
-                  {chosen !== undefined && (
+                  <Btn disabled={draft === undefined} onClick={() => {
+                    if (draft === undefined) return
+                    const nextAnswers = { ...answers, [qi]: draft }
+                    setAnswers(nextAnswers)
+                    setChoices((previous) => {
+                      const next = { ...previous }
+                      delete next[qi]
+                      return next
+                    })
+                    const opt = q.options[draft]
+                    const given = Object.keys(nextAnswers).length
+                    const right = story.questions.filter((item, i) => item.options[nextAnswers[i]]?.correct).length
+                    const total = story.questions.length
+                    const detail = opt.correct ? q.explanation ?? 'Sì, è così.' : q.explanation ?? 'Riguardiamo la storia.'
+                    announce(`${opt.correct ? 'Corretto.' : 'Da riprovare.'} ${detail} Risposte date: ${given} su ${total}${
+                      given === total ? `, ${right} corrette` : ''
+                    }.`)
+                  }}>
+                    Conferma la risposta
+                  </Btn>
+                  {chosen !== undefined && draft === undefined && (
                     <Feedback status={chosenOption?.correct ? 'correct' : 'retry'}>
                       <div className="feedback__row">
                         <span>{feedbackText}</span>
@@ -326,25 +343,29 @@ function StoryReader({
               {answered === story.questions.length ? ` · ${correct} corrette` : ''}
             </p>
 
-            <h3>Parole da riusare</h3>
-            <div className="word-row">
-              {story.reuse.map((id) => {
-                const concept = CONCEPT_BY_ID.get(id)
-                if (!concept) return null
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    className="word-chip word-chip--button"
-                    onClick={() => speak(`${concept.lemma}. ${concept.definition}`, { rate, volume })}
-                    aria-label={`Ascolta ${concept.lemma}: ${concept.definition}`}
-                  >
-                    <StoryThumb src={primaryImage(concept)} alt={concept.definition} />
-                    <span>{concept.lemma}</span>
-                  </button>
-                )
-              })}
-            </div>
+            {answered === story.questions.length && Object.keys(choices).length === 0 && (
+              <>
+                <h3>Parole da riusare</h3>
+                <div className="word-row">
+                  {story.reuse.map((id) => {
+                    const concept = CONCEPT_BY_ID.get(id)
+                    if (!concept) return null
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        className="word-chip word-chip--button"
+                        onClick={() => speak(`${concept.lemma}. ${concept.definition}`, { rate, volume })}
+                        aria-label={`Ascolta ${concept.lemma}: ${concept.definition}`}
+                      >
+                        <StoryThumb src={primaryImage(concept)} alt={concept.definition} />
+                        <span>{concept.lemma}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </>
+            )}
             <div className="actions-row">
               <Btn
                 variant="secondary"

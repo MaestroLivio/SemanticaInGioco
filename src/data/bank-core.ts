@@ -585,7 +585,7 @@ export function buildBankPart1(): Exercise[] {
   items.push(textChoice('m10', 'm10-dopo-scuola', 5, 'Vado a scuola, poi torno a casa. Che cosa viene dopo la scuola?', 'tornare a casa', ['andare a scuola', 'svegliarsi'], ['dopo'], '"Dopo" indica l\'azione successiva.'))
 
   // Riconoscimento della parola scritta (ascoltabile) fra parole della stessa area
-  items.push(labelChoice('m1', 'cane', 3, 'Quale parola corrisponde all\'immagine del cane?', 3))
+  items.push(labelChoice('m1', 'cane', 3, 'Quale parola corrisponde all\'immagine?', 3))
   items.push(labelChoice('m1', 'automobile', 3, 'Quale parola corrisponde all\'immagine?', 3))
   items.push(labelChoice('m2', 'carota', 2, 'Quale parola indica la verdura?', 3))
 

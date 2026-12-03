@@ -189,17 +189,10 @@ export function describeSlots(concept: Concept): DescribeSlot[] {
   const cat = categoryOf(concept)
   const img = primaryImage(concept)
 
-  slots.push({
-    question: 'Che cos\'è?',
-    help: 'Tocca l\'immagine che corrisponde alla parola.',
-    options: buildChoice(concept, 2, `${concept.id}:what`, 3).map((o) => ({ ...o })),
-    correct: [concept.id],
-  })
-
   if (cat) {
     slots.push({
       question: 'A quale categoria appartiene?',
-      help: `Scegli il nome del gruppo: ${cat.definition}`,
+      help: 'Scegli il nome del gruppo.',
       options: categoryChoices(concept, 3),
       correct: [cat.id],
     })
@@ -366,18 +359,18 @@ export function sentenceExercise(
     { id: `t-${action.id}`, label: action.forms?.[0] ?? action.lemma, image: primaryImage(action), conceptId: action.id },
     { id: `t-${obj.id}`, label: obj.lemma, image: primaryImage(obj), conceptId: obj.id },
   ]
-  const order = shuffle(tokens, `${seed}:s`).map((t) => t.id)
+  const order = tokens.map((token) => token.id)
+  const shuffled = shuffle(tokens, `${seed}:s`)
+  if (shuffled.every((token, index) => token.id === order[index])) shuffled.push(shuffled.shift()!)
   return {
     id: `m12-sentence-${seed}`,
     moduleId: 'm12',
     kind: 'sentence-build',
     level,
-    prompt: reversed
-      ? `Chi fa l'azione? Componi la frase: ${subject.lemma} ${action.forms?.[0] ?? action.lemma} ${obj.lemma}.`
-      : 'Componi la frase nell\'ordine giusto: prima chi fa l\'azione, poi che cosa fa, poi che cosa.',
+    prompt: 'Componi la frase nell\'ordine giusto: prima chi fa l\'azione, poi che cosa fa, poi che cosa.',
     conceptIds: [agent.id, action.id, object.id],
     targetConceptId: action.id,
-    sentence: { tokens: order.map((id) => tokens.find((t) => t.id === id)!), correctOrder: [...order] },
+    sentence: { tokens: shuffled, correctOrder: order },
     correct: [...order],
     explanation: `${subject.lemma[0].toUpperCase() + subject.lemma.slice(1)} ${action.forms?.[0] ?? action.lemma} ${obj.lemma}.`,
     scoring: 'objective',

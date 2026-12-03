@@ -19,9 +19,14 @@ const EMPTY: Live = { polite: '', assertive: '' }
 const noop: Announce = () => {}
 
 const AnnouncerContext = createContext<Announce>(noop)
+const ClearAnnouncementContext = createContext(() => {})
 
 export function useAnnounce(): Announce {
   return useContext(AnnouncerContext)
+}
+
+export function useClearAnnouncement(): () => void {
+  return useContext(ClearAnnouncementContext)
 }
 
 /**
@@ -70,17 +75,21 @@ export function AnnouncerProvider({ children }: { children: ReactNode }) {
     [publish],
   )
 
-  useEffect(
-    () => () => {
-      if (timer.current !== null) window.clearTimeout(timer.current)
-      if (repeatTimer.current !== null) window.clearTimeout(repeatTimer.current)
-    },
-    [],
-  )
+  const reset = useCallback(() => {
+    if (timer.current !== null) window.clearTimeout(timer.current)
+    if (repeatTimer.current !== null) window.clearTimeout(repeatTimer.current)
+    timer.current = repeatTimer.current = null
+    pending.current = flushed.current = EMPTY
+  }, [])
+  const clear = useCallback(() => {
+    reset()
+    setLive(EMPTY)
+  }, [reset])
+  useEffect(() => reset, [reset])
 
   return (
     <AnnouncerContext.Provider value={announce}>
-      {children}
+      <ClearAnnouncementContext.Provider value={clear}>{children}</ClearAnnouncementContext.Provider>
       {/* Le regioni restano montate: cambiarne il contenuto è ciò che viene
           annunciato. Vuote non producono alcun messaggio. */}
       <div className="sr-only" aria-live="polite" aria-atomic="true" data-live="polite">
